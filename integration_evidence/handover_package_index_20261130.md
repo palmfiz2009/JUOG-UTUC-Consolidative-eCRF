@@ -7,14 +7,14 @@
 | Item | Identified value | Evidence / limitation |
 |---|---|---|
 | PR #15 candidate | `review/crf30-90-followup-unified-save-20261115` @ `73a4556b24291cb36e8800c4a99b372b5c30b759` | PR #15 remains Draft, open, unmerged. |
-| UAT evidence branch | `review/pr15-authenticated-crf-integration-20261116` @ `7247c555f682e4b22771625c75eac0f68e498e30` | This is not PR #15 HEAD. |
+| UAT evidence branch | `review/pr15-authenticated-crf-integration-20261116` (crosswalk updated in commit `044bed1e8d7a26d556a606025083ea48c5fbec7c`) | Evidence branch and code candidate are separate. |
 | Isolated Streamlit fixture | `https://juog-utuc01-fixture-uat-20261109.streamlit.app/` | Distinct from `juog-utuc01-uat.streamlit.app`; fixture is labelled TEST01 / fictional data / notifications disabled. |
 | PR TEST GAS project | Script `1lRscAYrtK-9rPXJKnAMnmRTcdlYEqN9FCxFxGn5G9NAWQL900HGtnG1R`; deployment `AKfycbwjtXwGtJ3OaWTi7G4tU0J3SWqnD6iYzko35NEJLfBCUMIEpetZokN8pAJI7fOTxgfd`; Version 12, v2.2.10 | Read-only management-page evidence dated 2026-11-15. Its source is not the PR #15 latest HEAD; it is not verified as the fixture's current backend. |
-| Designated TEST workbook in PR records | `1XEKihUvJBHP4BZNf8WMf14__zsiiZgY8ozFnhw_NZNE` (`TEST_JUOG_UTUC_eCRF`) | Separate from the currently used isolated fixture workbook: its 12-tab metadata has no `V3_Users`, while the 2026-11-29 fixture ACL renewal records a `V3_Users!G2` update. Do not treat these as the same binding. |
-| Fixture GAS version | Version 9 is reported in the 2026-11-29 live evidence | Exact active Script ID, deployment ID, bound Spreadsheet ID, and current source hash are not established by the PR #15 HEAD or this index. |
+| Fixture workbook configured in `uat-fixture-isolated-20261109/isolated_crf_profile.json` | `1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs` | Configured fixture binding; backend Script Properties `SPREADSHEET_ID` has not been independently read back. The historical PR TEST workbook `1XEKihUvJBHP4BZNf8WMf14__zsiiZgY8ozFnhw_NZNE` is a different workbook and must not be substituted. |
+| Active fixture GAS deployment (read back in Apps Script Manage deployments, 2026-11-30 JST) | Script `1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR`; deployment `AKfycbxrn_U2A4PXxyaNcf2eGpIdGrcaeYJ7tpV5O8WukUqunQSczMJ6tAmA8VvJaMKZBg3z`; Version 9 (2026-11-28 00:32 JST); URL `https://script.google.com/macros/s/AKfycbxrn_U2A4PXxyaNcf2eGpIdGrcaeYJ7tpV5O8WukUqunQSczMJ6tAmA8VvJaMKZBg3z/exec` | Deployment executes as the owner and is configured for all users. UI source header is v2.2.9 / `BACKEND_VERSION` v2.2.10; deployment description pins `e8655e7` locked-recovery snapshot. Exact deployed source hash and Script Properties readback remain unverified. |
 | Fixture ACL | TEST01 / facility TEST01; existing principal expiry extended only through 2026-12-06 23:59 JST | See `access_renewal_20261129.md` and PR comment 7252403766. No second approved test principal is identified here. |
 
-**Version pinning gate:** do not call the deployed fixture and PR #15 the same candidate until the exact Streamlit source commit, active GAS Script/deployment/version/source hash, bound Spreadsheet ID, and ACL configuration are read back together and recorded.
+**Candidate alignment result (2026-11-30): NOT MATCHED.** Streamlit is running branch `uat-fixture-isolated-20261109` @ `d5fad103c2563906eff1a10a98374b04447b092f`; six frontend files match the evidence branch blobs, while PR #15 uses different app/save-helper/30d/90d/follow-up blobs and lacks the fixture auth adapter/profile. The deployed GAS UI shows Version 9 with v2.2.10 backend tag, consistent with the PR file’s version tag, but this is not a cryptographic source match. Keep the live evidence attached to the fixture tuple; do not transfer it as a formal PR #15 PASS until component, contract, schema, deployment, and QA scope equivalence is recorded. The isolated profile pins the spreadsheet ID above; backend property readback remains open.
 
 ## Formal UAT register
 
@@ -37,14 +37,14 @@
 
 ## Open gates before a truthful 74/74 and enterprise handoff
 
-1. Pin the exact deployed Streamlit/GAS/Sheet tuple to the candidate and reconcile its source hash. PR #15 is not merged; the fixture is a separate selectively updated deployment.
+1. Resolve the explicit candidate mismatch: either integrate the authenticated fixture wrapper into a versioned candidate and deploy it only to isolation, or designate the current fixture code as the final candidate after controlled reconciliation. Do not treat version-tag similarity as source identity. Then record exact active Streamlit commit, GAS deployment/source provenance, configured and backend-read Spreadsheet IDs, ACL snapshot, and SMTP state.
 2. Run wrong-actor and wrong-facility denial with a second, real authorized test principal and inspect the independently read Sheet/audit state. Do not impersonate a person or fabricate an account.
 3. Inject a genuine browser/network transport interruption during a save, recover with the same operation/UUID, and independently compare Sheet rows and append-only audit. Existing dropped-response exercises are useful evidence but are not TCP disconnection.
 4. Run the same-Version concurrent correction with two independent sessions, prove one accepted successor and one conflict, then compare body/audit/operation rows. Do not mark from offline/concurrency simulation.
 5. Resolve the future-date visit fixture condition without weakening clinical date validation; the existing JUOG-901 baseline makes later planned visits future-dated.
 6. MAIL-02/03 require an explicitly scoped restricted test mailbox and actual success/failure measurement; outbound mail remains disabled.
 7. BACKUP-01 needs a restore rehearsal on a protected isolated copy, including audit/version integrity and old-session invalidation. An existing backup alone is not restore evidence.
-8. Map approved protocol/clinical decisions and actual execution evidence to each row; retain completed pre-UAT QA evidence and obtain only the outcome-specific review needed for the final candidate.
+8. Preserve Nakamoto-sensei’s signed pre-UAT QA/photos and completed external/independent checks as completed evidence (PR comments 7134924631, 7135183051, 7135220940 and PI record). Link to their reviewed scope; do not request a repeat. If the reviewer’s existing outcome record covers this exact final candidate and new evidence, attach it. If not, only the candidate-specific delta/evidence disposition needs external QA review.
 9. Complete operational owner/contact, retention, incident, change-control, training and supplier responsibility records; assess applicable GCP and regulatory controls without calling the result a certification unless supported by the competent quality/regulatory authority.
 
 ## Production boundary
