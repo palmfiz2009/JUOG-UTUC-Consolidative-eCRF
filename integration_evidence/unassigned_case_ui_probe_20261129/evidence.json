@@ -1,0 +1,15 @@
+{
+  "observed_date": "2026-11-29",
+  "environment": "https://juog-utuc01-fixture-uat-20261109.streamlit.app/",
+  "test_case": "JUOG-902 (unassigned/nonexistent fictional registration ID)",
+  "action": "From the existing authenticated fixture session, requested case/version check before editing.",
+  "observed_ui": "編集を開始できません。未確定保存・所有権・Versionを確認してください。",
+  "response": "The request remained in progress for approximately 18 seconds, then returned the generic refusal.",
+  "classification": "UI refusal observed; not a formal UAT pass.",
+  "limits": [
+    "No independent Sheet or backend audit snapshot was captured before/after.",
+    "Zero writes are not claimed.",
+    "This does not test a different principal, facility ACL, invalid signature, or expired session.",
+    "Formal UAT status remains PASS 1 / BLOCKED 73."
+  ]
+}
