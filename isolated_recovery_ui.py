@@ -1,5 +1,5 @@
 """Recovery inside the existing fixture application. Never generate a submission UUID."""
-from isolated_crf_adapter import call
+from isolated_crf_adapter import call, actor_key
 PAIRS={'30日':('perioperative_30d','30d'),'90日':('day90','90d'),**{f'{m}か月':('followup',f'{m}m') for m in [6,9,12,15,18,21,24]}}
 
 def _saved(item):
@@ -64,13 +64,36 @@ def render(st):
   st.session_state['_recovery_blocks_new']=True
 
  if recovery.get('state')=='SAVED':
+  # A server receipt must not complete a request inherited from another login.
+  try:current_actor=actor_key(st)
+  except Exception:
+   st.error('本人認証を再確認できません。保存済み画面への復帰を停止しました。')
+   return
   st.session_state['_recovery_blocks_new']=False
-  verified={x['uuid'] for x in recovery['operations'] if _saved(x)}
+  verified={x['uuid']:x for x in recovery['operations'] if _saved(x)}
   for page in ('peri','d90','fu'):
    attempt=st.session_state.get('_juog_'+page+'_save_attempt')
    payload=attempt.get('payload') if isinstance(attempt,dict) else None
-   if (isinstance(payload,dict) and payload.get('submission_id') in verified
+   if (isinstance(payload,dict) and attempt.get('actor_key')==current_actor
+       and payload.get('submission_id') in verified
        and payload.get('record_key')==recovery['record_key']
        and payload.get('registration_id')==subject
        and payload.get('crf_type')==typ and payload.get('visit')==visit):
+    item=verified[payload['submission_id']]
+    if (attempt.get('status')=='complete' and st.session_state.get(page+'_sent')
+        and st.session_state.get(page+'_sent_registration_id')==subject
+        and st.session_state.get(page+'_sent_version')==str(item['version'])):
+     continue
+    attempt['record_version']=str(item['version'])
     attempt['status']='complete'
+    # Restore the same saved-screen state as a verified normal submission.
+    # Recovery is read-only: never claim draft deletion or send notifications.
+    st.session_state[page+'_sent']=True
+    st.session_state[page+'_sent_registration_id']=subject
+    st.session_state[page+'_sent_version']=str(item['version'])
+    st.session_state[page+'_sent_had_warnings']=bool(attempt.get('had_warnings'))
+    st.session_state[page+'_sent_email_failed']=False
+    st.session_state[page+'_sent_email_unconfirmed']=False
+    st.session_state[page+'_sent_draft_delete_failed']=True
+    if page=='fu':st.session_state['fu_sent_visit']=attempt.get('visit_display') or label
+

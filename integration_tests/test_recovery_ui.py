@@ -4,14 +4,16 @@ import isolated_recovery_ui as recovery
 class UI:
  def __init__(self,clicked=()):self.session_state={'_recovery_open':True};self.clicked=clicked;self.messages=[]
  def text_input(self,*a,**k):return 'JUOG-901'
- def selectbox(self,*a,**k):return '30日'
+ def selectbox(self,*a,**k):return self.__dict__.get('visit_label','30日')
  def button(self,*a,**k):return k['key'] in self.clicked
  def __getattr__(self,name):return lambda message:self.messages.append((name,message))
 KEY='JUOG-901|perioperative_30d|30d'
 def response(state,ops=None,key=KEY):return {'ok':True,'recovery':{'record_key':key,'state':state,'operations':ops or []}}
 def pending(uuid,key=KEY):
- reg,typ,visit=key.split('|');return {'payload':{'submission_id':uuid,'record_key':key,'registration_id':reg,'crf_type':typ,'visit':visit},'status':'uncertain'}
+ reg,typ,visit=key.split('|');return {'payload':{'submission_id':uuid,'record_key':key,'registration_id':reg,'crf_type':typ,'visit':visit},'status':'uncertain','actor_key':'fixture-actor'}
 class RecoveryUI(unittest.TestCase):
+ def setUp(self):
+  actor=patch.object(recovery,'actor_key',return_value='fixture-actor');actor.start();self.addCleanup(actor.stop)
  def test_unknown_and_transport_failure_block_new(self):
   for reply in ({'ok':False},response('NO_SERVER_RECORD'),response('NEEDS_RECONCILIATION')):
    ui=UI()
@@ -62,6 +64,48 @@ class RecoveryUI(unittest.TestCase):
    with patch.object(recovery,'call',return_value=response('SAVED',ops)):recovery.render(ui)
    self.assertTrue(ui.session_state['_recovery_blocks_new'])
 
+class RecoverySavedScreen(unittest.TestCase):
+ def setUp(self):
+  actor=patch.object(recovery,'actor_key',return_value='fixture-actor');actor.start();self.addCleanup(actor.stop)
+ def test_all_visits_restore_saved_screen_without_writes(self):
+  for label,(typ,visit) in recovery.PAIRS.items():
+   with self.subTest(visit=visit):
+    page={'perioperative_30d':'peri','day90':'d90','followup':'fu'}[typ]
+    key='|'.join(('JUOG-901',typ,visit));ui=UI();ui.visit_label=label
+    attempt=pending('original',key);attempt['had_warnings']=True
+    ui.session_state['_juog_'+page+'_save_attempt']=attempt
+    saved={'state':'SAVED','uuid':'original','version':2,'audit_verified':True}
+    with patch.object(recovery,'call',return_value=response('SAVED',[saved],key)) as call:
+     recovery.render(ui)
+    self.assertEqual(call.call_count,1);self.assertEqual(call.call_args.args[1],'recovery_status')
+    self.assertEqual(attempt['record_version'],'2');self.assertEqual(attempt['status'],'complete')
+    self.assertTrue(ui.session_state[page+'_sent'])
+    self.assertEqual(ui.session_state[page+'_sent_registration_id'],'JUOG-901')
+    self.assertEqual(ui.session_state[page+'_sent_version'],'2')
+    self.assertTrue(ui.session_state[page+'_sent_had_warnings'])
+    self.assertTrue(ui.session_state[page+'_sent_draft_delete_failed'])
+    self.assertFalse(ui.session_state[page+'_sent_email_failed'])
+    self.assertFalse(ui.session_state[page+'_sent_email_unconfirmed'])
+    if page=='fu':self.assertEqual(ui.session_state['fu_sent_visit'],label)
+ def test_other_actor_cannot_inherit_saved_screen(self):
+  ui=UI();attempt=pending('original');attempt['actor_key']='other-actor'
+  ui.session_state['_juog_peri_save_attempt']=attempt
+  with patch.object(recovery,'call',return_value=response('SAVED',[{'state':'SAVED','uuid':'original','version':2,'audit_verified':True}])):
+   recovery.render(ui)
+  self.assertEqual(attempt['status'],'uncertain');self.assertNotIn('peri_sent',ui.session_state)
+ def test_identity_expiry_during_recovery_keeps_screen_blocked(self):
+  ui=UI();ui.session_state['_juog_peri_save_attempt']=pending('original')
+  with patch.object(recovery,'actor_key',side_effect=PermissionError('AUTH_EXPIRED')),patch.object(recovery,'call',return_value=response('SAVED',[{'state':'SAVED','uuid':'original','version':2,'audit_verified':True}])):
+   recovery.render(ui)
+  self.assertTrue(ui.session_state['_recovery_blocks_new']);self.assertNotIn('peri_sent',ui.session_state)
+  self.assertEqual(ui.session_state['_juog_peri_save_attempt']['status'],'uncertain')
+ def test_previous_cleanup_confirmation_not_overwritten(self):
+  ui=UI();attempt=pending('original');attempt['status']='complete'
+  ui.session_state.update(_juog_peri_save_attempt=attempt,peri_sent=True,peri_sent_registration_id='JUOG-901',peri_sent_version='2',peri_sent_draft_delete_failed=False)
+  with patch.object(recovery,'call',return_value=response('SAVED',[{'state':'SAVED','uuid':'original','version':2,'audit_verified':True}])):
+   recovery.render(ui)
+  self.assertFalse(ui.session_state['peri_sent_draft_delete_failed'])
+
 class RecoveryDiagnostics(unittest.TestCase):
  def test_safe_codes_without_server_detail(self):
   self.assertEqual(recovery._failure_code({'error':'AUTH_EXPIRED','detail':'private'}),'AUTH_EXPIRED')
@@ -74,3 +118,4 @@ class RecoveryDiagnostics(unittest.TestCase):
   self.assertTrue(ui.session_state['_recovery_blocks_new'])
   self.assertFalse(any(k=='success' for k,_ in ui.messages))
   self.assertTrue(any('AUTH_EXPIRED' in text for _,text in ui.messages))
+
