@@ -1,5 +1,5 @@
 /**
- * JUOG UTUC_Consolidative central eCRF service (v2.2.7)
+ * JUOG UTUC_Consolidative central eCRF service (v2.2.9)
  * Google Apps Script Web App bound to a dedicated Google Sheet.
  *
  * Workflow:
@@ -24,7 +24,7 @@ const CRF_AUDIT_SHEET = 'CRFSubmissionAudit';
 const CRF_DRAFT_SHEET = 'CRF_Drafts';
 const SETTINGS_SHEET = 'Settings';
 const TIMEZONE = 'Asia/Tokyo';
-const BACKEND_VERSION = 'v2.2.8-candidate';
+const BACKEND_VERSION = 'v2.2.10';
 
 const REVIEWER_ROLES = ['radiology', 'medical_oncology', 'urology'];
 
@@ -141,7 +141,7 @@ function rotateApiToken() {
   Logger.log('JUOG_API_TOKEN rotated (value hidden)');
 }
 
-// STAGING CANDIDATE: additional server-side action-level role authorization.
+// v2.2.8: server-side action-level role authorization (secret keys must be configured separately).
 // Role keys are set in GAS Script Properties, and NOT committed to GitHub.
 function authorizeJuogAction_(action, actor, payload, props) {
   const adminOnly = ['list_screenings', 'get_screening', 'finalize_mdt',
@@ -237,6 +237,73 @@ function doPost(e) {
   }
 }
 
+
+/** Look up the uncoerced subject code in the submitted, append-only CRF JSON.
+ * The Screening sheet can silently change "01" into numeric 1. */
+function screeningOriginalSubjectCodes_(ids) {
+  const requested = new Set(ids.map(x => String(x || '').trim().toUpperCase()));
+  const found = {}, conflict = new Set();
+  if (!requested.size) return {found:found, conflict:conflict};
+  const sh = getSpreadsheet_().getSheetByName(SCREENING_CRF_SHEET);
+  if (!sh || sh.getLastRow() < 2) return {found:found, conflict:conflict};
+  const rows = sh.getDataRange().getValues(), idx = headerIndex_(rows[0]);
+  if (idx.screening_id === undefined || idx.payload_json === undefined)
+    return {found:found, conflict:conflict};
+  rows.slice(1).forEach(row => {
+    const id = String(row[idx.screening_id] || '').trim().toUpperCase();
+    if (!requested.has(id)) return;
+    try {
+      const payload = JSON.parse(String(row[idx.payload_json] || '{}'));
+      const code = String(payload.local_subject_code ||
+        (payload.data || {}).local_subject_code || '').trim();
+      if (!code || (Object.prototype.hasOwnProperty.call(found, id) && found[id] !== code))
+        conflict.add(id);
+      else found[id] = code;
+    } catch (_e) { conflict.add(id); }
+  });
+  return {found:found, conflict:conflict};
+}
+
+/** Select the existing active JUOG-SCR ID; never recycle a VOID or create a
+ * new identifier while an ambiguous historical identifier is unresolved. */
+function findScreeningIdentity_(rows, idx, facilityRaw, subjectRaw) {
+  const facility = String(facilityRaw || '').trim().toUpperCase();
+  const subject = String(subjectRaw || '').trim();
+  const numberLike = /^\d+$/.test(subject);
+  const compact = value => String(value).replace(/^0+(?=\d)/, '');
+  const hits = [];
+  for (let r = 1; r < rows.length; r++) {
+    const row = rows[r];
+    if (String(row[idx.facility_code] || '').trim().toUpperCase() !== facility) continue;
+    const stored = String(row[idx.local_subject_code] ?? '').trim();
+    if (stored !== subject &&
+        !(numberLike && /^\d+$/.test(stored) && compact(stored) === compact(subject))) continue;
+    hits.push({rowNo:r+1, row:row, stored:stored,
+      id:String(row[idx.screening_id] || '').trim().toUpperCase()});
+  }
+  if (!hits.length) return {rowNo:0};
+  const numeric = hits.filter(x => numberLike && /^\d+$/.test(x.stored));
+  const originals = screeningOriginalSubjectCodes_(numeric.map(x => x.id));
+  const matches = [];
+  for (const hit of hits) {
+    if (numberLike && /^\d+$/.test(hit.stored)) {
+      if (originals.conflict.has(hit.id) || !Object.prototype.hasOwnProperty.call(originals.found, hit.id))
+        return {error:'SCREENING_IDENTITY_UNVERIFIABLE', screening_id:hit.id};
+      if (originals.found[hit.id] !== subject) continue;
+    }
+    matches.push(hit);
+  }
+  if (!matches.length) return {rowNo:0};
+  const active = matches.filter(x => String(x.row[idx.status] || 'PENDING').toUpperCase() !== 'VOID');
+  if (active.length > 1) return {error:'DUPLICATE_ACTIVE_SCREENING_IDENTITY'};
+  if (!active.length) return {error:'SCREENING_IDENTITY_VOIDED',
+    screening_id:matches[matches.length-1].id};
+  const hit = active[0];
+  return {rowNo:hit.rowNo, screening_id:hit.id,
+    review_round:parseInt(hit.row[idx.review_round] || '1', 10) || 1,
+    status:String(hit.row[idx.status] || 'PENDING').toUpperCase()};
+}
+
 function submitScreening_(p) {
   const required = [
     'facility_code', 'facility_name', 'local_subject_code', 'reporter_email',
@@ -277,7 +344,23 @@ function submitScreening_(p) {
     for (let r = 1; r < values.length; r++) {
       const row = values[r];
       if (String(row[idx.submission_id]) === String(p.submission_id)) {
+        // The same submission UUID may be retried after Screening was written
+        // but before ScreeningCRF was appended. In that case the original JSON
+        // snapshot is missing, so use this UUID + facility + candidate subject
+        // text check instead of requiring that missing snapshot.
+        const sameFacility = String(row[idx.facility_code] || '').trim().toUpperCase() ===
+          String(p.facility_code || '').trim().toUpperCase();
+        const storedCode = String(row[idx.local_subject_code] ?? '').trim();
+        const suppliedCode = String(p.local_subject_code ?? '').trim();
+        const numericAlias = /^\d+$/.test(storedCode) && /^\d+$/.test(suppliedCode) &&
+          storedCode.replace(/^0+(?=\d)/, '') === suppliedCode.replace(/^0+(?=\d)/, '');
+        if (!sameFacility || !(storedCode === suppliedCode || numericAlias)) {
+          return {ok:false, error:'SUBMISSION_ID_IDENTITY_MISMATCH'};
+        }
         const existingScreeningId = String(row[idx.screening_id]);
+        const currentApplicant = String(row[idx.reporter_email] || '').trim().toLowerCase();
+        if (currentApplicant && currentApplicant !== String(p.reporter_email || '').trim().toLowerCase())
+          return {ok:false, error:'REPORTER_EMAIL_MISMATCH', screening_id:existingScreeningId};
         const existingRound = parseInt(row[idx.review_round] || '1', 10) || 1;
         if (!submissionExistsInSheet_(SCREENING_CRF_SHEET, String(p.submission_id))) {
           const retryPayload = JSON.parse(JSON.stringify(p.crf_payload));
@@ -286,23 +369,31 @@ function submitScreening_(p) {
           const retrySave = savePayloadToSheet_(SCREENING_CRF_SHEET, retryPayload, false);
           if (!retrySave.ok) return {ok: false, error: 'SCREENING_CRF_SAVE_FAILED', message: retrySave.message || retrySave.error};
         }
-        return {ok: true, existing: true, screening_id: existingScreeningId, review_round: existingRound, status: String(row[idx.status]), registration_id: String(row[idx.registration_id] || '')};
+        return {ok: true, existing: true, submission_replay: true, screening_id: existingScreeningId, review_round: existingRound, status: String(row[idx.status]), registration_id: String(row[idx.registration_id] || '')};
       }
     }
 
-    let existingRow = -1;
-    let oldRound = 0;
-    for (let r = 1; r < values.length; r++) {
-      const row = values[r];
-      if (String(row[idx.facility_code]) === String(p.facility_code) && String(row[idx.local_subject_code]) === String(p.local_subject_code)) {
-        existingRow = r + 1;
-        const status = String(row[idx.status] || 'PENDING').toUpperCase();
-        oldRound = parseInt(row[idx.review_round] || '1', 10) || 1;
-        if (status === 'REGISTERED') return {ok: false, error: 'ALREADY_REGISTERED', registration_id: String(row[idx.registration_id] || '')};
-        if (status === 'INELIGIBLE') return {ok: false, error: 'SCREENING_CLOSED', message: '中央MDTで不適格確定済みです。', screening_id: String(row[idx.screening_id])};
-        break;
+    // Reuse a single screening ID for this facility and original subject code.
+    const identity = findScreeningIdentity_(values, idx, p.facility_code, p.local_subject_code);
+    if (identity.error) return {ok:false, error:identity.error,
+      screening_id:identity.screening_id || '',
+      message:'既存のMDT受付番号と識別コードを事務局で確認してください。新しい番号は発行していません。'};
+    const existingRow = identity.rowNo || -1;
+    const oldRound = identity.review_round || 0;
+    if (existingRow > 0) {
+      const currentApplicant = String(values[existingRow - 1][idx.reporter_email] || '').trim().toLowerCase();
+      if (currentApplicant && currentApplicant !== String(p.reporter_email || '').trim().toLowerCase()) {
+        return {ok:false, error:'REPORTER_EMAIL_MISMATCH',
+          screening_id:identity.screening_id,
+          message:'既存の申請者メールアドレスと一致しません。変更が必要な場合は事務局にご相談ください。'};
       }
     }
+    if (identity.status === 'REGISTERED') return {ok:false, error:'ALREADY_REGISTERED',
+      registration_id:String(values[existingRow-1][idx.registration_id] || ''),
+      screening_id:identity.screening_id};
+    if (identity.status === 'INELIGIBLE') return {ok:false, error:'SCREENING_CLOSED',
+      message:'中央MDTで不適格確定済みです。再申請については事務局にご相談ください。',
+      screening_id:identity.screening_id};
 
     const now = new Date();
     let screeningId;
@@ -322,6 +413,8 @@ function submitScreening_(p) {
     } else {
       screeningId = nextScreeningId_(values, idx);
       reviewRound = 1;
+      // Preserve leading zeros when new identifiers are written to Sheets.
+      screenSh.getRange(screenSh.getLastRow() + 1, idx.local_subject_code + 1).setNumberFormat('@');
       appendByHeaders_(screenSh, {
         screening_id: screeningId, created_at: now, updated_at: now, status: 'PENDING', review_round: reviewRound,
         facility_code: String(p.facility_code), facility_name: String(p.facility_name), local_subject_code: String(p.local_subject_code),
@@ -343,7 +436,7 @@ function submitScreening_(p) {
       facility_code: String(p.facility_code), local_subject_code: String(p.local_subject_code), submission_id: String(p.submission_id)
     });
     SpreadsheetApp.flush();
-    return {ok: true, existing: existingRow > 0, screening_id: screeningId, review_round: reviewRound, status: 'PENDING'};
+    return {ok: true, existing: existingRow > 0, submission_replay: false, screening_id: screeningId, review_round: reviewRound, status: 'PENDING'};
   } finally {
     lock.releaseLock();
   }
@@ -850,33 +943,49 @@ function getCrfLinkage_(p) {
 
 
 function validateDay90SourceLink_(payload) {
+  // Both 90-day and follow-up CRFs depend on the most recent 30-day CRF.
+  // Check under the save lock, not before it; revisions cannot interleave.
+  const type = String(payload.crf_type || '');
+  if (type !== 'day90' && type !== 'followup') return {ok:true};
   const data = payload.data || {};
-  if (String(payload.crf_type || '') !== 'day90') return {ok:true};
-  if (data.source_30d_linked !== true) return {ok:true};
+  if (type === 'day90' && data.source_30d_linked !== true) return {ok:true};
+  if (type === 'followup' && data.source_30d_linked !== true) {
+    return {ok:false, error:'SOURCE_CRF_LINK_REQUIRED', message:'定期経過CRFは30日CRFとの連携が必要です。'};
+  }
 
   const id = String(payload.registration_id || '').trim().toUpperCase();
   const latest = getLatestCrfPayload_(CRF_30D_SHEET, id, 'perioperative_30d');
   if (!latest.ok) return latest;
-  if (!latest.found) {
-    return {ok:false, error:'SOURCE_CRF_MISSING', message:'参照元の周術期・30日CRFが見つかりません。'};
-  }
-
+  if (!latest.found) return {
+    ok:false, error:'SOURCE_CRF_MISSING', message:'参照元の周術期・30日CRFが見つかりません。'
+  };
   const expectedVersion = Number(data.source_30d_record_version || 0);
   const expectedSubmissionId = String(data.source_30d_submission_id || '');
-
-  if (
-    Number(latest.record_version || 0) !== expectedVersion ||
-    String(latest.submission_id || '') !== expectedSubmissionId
-  ) {
+  if (Number(latest.record_version || 0) !== expectedVersion ||
+      String(latest.submission_id || '') !== expectedSubmissionId) {
     return {
-      ok:false,
-      error:'SOURCE_CRF_UPDATED',
-      message:'参照元の周術期・30日CRFが更新されています。90日CRFで「既存情報を取得」をやり直してください。'
+      ok:false, error:'SOURCE_CRF_UPDATED',
+      message:'参照元の周術期・30日CRFが更新されています。既存情報を再取得してください。'
     };
+  }
+
+  if (type === 'followup') {
+    const original = (latest.payload && latest.payload.data) || {};
+    const surgery = String(original.surgery_performed || '');
+    const reference = surgery === '実施した'
+      ? String(original.operation_date || original.reference_date || '')
+      : String(original.reference_date || '');
+    if (String(payload.facility_code || '') !== String(latest.facility_code || '') ||
+        surgery !== String(data.surgery_performed || '') ||
+        reference.slice(0,10) !== String(data.reference_date || '').slice(0,10)) {
+      return {
+        ok:false, error:'SOURCE_CRF_LINK_MISMATCH',
+        message:'30日CRFの施設・手術実施情報・基準日が一致しません。既存情報を再取得してください。'
+      };
+    }
   }
   return {ok:true};
 }
-
 
 function draftKey_(registrationId, crfType, visit) {
   return [
@@ -1293,19 +1402,42 @@ function saveCrf_(p) {
   const validation = validateSubject_({registration_id: payload.registration_id, facility_code: payload.facility_code});
   if (!validation.ok) return validation;
 
-  const sourceCheck = validateDay90SourceLink_(payload);
-  if (!sourceCheck.ok) return sourceCheck;
-
   const hardCheck = validateCrfHardStops_(payload, validation);
   if (!hardCheck.ok) return hardCheck;
 
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(30000)) return {ok: false, error: 'LOCK_TIMEOUT'};
   try {
+    // A retry UUID must belong to one CRF row and one type/visit only.
+    // Enforce this across all three CRF tabs while holding the same save lock.
+    const uuidScope = verifyCrfUuidScope_(sheetName, payload);
+    if (!uuidScope.ok) return uuidScope;
     return savePayloadToSheet_(sheetName, payload, true);
   } finally {
     lock.releaseLock();
   }
+}
+
+function verifyCrfUuidScope_(targetSheetName, payload) {
+  const uuid = String(payload.submission_id || '').trim();
+  if (!uuid) return {ok:false, error:'MISSING_SUBMISSION_METADATA'};
+  const ss = getSpreadsheet_();
+  const sheets = [CRF_30D_SHEET, CRF_90D_SHEET, CRF_FOLLOWUP_SHEET];
+  for (const name of sheets) {
+    const sh = ss.getSheetByName(name);
+    if (!sh) return {ok:false, error:'CRF_SHEET_NOT_FOUND'};
+    const rows = sh.getDataRange().getValues();
+    const idx = headerIndex_(rows[0] || []);
+    if (idx.submission_id === undefined) return {ok:false, error:'CRF_UUID_SCHEMA_MISSING'};
+    let count = 0;
+    for (let r = 1; r < rows.length; r++) {
+      if (String(rows[r][idx.submission_id] || '').trim() !== uuid) continue;
+      count++;
+      if (name !== targetSheetName) return {ok:false, error:'CRF_UUID_CROSS_TYPE_CONFLICT'};
+    }
+    if (count > 1) return {ok:false, error:'CRF_DUPLICATE_UUID'};
+  }
+  return {ok:true};
 }
 
 function savePayloadToSheet_(sheetName, payload, enforceVersionRules) {
@@ -1324,6 +1456,11 @@ function savePayloadToSheet_(sheetName, payload, enforceVersionRules) {
   const values = sh.getDataRange().getValues();
   const headers = values[0] || [];
   const idx = headerIndex_(headers);
+  // A duplicated UUID is data corruption, not a successful idempotent replay.
+  if (values.slice(1).filter(row =>
+      String(row[idx.submission_id] || '') === submissionId).length > 1) {
+    return {ok:false, error:'CRF_DUPLICATE_UUID'};
+  }
   let priorCount = 0;
   for (let r = 1; r < values.length; r++) {
     const row = values[r];
@@ -1335,12 +1472,21 @@ function savePayloadToSheet_(sheetName, payload, enforceVersionRules) {
         const isSamePayload = String(row[idx.payload_json] || '') === JSON.stringify(payload);
         if (!isSameKey || !isSameSubject || !isSameSite || !isSamePayload) return {ok:false, error:'SUBMISSION_ID_CONFLICT'};
       }
-      return {ok: true, existing: true, record_version: Number(row[idx.record_version] || 1), submission_id: submissionId};
+      if (enforceVersionRules) {
+        const auditCheck = ensureCrfAuditRow_(ss, sheetName, payload,
+          Number(row[idx.record_version] || 1));
+        if (!auditCheck.ok) return auditCheck;
+      }
+      return {ok: true, existing: true, record_version: Number(row[idx.record_version] || 1), submission_id: submissionId,
+        record_key: recordKey, crf_type: String(payload.crf_type || ''), visit: String(payload.visit || ''),
+        spreadsheet_id: ss.getId(), audit_verified: Boolean(enforceVersionRules)};
     }
     if (String(row[idx.record_key] || '') === recordKey) priorCount++;
   }
 
   if (enforceVersionRules) {
+    const sourceCheck = validateDay90SourceLink_(payload);
+    if (!sourceCheck.ok) return sourceCheck;
     if (kind === '初回報告' && priorCount > 0) return {ok: false, error: 'INITIAL_ALREADY_EXISTS', message: 'この時点の初回報告はすでに保存されています。訂正報告を選択してください。'};
     if (kind === '訂正報告' && priorCount === 0) return {ok: false, error: 'NO_PRIOR_RECORD_FOR_CORRECTION', message: '訂正対象となる既存報告がありません。'};
     if (kind === '訂正報告' && !String(payload.correction_reason || '').trim()) return {ok: false, error: 'MISSING_CORRECTION_REASON'};
@@ -1361,14 +1507,83 @@ function savePayloadToSheet_(sheetName, payload, enforceVersionRules) {
   ensureDynamicHeaders_(sh, Object.keys(rowObj));
   appendByHeaders_(sh, rowObj);
 
-  if (sheetName !== SCREENING_CRF_SHEET) {
-    appendByHeaders_(ss.getSheetByName(CRF_AUDIT_SHEET), {
-      saved_at: new Date(), sheet_name: sheetName, record_key: recordKey, record_version: version,
-      submission_id: submissionId, submission_kind: kind, registration_id: String(payload.registration_id || ''), facility_code: String(payload.facility_code || '')
-    });
+  if (enforceVersionRules) {
+    const auditCheck = ensureCrfAuditRow_(ss, sheetName, payload, version);
+    if (!auditCheck.ok) return auditCheck;
   }
   SpreadsheetApp.flush();
-  return {ok: true, existing: false, record_version: version, submission_id: submissionId};
+  if (enforceVersionRules) {
+    // Verify what this backend actually persisted, not just that append did
+    // not throw. On uncertainty, the client retries the same frozen UUID.
+    const saved = sh.getDataRange().getValues();
+    const sIdx = headerIndex_(saved[0] || []);
+    if (['submission_id','record_version','record_key','payload_json'].some(k => sIdx[k] === undefined)) {
+      return {ok:false, error:'CRF_READBACK_SCHEMA_INCOMPLETE'};
+    }
+    const matches = saved.slice(1).filter(row =>
+      String(row[sIdx.submission_id] || '') === submissionId);
+    if (matches.length !== 1 ||
+        Number(matches[0][sIdx.record_version] || 0) !== version ||
+        String(matches[0][sIdx.record_key] || '') !== recordKey ||
+        String(matches[0][sIdx.payload_json] || '') !== JSON.stringify(payload)) {
+      return {ok:false, error:'CRF_READBACK_MISMATCH'};
+    }
+  }
+  return {ok: true, existing: false, record_version: version, submission_id: submissionId,
+    record_key: recordKey, crf_type: String(payload.crf_type || ''), visit: String(payload.visit || ''),
+    spreadsheet_id: ss.getId(), audit_verified: Boolean(enforceVersionRules)};
+}
+
+/** Recover a missing audit row after the CRF body was saved but auditing failed.
+ * Executed under saveCrf_ ScriptLock; never creates another CRF version. */
+function ensureCrfAuditRow_(ss, sheetName, payload, version) {
+  const sh = ss.getSheetByName(CRF_AUDIT_SHEET);
+  if (!sh) return {ok:false, error:'CRF_AUDIT_SHEET_NOT_FOUND'};
+  const rows = sh.getDataRange().getValues();
+  if (!rows || rows.length < 1) return {ok:false, error:'CRF_AUDIT_SCHEMA_MISSING'};
+  const idx = headerIndex_(rows[0]);
+  const necessary = ['submission_id','sheet_name','record_key','record_version',
+    'registration_id','facility_code'];
+  if (necessary.some(k => idx[k] === undefined)) {
+    return {ok:false, error:'CRF_AUDIT_SCHEMA_INCOMPLETE'};
+  }
+  const submissionId = String(payload.submission_id || '').trim();
+  const matches = rows.slice(1).filter(row =>
+    String(row[idx.submission_id] || '') === submissionId);
+  if (matches.length > 1) return {ok:false, error:'CRF_AUDIT_DUPLICATE_UUID'};
+  if (matches.length === 1) {
+    const row = matches[0];
+    if (String(row[idx.sheet_name] || '') !== String(sheetName) ||
+        String(row[idx.record_key] || '') !== String(payload.record_key || '') ||
+        Number(row[idx.record_version] || 0) !== Number(version) ||
+        String(row[idx.registration_id] || '') !== String(payload.registration_id || '') ||
+        String(row[idx.facility_code] || '') !== String(payload.facility_code || '')) {
+      return {ok:false, error:'CRF_AUDIT_UUID_CONFLICT'};
+    }
+    return {ok:true, existing:true};
+  }
+  appendByHeaders_(sh, {
+    saved_at: new Date(), sheet_name: sheetName,
+    record_key: String(payload.record_key || ''), record_version: Number(version),
+    submission_id: submissionId,
+    submission_kind: String(payload.submission_kind || ''),
+    registration_id: String(payload.registration_id || ''),
+    facility_code: String(payload.facility_code || '')
+  });
+  SpreadsheetApp.flush();
+  // A swallowed/partial append must never be acknowledged as audited.
+  const verified = sh.getDataRange().getValues();
+  const found = verified.slice(1).filter(row =>
+    String(row[idx.submission_id] || '') === submissionId);
+  if (found.length !== 1 ||
+      String(found[0][idx.sheet_name] || '') !== String(sheetName) ||
+      String(found[0][idx.record_key] || '') !== String(payload.record_key || '') ||
+      Number(found[0][idx.record_version] || 0) !== Number(version) ||
+      String(found[0][idx.registration_id] || '') !== String(payload.registration_id || '') ||
+      String(found[0][idx.facility_code] || '') !== String(payload.facility_code || '')) {
+    return {ok:false, error:'CRF_AUDIT_READBACK_MISMATCH'};
+  }
+  return {ok:true, existing:false};
 }
 
 function submissionExistsInSheet_(sheetName, submissionId) {
@@ -1422,11 +1637,14 @@ function getBackendInfo_() {
     backend_version: BACKEND_VERSION,
     environment: environment,
     spreadsheet_name: sheetName,
+    // Returned only after API-token authentication; the UI checks the exact
+    // configured workbook before allowing an official CRF submission.
+    spreadsheet_id: ss.getId(),
     server_time: Utilities.formatDate(new Date(), TIMEZONE, "yyyy-MM-dd'T'HH:mm:ssXXX")
   };
 }
 
-// Candidate privacy safeguard. Review against approved CRF field dictionary before deployment.
+// Privacy safeguard: reject direct identifier keys in submitted payloads.
 function containsDirectIdentifier_(value) {
   const prohibited = ['full_patient_name', 'patient_name', 'patient_full_name', 'mrn',
     'medical_record_number', 'patient_address', 'personal_address', 'patient_phone',

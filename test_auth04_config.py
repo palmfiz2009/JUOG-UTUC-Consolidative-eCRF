@@ -29,7 +29,7 @@ class ConfigTests(unittest.TestCase):
 
     def test_pin_and_boolean_drift_denied(self):
         for key, value in [('enabled', 1), ('facility_code', 'TEST02'),
-                           ('fixture_id', 'JUOG-971'), ('url', 'elsewhere'),
+                           ('fixture_id', 'JUOG-970'), ('url', 'elsewhere'),
                            ('session_store_generation', 'other'),
                            ('write_actions', ['save_crf', 'delete_draft'])]:
             with self.subTest(key=key), self.assertRaises(ValueError):
