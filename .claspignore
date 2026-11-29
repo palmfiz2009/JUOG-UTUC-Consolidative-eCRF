@@ -1,0 +1,12 @@
+# Isolated TEST01 bundle only. Never deploy this candidate to production.
+**/**
+!appsscript.json
+!05_registry_google_apps_script.gs
+!isolated_auth_bridge.gs
+!isolated_session_store.gs
+!isolated_crf_endpoint.gs
+!isolated_recovery.gs
+!clinical_contract_generated.gs
+!clinical_validation.gs
+!autosave_sections_generated.gs
+!isolated_autosave.gs
