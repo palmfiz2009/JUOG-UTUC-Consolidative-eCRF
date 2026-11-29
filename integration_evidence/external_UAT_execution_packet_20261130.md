@@ -7,7 +7,7 @@
 | Subject | Value / status | Required handling |
 |---|---|---|
 | PR #15 code candidate | `review/crf30-90-followup-unified-save-20261115` @ `73a4556b24291cb36e8800c4a99b372b5c30b759`; Draft / unmerged | Pin as a code candidate only. Do not claim it is what the fixture is running. |
-| UAT evidence branch | `review/pr15-authenticated-crf-integration-20261116`; crosswalk commit `044bed1e8d7a26d556a606025083ea48c5fbec7c` | Evidence branch is separate from the candidate branch. |
+| UAT evidence branch | `review/pr15-authenticated-crf-integration-20261116`; crosswalk commit `38fcf0e55ec27dd4a8934f3cea23a648144b2933` | Evidence branch is separate from the candidate branch. |
 | Existing isolated app | `https://juog-utuc01-fixture-uat-20261109.streamlit.app/` | TEST01 / fictional data / notifications disabled. Sign-in to the approved account was observed on 2026-11-30. No case save or production action was performed in that session. |
 | Fixture backend / spreadsheet | Apps Script readback: Script `1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR`; deployment `AKfycbxrn_U2A4PXxyaNcf2eGpIdGrcaeYJ7tpV5O8WukUqunQSczMJ6tAmA8VvJaMKZBg3z`; Version 9, 2026-11-28 00:32 JST; executes as owner / access configured for all users. Profile pins Sheet `1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs`; exact deployed source hash and Script Properties `SPREADSHEET_ID` readback are still open. |
 | Historical TEST project | Script `1lRscAYrtK-9rPXJKnAMnmRTcdlYEqN9FCxFxGn5G9NAWQL900HGtnG1R`, deployment `AKfycbwjtXwGtJ3OaWTi7G4tU0J3SWqnD6iYzko35NEJLfBCUMIEpetZokN8pAJI7fOTxgfd`, Version 12 / v2.2.10 (read-only record dated 2026-11-15) | Do not treat as the fixture’s current deployment without live readback. |
