@@ -1,0 +1,82 @@
+{
+  "kind": "LIVE_90D_30D_DRAFT_ACKNOWLEDGEMENT_RECOVERY",
+  "code_sha": "6ef2d633690764ba07a9a35fd2539aea3b4e951d",
+  "fixture_sha": "d5fad103c2563906eff1a10a98374b04447b092f",
+  "gas_version": 9,
+  "formal_uat": {
+    "pass": 1,
+    "blocked": 73,
+    "new_pass": 0
+  },
+  "observations": {
+    "day90": {
+      "reason": "完全架空UAT：90日仮保存応答の一回破棄と自動照合",
+      "fault_consumed_marker": true,
+      "saved_sections": 6,
+      "manual_save_retry": false,
+      "browser_reload_restored_exact_reason": true,
+      "armed_after_reload": 0,
+      "note": "Read-only existing-information button was clicked while save was in progress, then again after saved status. Not an exclusively idle UI scenario."
+    },
+    "day30": {
+      "negative_email": "fictional+uat30@example.invalid was rejected; zero appended rows and unresolved status retained. Restored pinned fictional@example.invalid through authorized server resume.",
+      "normal_correction_kind_change": "One legitimate section event appended; fault consumption not established for that change.",
+      "fault_reason": "完全架空UAT：30日仮保存応答の一回破棄と自動照合",
+      "saving_indicator_observed": true,
+      "fault_consumed_marker": true,
+      "saved_sections_before_manual_resume": 4,
+      "manual_save_retry": false,
+      "server_resume_restored_reason": true,
+      "armed_after_resume": 0
+    }
+  },
+  "draft_rows_before": 265,
+  "draft_rows_after": 268,
+  "old_rows_identical": true,
+  "appended": [
+    {
+      "raw": "{\"action\":\"SECTION_SAVE\",\"key\":\"JUOG-901|day90|90d\",\"section\":\"1\",\"actor\":\"UAT_TEST01_PI_01\",\"record_version\":2,\"revision\":5,\"operation_id\":\"ddb959fa-c0f5-47a6-ab14-fcbf81df63f9\",\"digest\":\"f033215d2514b2c4f6ff62b00a67cc9a939c7a4ff3748c473d052ec2a85d4b20\",\"data\":{\"d90_submission_kind\":{\"type\":\"value\",\"value\":\"訂正報告\"},\"d90_registration_id\":{\"type\":\"value\",\"value\":\"JUOG-901\"},\"d90_reporter_email\":{\"type\":\"value\",\"value\":\"fictional@example.invalid\"},\"d90_visit_date\":{\"type\":\"date\",\"value\":\"2026-04-10\"},\"d90_correction_reason\":{\"type\":\"value\",\"value\":\"完全架空UAT：90日仮保存応答の一回破棄と自動照合\"}},\"at\":\"2026-11-29T12:04:32.726Z\"}",
+      "row_digest": "b7c31d9e8673bab4049e5f432ca0c1d6fe3f762907160e42b42251c45fc5d5d9"
+    },
+    {
+      "raw": "{\"action\":\"SECTION_SAVE\",\"key\":\"JUOG-901|perioperative_30d|30d\",\"section\":\"1\",\"actor\":\"UAT_TEST01_PI_01\",\"record_version\":5,\"revision\":2,\"operation_id\":\"1257c535-4a4a-47a2-a021-75cdb77ac32e\",\"digest\":\"41b9324c723f227db973fca93a716d309acb7ff31ce5a9e1aa15d089c21e3a82\",\"data\":{\"peri_facility\":{\"type\":\"value\",\"value\":\"完全架空施設（隔離UAT専用）\"},\"peri_submission_kind\":{\"type\":\"value\",\"value\":\"訂正報告\"},\"peri_reporter_email\":{\"type\":\"value\",\"value\":\"fictional@example.invalid\"},\"peri_registration_id\":{\"type\":\"value\",\"value\":\"JUOG-901\"},\"peri_correction_reason\":{\"type\":\"value\",\"value\":\"\"},\"peri_surgery_performed\":{\"type\":\"value\",\"value\":null}},\"at\":\"2026-11-29T12:11:16.942Z\"}",
+      "row_digest": "de8db2b523a015383f1cc792351aa165391c9b1eff35a886465cfd499d5221c4"
+    },
+    {
+      "raw": "{\"action\":\"SECTION_SAVE\",\"key\":\"JUOG-901|perioperative_30d|30d\",\"section\":\"1\",\"actor\":\"UAT_TEST01_PI_01\",\"record_version\":5,\"revision\":3,\"operation_id\":\"3425a437-cbc5-496f-a91d-8abe789e38fc\",\"digest\":\"8079ba17eb8c166eebf25aa5667d92d82ab1afcb77d29d1d8c32083db25435b3\",\"data\":{\"peri_facility\":{\"type\":\"value\",\"value\":\"完全架空施設（隔離UAT専用）\"},\"peri_submission_kind\":{\"type\":\"value\",\"value\":\"訂正報告\"},\"peri_reporter_email\":{\"type\":\"value\",\"value\":\"fictional@example.invalid\"},\"peri_registration_id\":{\"type\":\"value\",\"value\":\"JUOG-901\"},\"peri_correction_reason\":{\"type\":\"value\",\"value\":\"完全架空UAT：30日仮保存応答の一回破棄と自動照合\"},\"peri_surgery_performed\":{\"type\":\"value\",\"value\":null}},\"at\":\"2026-11-29T12:12:33.895Z\"}",
+      "row_digest": "ec21133b782c7073f7840f5f7de1d39a9e03b7da61f0354ba8dc673de407dbf5"
+    }
+  ],
+  "formal_checks": [
+    {
+      "sheet": "CRFSubmissionAudit",
+      "baseline_range": "CRFSubmissionAudit!A1:P50",
+      "rows": 16,
+      "previously_read_cells_unchanged": true
+    },
+    {
+      "sheet": "R1_Operations",
+      "baseline_range": "'R1_Operations'!A1:C100",
+      "rows": 31,
+      "previously_read_cells_unchanged": true
+    },
+    {
+      "sheet": "CRF_Followup",
+      "baseline_range": "CRF_Followup!A1:P50",
+      "rows": 9,
+      "previously_read_cells_unchanged": true
+    }
+  ],
+  "limitations": [
+    "Application acknowledgement discard, not actual TCP disconnect.",
+    "No new independent outcome-QA decision; no formal-UAT row promoted.",
+    "90d and30d formal saves were not invoked in these scenarios.",
+    "A stale cancel button remained in90d after consumed marker; cancelled defensively and absent after browser reload.",
+    "GAS latency remains."
+  ],
+  "digest_verification": {
+    "algorithm": "SHA256",
+    "all_three_raw_rows_match": true,
+    "all_three_sorted_compact_utf8_payloads_match": true
+  }
+}
