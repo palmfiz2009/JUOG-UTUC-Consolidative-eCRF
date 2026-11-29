@@ -1,0 +1,210 @@
+{
+  "kind": "LIVE_UI_NEGATIVE_AND_DRAFT_RETRY_OBSERVATION_NOT_FORMAL_PASS",
+  "fixture_sha": "dbd2f600a55524064238570708b0941aa39ea9a9",
+  "gas_version": 9,
+  "subject": "JUOG-901",
+  "visit": "6m",
+  "formal_version": 4,
+  "date": "2026-11-29",
+  "checks": [
+    {
+      "name": "missing_correction_reason",
+      "ui": "入力状況：未入力 1項目 / 訂正理由; click formal submit → 未入力または入力エラーを修正してください。",
+      "storage": [
+        {
+          "sheet": "CRF_Followup",
+          "rows": 9,
+          "equals_last_read": true
+        },
+        {
+          "sheet": "CRFSubmissionAudit",
+          "rows": 16,
+          "equals_last_read": true
+        },
+        {
+          "sheet": "R1_Operations",
+          "rows": 31,
+          "equals_last_read": true
+        }
+      ]
+    },
+    {
+      "name": "future_evaluation_date",
+      "input": "2030-07-10",
+      "ui": "入力状況：エラー 1件 / ・評価日が未来日です / 未入力または入力エラーを修正してください。",
+      "storage": [
+        {
+          "sheet": "CRF_Followup",
+          "rows": 9,
+          "equals_baseline": true
+        },
+        {
+          "sheet": "CRFSubmissionAudit",
+          "rows": 16,
+          "equals_baseline": true
+        },
+        {
+          "sheet": "R1_Operations",
+          "rows": 31,
+          "equals_baseline": true
+        }
+      ]
+    }
+  ],
+  "recovery": {
+    "observed_uncertain_save_transport_ms": 17211,
+    "python_ui_context_lock_wait_ms": [
+      15908,
+      5072
+    ],
+    "manual_action": "同じ操作IDで再確認",
+    "subsequent_save_transport_ms": [
+      9407,
+      11426
+    ],
+    "ui_final": {
+      "saved_sections": 7,
+      "saving": 0,
+      "error": 0,
+      "evaluation_date": "2026-07-10",
+      "reason": "完全架空UAT：入力拒否と正常復帰の実機検証"
+    },
+    "draft_rows": [
+      {
+        "sheet_row": 259,
+        "event": {
+          "action": "SECTION_SAVE",
+          "key": "JUOG-901|followup|6m",
+          "section": "1",
+          "actor": "UAT_TEST01_PI_01",
+          "record_version": 4,
+          "revision": 3,
+          "operation_id": "9008c4a7-e024-43d0-a1f7-e2e933726db3",
+          "digest": "e918142efe3b8dadb05a1ca8129db77a013acb43ef65de02a22640d570b775c8",
+          "data": {
+            "fu_reporter_email": {
+              "type": "value",
+              "value": "fictional@example.invalid"
+            },
+            "fu_correction_reason": {
+              "type": "value",
+              "value": "完全架空UAT：自動仮保存の処理時間計測"
+            },
+            "fu_visit_date": {
+              "type": "date",
+              "value": "2026-07-10"
+            },
+            "fu_visit_month": {
+              "type": "value",
+              "value": "6ヶ月"
+            },
+            "fu_submission_kind": {
+              "type": "value",
+              "value": "訂正報告"
+            },
+            "fu_registration_id": {
+              "type": "value",
+              "value": "JUOG-901"
+            }
+          },
+          "at": "2026-11-29T11:27:14.441Z"
+        },
+        "row_digest": "cd3da5623b849c23a10e9b7b968b0b50a3189afa9e3da8959d4868ead9cbf71d"
+      },
+      {
+        "sheet_row": 260,
+        "event": {
+          "action": "SECTION_SAVE",
+          "key": "JUOG-901|followup|6m",
+          "section": "1",
+          "actor": "UAT_TEST01_PI_01",
+          "record_version": 4,
+          "revision": 4,
+          "operation_id": "94d04cdf-591a-45db-a954-10901592b066",
+          "digest": "67a9988cc0b913c0ebf6a1853a19eef940ec8460cb173ce3575775db5f8b3ffe",
+          "data": {
+            "fu_reporter_email": {
+              "type": "value",
+              "value": "fictional@example.invalid"
+            },
+            "fu_correction_reason": {
+              "type": "value",
+              "value": ""
+            },
+            "fu_visit_date": {
+              "type": "date",
+              "value": "2026-07-10"
+            },
+            "fu_visit_month": {
+              "type": "value",
+              "value": "6ヶ月"
+            },
+            "fu_submission_kind": {
+              "type": "value",
+              "value": "訂正報告"
+            },
+            "fu_registration_id": {
+              "type": "value",
+              "value": "JUOG-901"
+            }
+          },
+          "at": "2026-11-29T11:32:25.939Z"
+        },
+        "row_digest": "cc1f3055a2b037f7235c4e1f775bbf2275df91d8cdc163bc3f1c239b3bcf7e3e"
+      },
+      {
+        "sheet_row": 261,
+        "event": {
+          "action": "SECTION_SAVE",
+          "key": "JUOG-901|followup|6m",
+          "section": "1",
+          "actor": "UAT_TEST01_PI_01",
+          "record_version": 4,
+          "revision": 5,
+          "operation_id": "a1efe9ba-241b-461e-abaa-87cd14e55694",
+          "digest": "c733c64ecdb6d814a6e9ac303f2d7fd17fa6aca0c67a7c0b7a61c36d547fcad2",
+          "data": {
+            "fu_reporter_email": {
+              "type": "value",
+              "value": "fictional@example.invalid"
+            },
+            "fu_correction_reason": {
+              "type": "value",
+              "value": "完全架空UAT：入力拒否と正常復帰の実機検証"
+            },
+            "fu_visit_date": {
+              "type": "date",
+              "value": "2026-07-10"
+            },
+            "fu_visit_month": {
+              "type": "value",
+              "value": "6ヶ月"
+            },
+            "fu_submission_kind": {
+              "type": "value",
+              "value": "訂正報告"
+            },
+            "fu_registration_id": {
+              "type": "value",
+              "value": "JUOG-901"
+            },
+            "fu_timing_note": {
+              "type": "value",
+              "value": ""
+            }
+          },
+          "at": "2026-11-29T11:33:56.591Z"
+        },
+        "row_digest": "996a6b0ed9ad7c95c69a1a6ed82e86a57b582ffe1fe7571bb190189f051d74b7"
+      }
+    ],
+    "interpretation": "Revision4 operation appears exactly once in this readback; a later distinct revision5 stores corrected input. No claim that all retries/network-fault modes passed."
+  },
+  "limits": [
+    "UI rejection observed; this is not a direct malformed GAS request test.",
+    "Drafts intentionally allow incomplete values. No claim of zero draft/audit-event writes; zero change was checked for formal CRF, formal audit and operation journal.",
+    "Prior latency sample had zero Python-lock wait; this new sample shows lock waiting behind a slow transport, so no general lock-contention-free claim.",
+    "Full 6m-N and NET suite acceptance plus independent QA not complete."
+  ],
+  "formal_uat_delta": 0
+}
