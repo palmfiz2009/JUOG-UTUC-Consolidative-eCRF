@@ -19,6 +19,7 @@ class Correction(unittest.TestCase):
         attempt=dict(status='complete', actor_key='verified-actor', payload=p,
                      record_version='1', form_state=snapshot_form(page,form))
         st=SimpleNamespace(session_state={attempt_key(page):attempt,page+'_sent':True,
+                                          '_recovery_blocks_new':True,
                                           '_autosave_'+page:{'version':0}})
         reply=dict(ok=True,recovery=dict(state='SAVED',record_key=p['record_key'],
                       operations=[dict(state='SAVED',uuid=p['submission_id'],version=1,audit_verified=True)]))
@@ -45,6 +46,7 @@ class Correction(unittest.TestCase):
                     st,r,c=self.fixture(page,typ,visit)
                     self.assertEqual(self.execute(st,r,c,page),(None,1))
                     self.assertFalse(st.session_state[page+'_sent'])
+                    self.assertFalse(st.session_state['_recovery_blocks_new'])
                     self.assertEqual(st.session_state[page+'_submission_kind'],'訂正報告')
                     self.assertEqual(st.session_state[page+'_correction_reason'],'')
                     self.assertNotIn(attempt_key(page),st.session_state)

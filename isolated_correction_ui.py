@@ -86,6 +86,9 @@ def start_correction(st, page):
     st.session_state[page + '_correction_reason'] = ''
     st.session_state[page + '_sent'] = False
     st.session_state.pop(attempt_key(page), None)
+    # All recovery, owner, latest-version and linkage checks above succeeded.
+    # A previous uncertain read must not keep the verified correction blocked.
+    st.session_state['_recovery_blocks_new'] = False
     return None
 
 

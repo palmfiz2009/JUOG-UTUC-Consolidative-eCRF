@@ -1,0 +1,151 @@
+{
+  "date": "2026-11-29",
+  "scope": "JUOG-901 TEST01 fictional only",
+  "review_code": "25096313f14ea975790ed99abd0f6539dbb06de0",
+  "fixture_commit": "bbd6dde43acf76f5001adbfd5e735b2dcad8afad",
+  "gas_version": 9,
+  "uuid": "1b22916e-47d6-4c15-a5eb-a21863a08cb9",
+  "checks": {
+    "CRF_Followup_old_rows_unchanged": true,
+    "CRFSubmissionAudit_old_rows_unchanged": true,
+    "R1_Operations_old_rows_unchanged": true,
+    "single_crf": true,
+    "single_audit": true,
+    "version3": true,
+    "same_key": true,
+    "intent_commit": true,
+    "same_digest": true,
+    "canonical_payload": true,
+    "owner_facility": true,
+    "expected_version2": true,
+    "existing_receipt": true,
+    "source30d_version5": true
+  },
+  "draft_sections": [
+    {
+      "section": "1",
+      "record_version": 2,
+      "revision": 3,
+      "at": "2026-11-29T08:52:33.660Z"
+    },
+    {
+      "section": "2",
+      "record_version": 2,
+      "revision": 2,
+      "at": "2026-11-29T08:52:01.092Z"
+    },
+    {
+      "section": "3",
+      "record_version": 2,
+      "revision": 2,
+      "at": "2026-11-29T08:51:23.625Z"
+    },
+    {
+      "section": "4",
+      "record_version": 2,
+      "revision": 2,
+      "at": "2026-11-29T08:52:16.713Z"
+    },
+    {
+      "section": "5",
+      "record_version": 2,
+      "revision": 2,
+      "at": "2026-11-29T08:52:44.177Z"
+    },
+    {
+      "section": "6",
+      "record_version": 2,
+      "revision": 1,
+      "at": "2026-11-29T08:51:35.698Z"
+    },
+    {
+      "section": "7",
+      "record_version": 2,
+      "revision": 1,
+      "at": "2026-11-29T08:52:55.910Z"
+    }
+  ],
+  "observations": [
+    "Single formal click after seven sections displayed saved",
+    "UI displayed followup Version 3 saved and same-ID recovery without duplicate version",
+    "Subsequent recovery_status UI failed closed, then connection displayed LOCK_TIMEOUT",
+    "No manual canonical retry or new UUID sent after formal save",
+    "Closed two duplicate idle fixture tabs after confirming neither had a selected case or pending form",
+    "Connection recheck succeeded; recovery displayed V1,V2,V3 UUID/audit verified",
+    "Return to edit displayed completed-save screen version3 and correction-start button; deployed recovery fix visibly confirmed",
+    "Correction-start succeeded: fictional clinical values retained, correction reason blank, seven sections remained blocked by recovery flag (live defect reproduced)."
+  ],
+  "formal_uat": {
+    "pass": 1,
+    "blocked": 73,
+    "new_pass": 0
+  },
+  "qa": "No new independent QA result obtained",
+  "CRF_Followup": {
+    "before_count": 7,
+    "after_count": 8,
+    "new_rows": [
+      [
+        46355.74591788194,
+        3,
+        "1b22916e-47d6-4c15-a5eb-a21863a08cb9",
+        "JUOG-901|followup|6m",
+        "訂正報告",
+        "完全架空UAT：復旧画面修正2509631の実機検証",
+        "2026-11-29T17:53:35+09:00",
+        "JUOG-901",
+        "TEST01",
+        "FICTIONAL_UAT_ONLY",
+        "fictional@example.invalid",
+        "followup",
+        "6m",
+        "2026-09-14-v2.2.2",
+        "JUOG_UTUC_Consolidative",
+        "{\"schema_version\":\"2026-09-14-v2.2.2\",\"study_code\":\"JUOG_UTUC_Consolidative\",\"crf_type\":\"followup\",\"visit\":\"6m\",\"record_key\":\"JUOG-901|followup|6m\",\"submission_id\":\"1b22916e-47d6-4c15-a5eb-a21863a08cb9\",\"submitted_at\":\"2026-11-29T17:53:35+09:00\",\"submission_kind\":\"訂正報告\",\"correction_reason\":\"完全架空UAT：復旧画面修正2509631の実機検証\",\"registration_id\":\"JUOG-901\",\"facility_code\":\"TEST01\",\"facility_name\":\"FICTIONAL_UAT_ONLY\",\"reporter_email\":\"fictional@example.invalid\",\"data\":{\"source_30d_linked\":true,\"source_30d_record_version\":5,\"source_30d_submission_id\":\"63c8f016-ff9a-4c53-a335-9705a30aefb5\",\"surgery_performed\":\"実施した\",\"reference_date\":\"2026-01-10\",\"visit_month\":\"6ヶ月\",\"visit_date\":\"2026-07-10\",\"timing_note\":\"\",\"urine_cytology\":\"Negative (クラスI・II)\",\"required_test_omission_reason\":\"\",\"imaging_status\":\"実施\",\"imaging_date\":\"2026-07-10\",\"imaging_not_done_reason\":\"\",\"recist_progression_status\":\"PDなし\",\"progression_date\":\"\",\"progression_sites\":[],\"progression_detail\":\"\",\"cystoscopy_status\":\"実施\",\"cystoscopy_date\":\"2026-07-10\",\"cystoscopy_result\":\"腫瘍なし\",\"cystoscopy_detail\":\"完全架空UAT：復旧後の保存済み画面・訂正開始の実機再検証\",\"cystoscopy_not_done_reason\":\"\",\"labs_performed\":false,\"lab_status\":\"実施なし\",\"labs\":{},\"labs_raw\":{},\"intraluminal_recurrence_status\":\"なし\",\"intraluminal_recurrence_date\":\"\",\"intraluminal_sites\":[],\"intraluminal_site_other\":\"\",\"intraluminal_treatment\":[],\"intraluminal_treatment_other\":\"\",\"intraluminal_treatment_status\":null,\"intraluminal_procedure_date\":\"\",\"intraluminal_instillation_start\":\"\",\"intraluminal_instillation_end\":\"\",\"intraluminal_instillation_ongoing\":false,\"intraluminal_other_treatment_date\":\"\",\"intraluminal_pathology\":\"\",\"current_treatment\":\"無治療（経過観察）\",\"current_treatment_detail\":\"\",\"treatment_start\":\"\",\"treatment_end\":\"\",\"treatment_ongoing\":false,\"event_present\":false,\"cd_grade\":\"N/A\",\"event_detail\":\"\",\"vital_status\":\"生存\",\"last_alive_date\":\"2026-07-10\",\"death_date\":\"\",\"death_cause\":\"\"}}"
+      ]
+    ]
+  },
+  "CRFSubmissionAudit": {
+    "before_count": 14,
+    "after_count": 15,
+    "new_rows": [
+      [
+        46355.745933865735,
+        "CRF_Followup",
+        "JUOG-901|followup|6m",
+        3,
+        "1b22916e-47d6-4c15-a5eb-a21863a08cb9",
+        "訂正報告",
+        "JUOG-901",
+        "TEST01"
+      ]
+    ]
+  },
+  "R1_Operations": {
+    "before_count": 27,
+    "after_count": 29,
+    "new_rows": [
+      [
+        27,
+        "{\"kind\":\"INTENT\",\"uuid\":\"1b22916e-47d6-4c15-a5eb-a21863a08cb9\",\"key\":\"JUOG-901|followup|6m\",\"digest\":\"ae316e4faa7303145c38bdda40edbc4ec1b6b8d3c2d993734b2c930b6cc9e6e5\",\"payload\":{\"schema_version\":\"2026-09-14-v2.2.2\",\"study_code\":\"JUOG_UTUC_Consolidative\",\"crf_type\":\"followup\",\"visit\":\"6m\",\"record_key\":\"JUOG-901|followup|6m\",\"submission_id\":\"1b22916e-47d6-4c15-a5eb-a21863a08cb9\",\"submitted_at\":\"2026-11-29T17:53:35+09:00\",\"submission_kind\":\"訂正報告\",\"correction_reason\":\"完全架空UAT：復旧画面修正2509631の実機検証\",\"registration_id\":\"JUOG-901\",\"facility_code\":\"TEST01\",\"facility_name\":\"FICTIONAL_UAT_ONLY\",\"reporter_email\":\"fictional@example.invalid\",\"data\":{\"source_30d_linked\":true,\"source_30d_record_version\":5,\"source_30d_submission_id\":\"63c8f016-ff9a-4c53-a335-9705a30aefb5\",\"surgery_performed\":\"実施した\",\"reference_date\":\"2026-01-10\",\"visit_month\":\"6ヶ月\",\"visit_date\":\"2026-07-10\",\"timing_note\":\"\",\"urine_cytology\":\"Negative (クラスI・II)\",\"required_test_omission_reason\":\"\",\"imaging_status\":\"実施\",\"imaging_date\":\"2026-07-10\",\"imaging_not_done_reason\":\"\",\"recist_progression_status\":\"PDなし\",\"progression_date\":\"\",\"progression_sites\":[],\"progression_detail\":\"\",\"cystoscopy_status\":\"実施\",\"cystoscopy_date\":\"2026-07-10\",\"cystoscopy_result\":\"腫瘍なし\",\"cystoscopy_detail\":\"完全架空UAT：復旧後の保存済み画面・訂正開始の実機再検証\",\"cystoscopy_not_done_reason\":\"\",\"labs_performed\":false,\"lab_status\":\"実施なし\",\"labs\":{},\"labs_raw\":{},\"intraluminal_recurrence_status\":\"なし\",\"intraluminal_recurrence_date\":\"\",\"intraluminal_sites\":[],\"intraluminal_site_other\":\"\",\"intraluminal_treatment\":[],\"intraluminal_treatment_other\":\"\",\"intraluminal_treatment_status\":null,\"intraluminal_procedure_date\":\"\",\"intraluminal_instillation_start\":\"\",\"intraluminal_instillation_end\":\"\",\"intraluminal_instillation_ongoing\":false,\"intraluminal_other_treatment_date\":\"\",\"intraluminal_pathology\":\"\",\"current_treatment\":\"無治療（経過観察）\",\"current_treatment_detail\":\"\",\"treatment_start\":\"\",\"treatment_end\":\"\",\"treatment_ongoing\":false,\"event_present\":false,\"cd_grade\":\"N/A\",\"event_detail\":\"\",\"vital_status\":\"生存\",\"last_alive_date\":\"2026-07-10\",\"death_date\":\"\",\"death_cause\":\"\"}},\"actor\":\"UAT_TEST01_PI_01\",\"facility\":\"TEST01\",\"expected\":2,\"at\":\"2026-11-29T08:53:48.615Z\"}",
+        "598f4c3ed83bd3a903fd3410012ef4cb9e7de52978171af8f22a1be7ac6fa7d9"
+      ],
+      [
+        28,
+        "{\"kind\":\"COMMIT\",\"uuid\":\"1b22916e-47d6-4c15-a5eb-a21863a08cb9\",\"key\":\"JUOG-901|followup|6m\",\"digest\":\"ae316e4faa7303145c38bdda40edbc4ec1b6b8d3c2d993734b2c930b6cc9e6e5\",\"actor\":\"UAT_TEST01_PI_01\",\"facility\":\"TEST01\",\"expected\":2,\"at\":\"2026-11-29T08:54:27.758Z\",\"receipt\":{\"ok\":true,\"existing\":true,\"record_version\":3,\"submission_id\":\"1b22916e-47d6-4c15-a5eb-a21863a08cb9\",\"record_key\":\"JUOG-901|followup|6m\",\"crf_type\":\"followup\",\"visit\":\"6m\",\"spreadsheet_id\":\"1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs\",\"audit_verified\":true}}",
+        "64905919645b684dfaffd6111afcf6b46246659915ac9c1b1afb6303934fc417"
+      ]
+    ]
+  },
+  "remaining_major_defects": [
+    "Intermittent connection LOCK_TIMEOUT and uncertain recovery replies",
+    "Verified correction retains recovery block; code fix prepared, deployed retest outstanding",
+    "Remaining formal UAT coverage and independent QA incomplete"
+  ],
+  "offline": {
+    "python": 249,
+    "gas_groups": 60,
+    "identity_cases": 14,
+    "all_suites_exit0": true
+  }
+}
