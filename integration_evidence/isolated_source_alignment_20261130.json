@@ -1,0 +1,44 @@
+{
+  "scope": "ISOLATED_TEST01_ONLY",
+  "verified_date_jst": "2026-11-30",
+  "streamlit": {
+    "url": "https://juog-utuc01-fixture-uat-20261109.streamlit.app/",
+    "branch": "uat-fixture-isolated-20261109",
+    "candidate_branch": "integration/final-uat-candidate-20261130",
+    "python_source_base": "c13bc28d46133d1e68cec00d29a94d449d0c2ccd"
+  },
+  "gas": {
+    "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+    "deployment_id": "AKfycbxrn_U2A4PXxyaNcf2eGpIdGrcaeYJ7tpV5O8WukUqunQSczMJ6tAmA8VvJaMKZBg3z",
+    "version": 9,
+    "source_evidence": "Read all files from Apps Script project history Version 9 via editor clipboard; computed Git blob SHA1; matched repository blobs.",
+    "git_blob_sha1": {
+      "05_registry_google_apps_script.gs": "4cb319d4c928929306ecb4d4cc0f2175caa74784",
+      "isolated_auth_bridge.gs": "e46111f900ffd44604067e319aba8db8e27e3581",
+      "isolated_session_store.gs": "2a74ca5863a2708f3b679ef229123d8c0e030928",
+      "isolated_crf_endpoint.gs": "e8e9167d47c811bad70520ca47dc64d87e6f4d2d",
+      "isolated_recovery.gs": "518da687c9bf942eb38054a22199d5de6fb5bfcc",
+      "clinical_contract_generated.gs": "8f69d3aa47fbe493658b8e7c66455dd9c4f3a5f9",
+      "clinical_validation.gs": "2e6529ac184868be89a858b50a8c6cc467f5425a",
+      "autosave_sections_generated.gs": "714eb498e3a1177971dd164b647da5000f37b463",
+      "isolated_autosave.gs": "3dbd9f13eaad76ea2c3105bddf28be5d525e6434",
+      "appsscript.json": "39b14e137c4cff337b2dbb28a21bb38d768682c6"
+    }
+  },
+  "sheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+  "impact": {
+    "python_runtime": "unchanged from c13bc",
+    "gas_runtime": "unchanged; import exact deployed source instead of deploying raw PR code",
+    "authentication_acl": "no settings changed",
+    "production": "no changes"
+  },
+  "clinical_contract_note": "Live generated 30d validator checks approach_pattern == ''; frontend checks not text(approach_pattern). day90/followup validate_all ASTs match. Preserve measured live source; do not mislabel exact UI validator equivalence.",
+  "validation": {
+    "offline_endpoint_groups": 60,
+    "formal_uat_pass_delta": 0,
+    "independent_qa_reassessment": false
+  },
+  "final_candidate_commit": "df6d39e9c0451123d423ad3d6700442c2d1e3255",
+  "streamlit_deployment_branch_commit": "df6d39e9c0451123d423ad3d6700442c2d1e3255",
+  "rollout_note": "c13bc update log observed 22:11:55 UTC; df6d39 changes only backend source packaging/tests/metadata, runtime Python unchanged; latest rollout log not separately captured."
+}
