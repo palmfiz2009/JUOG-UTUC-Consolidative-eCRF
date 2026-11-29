@@ -7,7 +7,7 @@
 | Item | Identified value | Evidence / limitation |
 |---|---|---|
 | PR #15 candidate | `review/crf30-90-followup-unified-save-20261115` @ `73a4556b24291cb36e8800c4a99b372b5c30b759` | PR #15 remains Draft, open, unmerged. |
-| UAT evidence branch | `review/pr15-authenticated-crf-integration-20261116` (crosswalk updated in commit `044bed1e8d7a26d556a606025083ea48c5fbec7c`) | Evidence branch and code candidate are separate. |
+| UAT evidence branch | `review/pr15-authenticated-crf-integration-20261116` (crosswalk updated in commit `38fcf0e55ec27dd4a8934f3cea23a648144b2933`) | Evidence branch and code candidate are separate. |
 | Isolated Streamlit fixture | `https://juog-utuc01-fixture-uat-20261109.streamlit.app/` | Distinct from `juog-utuc01-uat.streamlit.app`; fixture is labelled TEST01 / fictional data / notifications disabled. |
 | PR TEST GAS project | Script `1lRscAYrtK-9rPXJKnAMnmRTcdlYEqN9FCxFxGn5G9NAWQL900HGtnG1R`; deployment `AKfycbwjtXwGtJ3OaWTi7G4tU0J3SWqnD6iYzko35NEJLfBCUMIEpetZokN8pAJI7fOTxgfd`; Version 12, v2.2.10 | Read-only management-page evidence dated 2026-11-15. Its source is not the PR #15 latest HEAD; it is not verified as the fixture's current backend. |
 | Fixture workbook configured in `uat-fixture-isolated-20261109/isolated_crf_profile.json` | `1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs` | Configured fixture binding; backend Script Properties `SPREADSHEET_ID` has not been independently read back. The historical PR TEST workbook `1XEKihUvJBHP4BZNf8WMf14__zsiiZgY8ozFnhw_NZNE` is a different workbook and must not be substituted. |
