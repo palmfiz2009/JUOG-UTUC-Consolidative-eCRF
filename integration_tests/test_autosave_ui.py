@@ -132,6 +132,85 @@ class UI(unittest.TestCase):
         original=deepcopy(self.saves()[0]);self.fail=False
         app.button(key='_retry_peri_1').click().run()
         self.assertEqual(self.saves()[-1],original)
+
+    def test_lost_reply_reconciles_all_three_pages_without_write_replay(self):
+        original=self.call
+        def lost_reply(st,action,q=None,**kwargs):
+            result=original(st,action,q,**kwargs)
+            if action=='save_section' and q['section']=='1':
+                return {'ok':False,'error':'RESULT_UNCONFIRMED'}
+            return result
+        for page in PAGES:
+            with self.subTest(page=page),patch('isolated_crf_adapter.call',side_effect=lost_reply):
+                self.clock=0;self.saved={};self.calls=[]
+                app=self.app(page);self.clock=3;app.run()
+                slot=app.session_state['_autosave_'+page]['slots']['1']
+                operation=deepcopy(slot['pending'])
+                self.assertEqual(slot['status'],'error')
+                count=len(self.saves());self.clock=5;app.run()
+                self.assertFalse(list(app.exception))
+                slot=app.session_state['_autosave_'+page]['slots']['1']
+                self.assertEqual(slot['status'],'saved')
+                self.assertNotIn('pending',slot)
+                self.assertEqual(slot['saved'],operation['data'])
+                self.assertEqual(len(self.saves()),count)
+                reads=len([x for x in self.calls if x[0]=='get_sections'])
+                self.clock=8;app.run()
+                self.assertEqual(len([x for x in self.calls if x[0]=='get_sections']),reads)
+
+    def test_uncertain_read_is_bounded_and_never_replaces_pending(self):
+        from types import SimpleNamespace
+        query=dict(registration_id='JUOG-901',facility_code='TEST01',crf_type='perioperative_30d',visit='30d')
+        data={'peri_registration_id':dict(type='value',value='JUOG-901')}
+        op=dict(query,section='1',operation_id='fictional-immutable-operation',record_version=0,expected_revision=0,data=data)
+        for mode in ('absent','uuid','payload','revision','version','visit','audit','denied','actor','exception'):
+            with self.subTest(mode=mode):
+                slot=dict(status='error',pending=deepcopy(op),observed=deepcopy(data))
+                receipt=dict(op,revision=1)
+                result=dict(ok=True,audit_verified=True,record_key='JUOG-901|perioperative_30d|30d',record_version=0,sections={'1':receipt})
+                if mode=='absent':result['sections']={}
+                elif mode=='uuid':receipt['operation_id']='another-operation'
+                elif mode=='payload':receipt['data']={}
+                elif mode=='revision':receipt['revision']=2
+                elif mode=='version':result['record_version']=1
+                elif mode=='visit':result['record_key']='JUOG-901|day90|90d'
+                elif mode=='audit':result['audit_verified']=False
+                elif mode=='denied':result=dict(ok=False,error='ACL_DENIED')
+                st=SimpleNamespace(session_state={})
+                with patch('isolated_crf_adapter.call',side_effect=TimeoutError() if mode=='exception' else None,return_value=result) as tx,patch('isolated_autosave_ui._identity',side_effect=['fictional-identity','other-person'] if mode=='actor' else None,return_value='fictional-identity'):
+                    self.assertFalse(a.reconcile_pending_once(st,slot,query,'fictional-identity'))
+                    self.assertFalse(a.reconcile_pending_once(st,slot,query,'fictional-identity'))
+                    self.assertEqual(tx.call_count,1)
+                    self.assertEqual(tx.call_args.args[1],'get_sections')
+                self.assertEqual(slot['pending'],op)
+                self.assertEqual(slot['status'],'error')
+
+    def test_reconciliation_waits_for_auth_gate_and_does_not_consume_attempt(self):
+        from types import SimpleNamespace
+        for flag in ('auth_connect_halted','_connection_unconfirmed','_assertion_recheck_required'):
+            slot=dict(status='error',pending=dict(operation_id='immutable'))
+            with patch('isolated_crf_adapter.call') as tx:
+                self.assertFalse(a.reconcile_pending_once(SimpleNamespace(session_state={flag:True}),slot,{},'fictional-identity'))
+                tx.assert_not_called()
+                self.assertNotIn('reconcile_attempted',slot)
+
+    def test_reconciliation_preserves_newer_input_until_original_is_confirmed(self):
+        from types import SimpleNamespace
+        query=dict(registration_id='JUOG-901',facility_code='TEST01',crf_type='perioperative_30d',visit='30d')
+        old={'peri_correction_reason':dict(type='value',value='old fictional reason')}
+        new={'peri_correction_reason':dict(type='value',value='new fictional reason')}
+        op=dict(query,section='1',operation_id='original-operation',record_version=0,expected_revision=0,data=old)
+        slot=dict(status='error',pending=deepcopy(op),observed=deepcopy(new),changed_at=0)
+        result=dict(ok=True,audit_verified=True,record_key='JUOG-901|perioperative_30d|30d',record_version=0,sections={'1':dict(op,revision=1)})
+        with patch('isolated_crf_adapter.call',return_value=result) as tx:
+            self.assertTrue(a.reconcile_pending_once(SimpleNamespace(session_state={}),slot,query,'fictional-identity'))
+            self.assertEqual(tx.call_args.args[1],'get_sections')
+        self.assertEqual(slot['saved'],old)
+        self.assertEqual(slot['observed'],new)
+        next_op=a.prepare(slot,query,'1',0,5)
+        self.assertNotEqual(next_op['operation_id'],op['operation_id'])
+        self.assertEqual(next_op['expected_revision'],1)
+        self.assertEqual(next_op['data'],new)
     def test_identity_change_purges_previous_form_and_never_sends(self):
         app=self.app('peri');self.clock=3;app.run();n=len(self.saves())
         with patch('isolated_autosave_ui._identity',return_value='different-person'):

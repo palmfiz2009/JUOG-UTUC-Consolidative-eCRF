@@ -1,0 +1,7 @@
+# Bounded read-only reconciliation after an interrupted draft response
+
+Observed live: a section append persisted but transport lasted 17.211 seconds and the UI retained an uncertain operation requiring manual retry (6472bd7 evidence). This change performs one fresh authenticated get_sections read per pending operation after the existing auth/ACL gate allows work. Exact operation ID, payload, revision, record version, record key and audit verification must match before acknowledging. Identity is checked before and after I/O. No automatic write replay is added, no UUID replaced, and unknown/conflicting/denied results keep the existing manual recovery.
+
+All three existing pages share this helper. A read interrupted by a rerun is not polled forever: the attempted operation ID is recorded before I/O. An assertion-expiry result returns to the existing full-page ACL reconfirmation gate. Newer typed input remains separate from the immutable original pending payload and can only form a new revision once the original is confirmed.
+
+Validation: Python 255 (76 fixture + 20 bridge + 43 PR + 116 integration), GAS 60 integration groups, existing GAS audit regression and 14 identity cases: all seven suites exit 0. Four new regression tests cover all three pages, absent/mismatched/denied/changed-identity/timeout results, bounded reads, auth gate, and newer-input preservation. Offline network prohibited. No formal UAT PASS inferred; live verification follows approved isolated mirroring only.

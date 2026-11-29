@@ -207,6 +207,36 @@ def _loaded(identity, query, result):
                        for k, e in result['sections'].items()})
 
 
+def reconcile_pending_once(st, slot, query, identity):
+    """One authenticated read per uncertain operation; never replay a write.
+
+    A full-page rerun can interrupt the draft response after the server append.
+    Preserve the immutable pending operation until a fresh read proves the exact
+    operation/data/revision. Unknown or conflicting results retain manual recovery.
+    """
+    op = slot.get('pending')
+    if (slot.get('status') != 'error' or not isinstance(op, dict)
+            or not op.get('operation_id')
+            or slot.get('reconcile_attempted') == op['operation_id']):
+        return False
+    if any(st.session_state.get(k) for k in (
+            'auth_connect_halted', '_connection_unconfirmed', '_assertion_recheck_required')):
+        return False
+    from isolated_crf_adapter import call
+    try:
+        if _identity(st) != identity:
+            return False
+        # Set before I/O: interrupted reads must not poll the service indefinitely.
+        slot['reconcile_attempted'] = op['operation_id']
+        result = call(st, 'get_sections', query)
+        if _identity(st) != identity or not _read_ok(result, query):
+            return False
+        receipt = result['sections'].get(op['section'])
+        return acknowledge(slot, op, dict(result, receipt=receipt))
+    except Exception:
+        return False
+
+
 def section_feedback(page, section):
     import streamlit as st
     # A queued fragment tick can outlive the CRF tree when the parent switches
@@ -262,6 +292,13 @@ def section_feedback(page, section):
         st.error('保存できませんでした。入力値を確認してください。')
         return
     retry = False
+    if slot.get('status') == 'error':
+        reconcile_pending_once(st, slot, query, identity)
+        if st.session_state.get('_assertion_recheck_required'):
+            from isolated_connection_state import preserve
+            preserve(st.session_state)
+            st.rerun()
+        dirty = canonical(slot.get('saved')) != canonical(slot.get('observed'))
     if slot.get('status') == 'error':
         st.error('保存できませんでした。保存結果は未確定です。競合時は下書きを再開し、事務局に照合を依頼してください。')
         retry = st.button('同じ操作IDで再確認', key=f'_retry_{page}_{section}')
