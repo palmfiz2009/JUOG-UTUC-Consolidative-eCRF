@@ -155,6 +155,8 @@ def resume_panel(page):
                     st.session_state[page + '_linkage'] = link
             st.session_state['_autosave_' + page] = _loaded(identity, query, result)
             st.success('本人の下書きを照合し、保存済みセクションを読み込みました。' if result['sections'] else 'この症例・報告時期に保存済みの下書きはありません。未保存の入力は復元できません。')
+        from isolated_uat_faults import render
+        render(st, page, identity)
 
 
 def _read_ok(r, q):
@@ -310,6 +312,8 @@ def section_feedback(page, section):
         message.info('保存中…')
         try:
             result = call(st, 'save_section', op)
+            from isolated_uat_faults import apply_once
+            result = apply_once(st, op, identity, result)
             ok = acknowledge(slot, op, result)
         except Exception:
             slot['status'] = 'error'
