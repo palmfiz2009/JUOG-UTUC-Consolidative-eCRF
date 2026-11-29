@@ -1,0 +1,368 @@
+{
+  "date": "2026-11-29",
+  "fixture_commit": "184acc44c238981a64df20d8b2ee71479d42bc93",
+  "review_code": "6fe019566a55afd3568eb9bc96e1fcab1d076dea",
+  "uuid": "ad97f00f-ff76-4b6f-b643-3cdab2fdc64e",
+  "scope": "JUOG-901 TEST01 fictional 6m correction Version4",
+  "checks": {
+    "CRF_Followup_prior_unchanged": true,
+    "CRFSubmissionAudit_prior_unchanged": true,
+    "R1_Operations_prior_unchanged": true,
+    "one_crf": true,
+    "one_audit": true,
+    "version4": true,
+    "canonical_payload": true,
+    "digest_match": true,
+    "expected3": true,
+    "owner_facility": true,
+    "committed_existing": true,
+    "seven_sections": true
+  },
+  "observations": [
+    "Native OIDC expiry blocked save; normal Google reauthentication restored TEST01 edit access",
+    "Seven draft sections saved at baseline Version3",
+    "One formal click; screen confirmed Version4 and canonical same-UUID recovery",
+    "Readonly recovery verified Versions1-4; saved screen and correction-start restored",
+    "After correction-start: reason blank, previous clinical values retained, blocked display count0",
+    "All seven correction draft sections saved on baseline4; blocked display0",
+    "Only section1 revision2 appended after changing correction reason; sections2-7 unchanged",
+    "Browser reload lost local input; owner-checked 6m draft resume restored seven sections, exact correction reason/detail and 2026-07-10 date",
+    "CRF/audit/operation rows unchanged by correction start, one-section edit and reload/resume"
+  ],
+  "operations": [
+    {
+      "kind": "INTENT",
+      "uuid": "ad97f00f-ff76-4b6f-b643-3cdab2fdc64e",
+      "key": "JUOG-901|followup|6m",
+      "digest": "30e3fdf27b0cad53afac04a028bb390a8459d3240927d0d5ea4e8d38e47daf09",
+      "payload": {
+        "schema_version": "2026-09-14-v2.2.2",
+        "study_code": "JUOG_UTUC_Consolidative",
+        "crf_type": "followup",
+        "visit": "6m",
+        "record_key": "JUOG-901|followup|6m",
+        "submission_id": "ad97f00f-ff76-4b6f-b643-3cdab2fdc64e",
+        "submitted_at": "2026-11-29T19:40:37+09:00",
+        "submission_kind": "訂正報告",
+        "correction_reason": "完全架空UAT：訂正後の自動仮保存再開184acc4の実機検証",
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "facility_name": "FICTIONAL_UAT_ONLY",
+        "reporter_email": "fictional@example.invalid",
+        "data": {
+          "source_30d_linked": true,
+          "source_30d_record_version": 5,
+          "source_30d_submission_id": "63c8f016-ff9a-4c53-a335-9705a30aefb5",
+          "surgery_performed": "実施した",
+          "reference_date": "2026-01-10",
+          "visit_month": "6ヶ月",
+          "visit_date": "2026-07-10",
+          "timing_note": "",
+          "urine_cytology": "Negative (クラスI・II)",
+          "required_test_omission_reason": "",
+          "imaging_status": "実施",
+          "imaging_date": "2026-07-10",
+          "imaging_not_done_reason": "",
+          "recist_progression_status": "PDなし",
+          "progression_date": "",
+          "progression_sites": [],
+          "progression_detail": "",
+          "cystoscopy_status": "実施",
+          "cystoscopy_date": "2026-07-10",
+          "cystoscopy_result": "腫瘍なし",
+          "cystoscopy_detail": "完全架空UAT：訂正後仮保存解除の実機再検証",
+          "cystoscopy_not_done_reason": "",
+          "labs_performed": false,
+          "lab_status": "実施なし",
+          "labs": {},
+          "labs_raw": {},
+          "intraluminal_recurrence_status": "なし",
+          "intraluminal_recurrence_date": "",
+          "intraluminal_sites": [],
+          "intraluminal_site_other": "",
+          "intraluminal_treatment": [],
+          "intraluminal_treatment_other": "",
+          "intraluminal_treatment_status": null,
+          "intraluminal_procedure_date": "",
+          "intraluminal_instillation_start": "",
+          "intraluminal_instillation_end": "",
+          "intraluminal_instillation_ongoing": false,
+          "intraluminal_other_treatment_date": "",
+          "intraluminal_pathology": "",
+          "current_treatment": "無治療（経過観察）",
+          "current_treatment_detail": "",
+          "treatment_start": "",
+          "treatment_end": "",
+          "treatment_ongoing": false,
+          "event_present": false,
+          "cd_grade": "N/A",
+          "event_detail": "",
+          "vital_status": "生存",
+          "last_alive_date": "2026-07-10",
+          "death_date": "",
+          "death_cause": ""
+        }
+      },
+      "actor": "UAT_TEST01_PI_01",
+      "facility": "TEST01",
+      "expected": 3,
+      "at": "2026-11-29T10:40:53.125Z"
+    },
+    {
+      "kind": "COMMIT",
+      "uuid": "ad97f00f-ff76-4b6f-b643-3cdab2fdc64e",
+      "key": "JUOG-901|followup|6m",
+      "digest": "30e3fdf27b0cad53afac04a028bb390a8459d3240927d0d5ea4e8d38e47daf09",
+      "actor": "UAT_TEST01_PI_01",
+      "facility": "TEST01",
+      "expected": 3,
+      "at": "2026-11-29T10:41:35.043Z",
+      "receipt": {
+        "ok": true,
+        "existing": true,
+        "record_version": 4,
+        "submission_id": "ad97f00f-ff76-4b6f-b643-3cdab2fdc64e",
+        "record_key": "JUOG-901|followup|6m",
+        "crf_type": "followup",
+        "visit": "6m",
+        "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+        "audit_verified": true
+      }
+    }
+  ],
+  "formal_uat": {
+    "pass": 1,
+    "blocked": 73,
+    "new_pass": 0
+  },
+  "qa": "No new independent adjudication inferred",
+  "remaining": [
+    "Latency and intermittent LOCK_TIMEOUT not resolved",
+    "Whole-suite live coverage incomplete"
+  ],
+  "correction_draft_events": [
+    {
+      "action": "SECTION_SAVE",
+      "key": "JUOG-901|followup|6m",
+      "section": "1",
+      "actor": "UAT_TEST01_PI_01",
+      "record_version": 4,
+      "revision": 1,
+      "operation_id": "9991853b-e77f-4905-ba48-6389b34d8ce2",
+      "digest": "67a9988cc0b913c0ebf6a1853a19eef940ec8460cb173ce3575775db5f8b3ffe",
+      "data": {
+        "fu_reporter_email": {
+          "type": "value",
+          "value": "fictional@example.invalid"
+        },
+        "fu_correction_reason": {
+          "type": "value",
+          "value": ""
+        },
+        "fu_visit_date": {
+          "type": "date",
+          "value": "2026-07-10"
+        },
+        "fu_visit_month": {
+          "type": "value",
+          "value": "6ヶ月"
+        },
+        "fu_submission_kind": {
+          "type": "value",
+          "value": "訂正報告"
+        },
+        "fu_registration_id": {
+          "type": "value",
+          "value": "JUOG-901"
+        }
+      },
+      "at": "2026-11-29T10:43:53.336Z"
+    },
+    {
+      "action": "SECTION_SAVE",
+      "key": "JUOG-901|followup|6m",
+      "section": "2",
+      "actor": "UAT_TEST01_PI_01",
+      "record_version": 4,
+      "revision": 1,
+      "operation_id": "b0a2aa5a-7ee1-4783-b4ed-137417039ff0",
+      "digest": "a1791ec07298132c782fb282d35b77dc8ad38119ce97418b7f0f88446bf0120b",
+      "data": {
+        "fu_imaging_date": {
+          "type": "date",
+          "value": "2026-07-10"
+        },
+        "fu_imaging_status": {
+          "type": "value",
+          "value": "実施"
+        },
+        "fu_cytology": {
+          "type": "value",
+          "value": "Negative (クラスI・II)"
+        },
+        "fu_cystoscopy_status": {
+          "type": "value",
+          "value": "実施"
+        },
+        "fu_recist_status": {
+          "type": "value",
+          "value": "PDなし"
+        },
+        "fu_cystoscopy_date": {
+          "type": "date",
+          "value": "2026-07-10"
+        },
+        "fu_cystoscopy_detail": {
+          "type": "value",
+          "value": "完全架空UAT：訂正後仮保存解除の実機再検証"
+        },
+        "fu_cystoscopy_result": {
+          "type": "value",
+          "value": "腫瘍なし"
+        }
+      },
+      "at": "2026-11-29T10:44:05.608Z"
+    },
+    {
+      "action": "SECTION_SAVE",
+      "key": "JUOG-901|followup|6m",
+      "section": "3",
+      "actor": "UAT_TEST01_PI_01",
+      "record_version": 4,
+      "revision": 1,
+      "operation_id": "0bee2655-1dd1-4423-91c9-abe4c3370019",
+      "digest": "1376499d337d8ab51bcda33186123663864c1189776ea08683abcb0e9207b1b7",
+      "data": {
+        "fu_lab_status": {
+          "type": "value",
+          "value": "実施なし"
+        }
+      },
+      "at": "2026-11-29T10:44:14.926Z"
+    },
+    {
+      "action": "SECTION_SAVE",
+      "key": "JUOG-901|followup|6m",
+      "section": "4",
+      "actor": "UAT_TEST01_PI_01",
+      "record_version": 4,
+      "revision": 1,
+      "operation_id": "13ac54f3-7499-45ce-96af-dc3017f4c87f",
+      "digest": "0df217a91ab0c9c3fc6083762e5b8adbfc0eeb4cbdd6fc2da85f6556c7cb9ec7",
+      "data": {
+        "fu_intra_status": {
+          "type": "value",
+          "value": "なし"
+        }
+      },
+      "at": "2026-11-29T10:44:24.966Z"
+    },
+    {
+      "action": "SECTION_SAVE",
+      "key": "JUOG-901|followup|6m",
+      "section": "5",
+      "actor": "UAT_TEST01_PI_01",
+      "record_version": 4,
+      "revision": 1,
+      "operation_id": "9f037e69-91fd-4bbe-ab98-95da758241a5",
+      "digest": "10e9a6fd89ca2e2949c0758267861bfd6e14847e19b7add718978e76f048e017",
+      "data": {
+        "fu_current_treatment": {
+          "type": "value",
+          "value": "無治療（経過観察）"
+        }
+      },
+      "at": "2026-11-29T10:44:34.793Z"
+    },
+    {
+      "action": "SECTION_SAVE",
+      "key": "JUOG-901|followup|6m",
+      "section": "6",
+      "actor": "UAT_TEST01_PI_01",
+      "record_version": 4,
+      "revision": 1,
+      "operation_id": "58a94be2-f418-433d-86bd-5ce8a7f5bb60",
+      "digest": "54605fbd7b3c527756109bfa4692b8c24a72c87fef403835898a5fc932989538",
+      "data": {
+        "fu_has_event": {
+          "type": "value",
+          "value": false
+        }
+      },
+      "at": "2026-11-29T10:44:45.242Z"
+    },
+    {
+      "action": "SECTION_SAVE",
+      "key": "JUOG-901|followup|6m",
+      "section": "7",
+      "actor": "UAT_TEST01_PI_01",
+      "record_version": 4,
+      "revision": 1,
+      "operation_id": "dfe574cd-2a13-46ca-9758-da4a559134bf",
+      "digest": "7098d8b11be79c2dd5d31fd119128dcfe45645049610dabdcfff42623baa6f68",
+      "data": {
+        "fu_vital_status": {
+          "type": "value",
+          "value": "生存"
+        },
+        "fu_last_alive_date": {
+          "type": "date",
+          "value": "2026-07-10"
+        }
+      },
+      "at": "2026-11-29T10:44:54.890Z"
+    },
+    {
+      "action": "SECTION_SAVE",
+      "key": "JUOG-901|followup|6m",
+      "section": "1",
+      "actor": "UAT_TEST01_PI_01",
+      "record_version": 4,
+      "revision": 2,
+      "operation_id": "051d299e-0340-4fb9-ba92-6b0ad4bcb71c",
+      "digest": "31346eaca17d3b6663041583cb8843606a4ffd58a9341917bd0eb3c942487661",
+      "data": {
+        "fu_reporter_email": {
+          "type": "value",
+          "value": "fictional@example.invalid"
+        },
+        "fu_correction_reason": {
+          "type": "value",
+          "value": "完全架空UAT：変更セクションのみの自動仮保存と再開確認"
+        },
+        "fu_visit_date": {
+          "type": "date",
+          "value": "2026-07-10"
+        },
+        "fu_visit_month": {
+          "type": "value",
+          "value": "6ヶ月"
+        },
+        "fu_submission_kind": {
+          "type": "value",
+          "value": "訂正報告"
+        },
+        "fu_registration_id": {
+          "type": "value",
+          "value": "JUOG-901"
+        }
+      },
+      "at": "2026-11-29T10:45:21.341Z"
+    }
+  ],
+  "after_resume_checks": [
+    {
+      "sheet": "CRF_Followup",
+      "unchanged_after_correction_and_resume": true
+    },
+    {
+      "sheet": "CRFSubmissionAudit",
+      "unchanged_after_correction_and_resume": true
+    },
+    {
+      "sheet": "R1_Operations",
+      "unchanged_after_correction_and_resume": true
+    }
+  ],
+  "fix_live_verified": true
+}
