@@ -1,0 +1,113 @@
+{
+  "kind": "LIVE_APPLICATION_ACKNOWLEDGEMENT_LOSS_AND_READ_ONLY_RECOVERY",
+  "date_utc": "2026-11-29",
+  "review_code_sha": "6ef2d633690764ba07a9a35fd2539aea3b4e951d",
+  "fixture_sha": "d5fad103c2563906eff1a10a98374b04447b092f",
+  "previous_fixture_sha": "4c0ebe4d2bef9632ede25247f518d4829e354147",
+  "hosted_ci": {
+    "run": 46259014491,
+    "job": 141334155846,
+    "conclusion": "success"
+  },
+  "gas_version": 9,
+  "scope": "Existing authenticated fixture, TEST01, JUOG-901, 6m, formal baseline Version4; no formal submission, no external email.",
+  "fault": "Explicit one-shot UI-boundary discard of a successful audited section-save response. Not a real TCP fault or a claim of formal CRF acknowledgement-loss coverage.",
+  "steps": [
+    "Loaded prior draft after normal authorized Google session refresh.",
+    "Armed explicit one-shot acknowledgement discard; observed reservation.",
+    "Changed correction reason only.",
+    "Observed save in progress.",
+    "No manual retry/reconfirmation click was made.",
+    "Server management log shows save_section transport10150ms followed by get_sections transport8611ms; no second save request for this change.",
+    "UI reached7 saved sections,0 saving,0 errors.",
+    "Full UI rerun confirmed fault consumed; reservation removed.",
+    "Browser reload lost UI state. After case/owner check and server draft resume, exact new reason and unchanged detail restored;7 saved sections; no fault reservation inherited."
+  ],
+  "uncertain_message_capture": "A wait for the transient error label timed out; do not claim that intermediate message was captured. Fault-consumed marker, actual get_sections call and final verified state were observed.",
+  "storage": {
+    "draft_rows_before": 264,
+    "draft_rows_after": 265,
+    "prior_rows_byte_identical": true,
+    "appended": [
+      {
+        "event": {
+          "action": "SECTION_SAVE",
+          "key": "JUOG-901|followup|6m",
+          "section": "1",
+          "actor": "UAT_TEST01_PI_01",
+          "record_version": 4,
+          "revision": 8,
+          "operation_id": "ed72100b-50d5-40dd-95dd-41a845af92b9",
+          "digest": "dd48029e56d53092f0f1579cb36e86c22880dce873cbfa2f6f2ffc0602cfe7c6",
+          "data": {
+            "fu_reporter_email": {
+              "type": "value",
+              "value": "fictional@example.invalid"
+            },
+            "fu_correction_reason": {
+              "type": "value",
+              "value": "完全架空UAT：一回の保存応答破棄から自動照合"
+            },
+            "fu_visit_date": {
+              "type": "date",
+              "value": "2026-07-10"
+            },
+            "fu_timing_note": {
+              "type": "value",
+              "value": ""
+            },
+            "fu_visit_month": {
+              "type": "value",
+              "value": "6ヶ月"
+            },
+            "fu_submission_kind": {
+              "type": "value",
+              "value": "訂正報告"
+            },
+            "fu_registration_id": {
+              "type": "value",
+              "value": "JUOG-901"
+            }
+          },
+          "at": "2026-11-29T11:56:31.178Z"
+        },
+        "row_digest": "6672e332de72d7eddc81d7da13d008de88ad65cc0e61e3b508db88dd24cf9479"
+      }
+    ],
+    "all_section_operation_ids_unique": true,
+    "row_digest_ok": true,
+    "payload_digest_ok": true,
+    "formal_stores": [
+      {
+        "sheet": "CRF_Followup",
+        "rows": 9,
+        "equals_baseline": true
+      },
+      {
+        "sheet": "CRFSubmissionAudit",
+        "rows": 16,
+        "equals_baseline": true
+      },
+      {
+        "sheet": "R1_Operations",
+        "rows": 31,
+        "equals_baseline": true
+      }
+    ]
+  },
+  "regression": {
+    "python": 261,
+    "gas_integration_groups": 60,
+    "identity_cases": 14,
+    "all_seven_suites_exit_zero": true
+  },
+  "limitations": [
+    "No improvement in GAS latency is asserted; intermittent17-second transport remains.",
+    "The one-shot fault covers draft acknowledgement loss at UI boundary, not all network faults/formal saves.",
+    "This outcome has no new independent QA decision. Formal UAT counters remainPASS1/BLOCKED73; delta0."
+  ],
+  "other_observations": {
+    "ordinary_concurrent_section_edit": "Two distinct section revisions persisted without manual retry; later reason change also persisted. Not proof that the new helper was invoked in that earlier scenario.",
+    "browser_tool_timeout": "One management-panel tool call timed out at300seconds; after rebinding the same existing tab, app was responsive and new UI was present. Not classified as an app save failure."
+  }
+}
