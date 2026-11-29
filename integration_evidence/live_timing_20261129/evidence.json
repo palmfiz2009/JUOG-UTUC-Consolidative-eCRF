@@ -1,0 +1,93 @@
+{
+  "kind": "LIVE_TIMING_AND_CHANGED_SECTION_OBSERVATION_NOT_FORMAL_UAT_PASS",
+  "date_utc": "2026-11-29",
+  "review_code_sha": "4734a7814e07e26f3c970198480b0fc09949979f",
+  "fixture_sha": "dbd2f600a55524064238570708b0941aa39ea9a9",
+  "fixture_parent": "184acc44c238981a64df20d8b2ee71479d42bc93",
+  "changed_deployed_file": "isolated_crf_adapter.py",
+  "gas_version_unchanged": 9,
+  "ci": {
+    "run_id": 46256920295,
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "ui": "Existing signed-in fixture, JUOG-901, 6m, correction draft baseline 4. Changed correction reason only; no formal submit.",
+  "timings_ms": [
+    {
+      "action": "ui_context",
+      "lock_acquired": 0,
+      "transport": 8439,
+      "call_complete": 8441
+    },
+    {
+      "action": "ui_context",
+      "lock_acquired": 0,
+      "transport": 5926,
+      "call_complete": 5928
+    },
+    {
+      "action": "save_section",
+      "lock_acquired": 0,
+      "transport": 9501,
+      "call_complete": 9508
+    }
+  ],
+  "observation": "These samples locate latency in transport (which includes GAS processing), not Python actor-lock wait. They do not distinguish network from GAS internals or establish percentile performance.",
+  "draft_event": {
+    "action": "SECTION_SAVE",
+    "key": "JUOG-901|followup|6m",
+    "section": "1",
+    "actor": "UAT_TEST01_PI_01",
+    "record_version": 4,
+    "revision": 3,
+    "operation_id": "9008c4a7-e024-43d0-a1f7-e2e933726db3",
+    "digest": "e918142efe3b8dadb05a1ca8129db77a013acb43ef65de02a22640d570b775c8",
+    "data": {
+      "fu_reporter_email": {
+        "type": "value",
+        "value": "fictional@example.invalid"
+      },
+      "fu_correction_reason": {
+        "type": "value",
+        "value": "完全架空UAT：自動仮保存の処理時間計測"
+      },
+      "fu_visit_date": {
+        "type": "date",
+        "value": "2026-07-10"
+      },
+      "fu_visit_month": {
+        "type": "value",
+        "value": "6ヶ月"
+      },
+      "fu_submission_kind": {
+        "type": "value",
+        "value": "訂正報告"
+      },
+      "fu_registration_id": {
+        "type": "value",
+        "value": "JUOG-901"
+      }
+    },
+    "at": "2026-11-29T11:27:14.441Z"
+  },
+  "draft_event_digest": "cd3da5623b849c23a10e9b7b968b0b50a3189afa9e3da8959d4868ead9cbf71d",
+  "sheet_readback": {
+    "range": "R1_DraftEvents!A250:B280",
+    "returned_last_row": 259,
+    "changed_section": "1",
+    "revision_before": 2,
+    "revision_after": 3,
+    "other_sections_revision": 1,
+    "crf_followup_rows_including_header": 9,
+    "audit_rows_including_header": 16,
+    "operation_rows_including_header": 31,
+    "formal_version_still": 4
+  },
+  "formal_uat": {
+    "new_pass": 0,
+    "pass": 1,
+    "blocked": 73,
+    "independent_qa_for_this_measurement": false
+  },
+  "protected_scope": "No production/main/other TEST/Stage1/S2-01 writes; no email, new application, ACL, configuration, or GAS deployment changes."
+}
