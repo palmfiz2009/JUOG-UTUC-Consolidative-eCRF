@@ -1,0 +1,180 @@
+{
+  "date": "2026-11-29",
+  "scope": "Existing fixture TEST01 JUOG-901 only",
+  "review_sha": "e1814dc91910696066c734cd73471385ee72e856",
+  "fixture_code_sha": "d5fad103c2563906eff1a10a98374b04447b092f",
+  "gas_version": 9,
+  "observed_results": [
+    {
+      "id": "30D_REQUIRED_DOUBLECLICK",
+      "result": "OBSERVED_EXPECTED_REJECTION",
+      "ui": "未入力または入力エラーを修正してください。",
+      "missing_required": 5,
+      "action": "Double-clicked formal-submit button with incomplete existing draft",
+      "stores_unchanged": [
+        "CRF_30d",
+        "CRFSubmissionAudit",
+        "R1_Operations",
+        "R1_DraftEvents"
+      ]
+    },
+    {
+      "id": "B2_LOGOUT_RELOAD",
+      "result": "OBSERVED_EXPECTED_DENIAL",
+      "ui": "Googleでログイン",
+      "crf_submit_count": 0,
+      "case_editor_count": 0
+    },
+    {
+      "id": "B2_REAUTH_NEW_SESSION",
+      "result": "OBSERVED_EXPECTED_NEW_SESSION",
+      "case_field_empty": true,
+      "old_correction_reason_absent": true,
+      "old_fault_marker_absent": true
+    },
+    {
+      "id": "SERVER_UUID_RECOVERY_AFTER_REAUTH",
+      "result": "OBSERVED_MATCH",
+      "entered_uuid": false,
+      "entered_case": "JUOG-901",
+      "visit": "30d",
+      "ui_verified_versions": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "manual_formal_write": false
+    }
+  ],
+  "session_evidence": {
+    "events": [
+      {
+        "sequence": 1323,
+        "kind": "USE",
+        "deadline": 1795956042
+      },
+      {
+        "sequence": 1324,
+        "kind": "REVOKE",
+        "deadline": 1795956042
+      },
+      {
+        "sequence": 1325,
+        "kind": "OPEN",
+        "deadline": 1795959013
+      },
+      {
+        "sequence": 1326,
+        "kind": "USE",
+        "deadline": 1795959013
+      },
+      {
+        "sequence": 1327,
+        "kind": "USE",
+        "deadline": 1795959013
+      },
+      {
+        "sequence": 1328,
+        "kind": "USE",
+        "deadline": 1795959013
+      },
+      {
+        "sequence": 1329,
+        "kind": "USE",
+        "deadline": 1795959013
+      }
+    ],
+    "revocationRecorded": true,
+    "newOpenRecorded": true,
+    "sidChanged": true,
+    "sameOwner": true,
+    "noOldSessionUsesAfterRevoke": true,
+    "nonemptyJtiUnique": true
+  },
+  "version_consistency_checks": [
+    {
+      "uuid": "54a012aa-752d-4e5c-8e01-ef92406718a9",
+      "version": 1,
+      "one_crf": true,
+      "one_audit": true,
+      "audit_matches": true,
+      "one_intent": true,
+      "one_commit": true,
+      "payload_matches_intent": true
+    },
+    {
+      "uuid": "af16acfd-e8aa-4d56-87ef-926b42a20af1",
+      "version": 2,
+      "one_crf": true,
+      "one_audit": true,
+      "audit_matches": true,
+      "one_intent": true,
+      "one_commit": true,
+      "payload_matches_intent": true
+    },
+    {
+      "uuid": "1412c1bb-2d61-4733-bb97-a60afe032b60",
+      "version": 3,
+      "one_crf": true,
+      "one_audit": true,
+      "audit_matches": true,
+      "one_intent": true,
+      "one_commit": true,
+      "payload_matches_intent": true
+    },
+    {
+      "uuid": "803f0242-d57e-4c1b-801f-15fdf482d60e",
+      "version": 4,
+      "one_crf": true,
+      "one_audit": true,
+      "audit_matches": true,
+      "one_intent": true,
+      "one_commit": true,
+      "payload_matches_intent": true
+    },
+    {
+      "uuid": "63c8f016-ff9a-4c53-a335-9705a30aefb5",
+      "version": 5,
+      "one_crf": true,
+      "one_audit": true,
+      "audit_matches": true,
+      "one_intent": true,
+      "one_commit": true,
+      "payload_matches_intent": true
+    }
+  ],
+  "before_after": [
+    {
+      "sheet": "CRF_30d",
+      "rows": 6,
+      "all_cells_unchanged": true
+    },
+    {
+      "sheet": "CRFSubmissionAudit",
+      "rows": 16,
+      "all_cells_unchanged": true
+    },
+    {
+      "sheet": "R1_Operations",
+      "rows": 31,
+      "all_cells_unchanged": true
+    },
+    {
+      "sheet": "R1_DraftEvents",
+      "rows": 268,
+      "all_cells_unchanged": true
+    }
+  ],
+  "limitations": [
+    "No old signed assertion/jti was injected: old-session replay rejection is not established by mere absence of old-session uses.",
+    "Same person reauthenticated; a different-person/other-facility test was not performed.",
+    "This does not cover 15-second or60-minute boundary tests.",
+    "Incomplete-input double click is not a valid-save concurrency test.",
+    "No new independent outcome-QA judgment; formal74-row counters unchanged PASS1/BLOCKED73."
+  ],
+  "production_modified": false,
+  "external_email_sent": false,
+  "configuration_or_deployment_changed": false
+}
