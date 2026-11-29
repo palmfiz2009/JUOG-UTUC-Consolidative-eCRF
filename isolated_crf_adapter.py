@@ -70,6 +70,22 @@ def actor_key(st):
     signed_request(native,'ui_context',{})  # validate expiry/claims even before UI state access
     return hashlib.sha256(json.dumps([st.user.get('iss'),st.user.get('sub'),c['generation']]).encode()).hexdigest()
 
+def _timing(action, phase, started):
+    # Fixed route/phase and elapsed time only: no payload, URL, actor or secret.
+    # Diagnostics must never affect authentication or save outcomes.
+    try:
+        print(json.dumps({'event':'isolated_call_timing','action':action,
+                          'phase':phase,'elapsed_ms':round((time.monotonic()-started)*1000)}),flush=True)
+    except Exception:
+        pass
+
+def _request(action, url, envelope, timeout):
+    started=time.monotonic()
+    try:
+        return transport(url,envelope,timeout)
+    finally:
+        _timing(action,'transport',started)
+
 def transport(url,envelope,timeout):
     req=urllib.request.Request(url,data=json.dumps(envelope).encode(),headers={'Content-Type':'application/json'},method='POST')
     with urllib.request.urlopen(req,timeout=timeout) as response:
@@ -153,12 +169,17 @@ def call(st,action,payload=None,timeout=20):
     except Exception:
         return {'ok':False,'error':'RESULT_UNCONFIRMED'}
     lock = _actor_lock(actor)
+    waiting=time.monotonic()
     if not lock.acquire(timeout=timeout):
+        _timing(action,'lock_timeout',waiting)
         return {'ok':False,'error':'LOCK_TIMEOUT'}
+    _timing(action,'lock_acquired',waiting)
+    started=time.monotonic()
     try:
         return _call_locked(st, action, payload, timeout, required_actor=actor)
     finally:
         lock.release()
+        _timing(action,'call_complete',started)
 
 def _call_locked(st,action,payload=None,timeout=20,required_actor=None):
     if action not in ROUTES:return {'ok':False,'error':'ROUTE_DENIED'}
@@ -212,7 +233,7 @@ def _call_locked(st,action,payload=None,timeout=20,required_actor=None):
                 pending[uuid]={'actor':actor,'digest':digest,'expected':expected}
         envelope=signed_request(native,action,p)
         try:
-            r=transport(c['url'],envelope,timeout)
+            r=_request(action,c['url'],envelope,timeout)
         except Exception:
             if action not in {'save_crf','save_section'}:
                 raise
@@ -223,7 +244,7 @@ def _call_locked(st,action,payload=None,timeout=20,required_actor=None):
             refreshed, fresh_config = context(st)
             if actor_key(st) != actor or fresh_config != c:
                 raise PermissionError('ACTOR_CHANGED')
-            r = transport(c['url'], signed_request(refreshed, action, p), timeout)
+            r = _request(action,c['url'], signed_request(refreshed, action, p), timeout)
         if action == 'save_section' and r.get('error') in {'AUTH_EXPIRED','RESULT_UNCONFIRMED'}:
             confirmed = _reconcile_section(st, p, actor, timeout)
             if confirmed is not None:

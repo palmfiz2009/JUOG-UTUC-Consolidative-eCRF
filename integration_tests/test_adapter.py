@@ -56,6 +56,25 @@ class Tests(unittest.TestCase):
  def test_transport_loss_not_retried_or_exposed(self):
   self.tx.side_effect=TimeoutError('SENSITIVE_URL_OR_TOKEN')
   r=a.call(self.ui,'ui_context');self.assertEqual(r,{'ok':False,'error':'RESULT_UNCONFIRMED'});self.assertEqual(self.tx.call_count,1)
+ def test_timing_logs_exclude_identity_payload_url_and_exception(self):
+  import io
+  from contextlib import redirect_stdout
+  self.tx.side_effect=TimeoutError('SENSITIVE_URL_OR_TOKEN')
+  output=io.StringIO()
+  with redirect_stdout(output):
+   r=a.call(self.ui,'ui_context',{'sensitive':'DO_NOT_LOG'})
+  self.assertEqual(r,{'ok':False,'error':'RESULT_UNCONFIRMED'})
+  events=[json.loads(line) for line in output.getvalue().splitlines()]
+  self.assertEqual([e['phase'] for e in events],['lock_acquired','transport','call_complete'])
+  for e in events:
+   self.assertEqual(set(e),{'event','action','phase','elapsed_ms'})
+   self.assertEqual(e['action'],'ui_context')
+   self.assertGreaterEqual(e['elapsed_ms'],0)
+  for secret in ('DO_NOT_LOG','fictional-sub','SENSITIVE_URL_OR_TOKEN',self.profile['url'],self.ui.secrets['isolated_crf']['signing_key']):
+   self.assertNotIn(secret,output.getvalue())
+ def test_failed_timing_sink_does_not_change_verified_response(self):
+  with patch('builtins.print',side_effect=OSError('sink failure')):
+   self.assertTrue(a.call(self.ui,'ui_context')['ok'])
  def test_mismatched_receipt_not_accepted(self):
   self.tx.return_value={};self.tx.side_effect=lambda *a,**k:{'ok':True,'spreadsheet_id':'other'}
   self.assertEqual(a.call(self.ui,'ui_context')['error'],'RESPONSE_BINDING_MISMATCH')
