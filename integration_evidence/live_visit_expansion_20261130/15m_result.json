@@ -1,0 +1,45 @@
+{
+  "executed_at_jst": "2026-11-30",
+  "test_id": "15m-V1",
+  "result": "PASS",
+  "candidate": "df6d39e9c0451123d423ad3d6700442c2d1e3255",
+  "gas_version": 9,
+  "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+  "uuid": "213db5df-78bf-43b1-8805-df65c9fb76e0",
+  "record_key": "JUOG-901|followup|15m",
+  "expected_version": 0,
+  "saved_version": 1,
+  "checks": {
+    "old_rows_unchanged": true,
+    "one_crf_version1": true,
+    "one_audit": true,
+    "intent_commit": true,
+    "expected0_actor": true,
+    "event_hashes": true,
+    "payload_match": true,
+    "payload_digest": true,
+    "bound_receipt": true,
+    "all7draft_sections": true,
+    "consumed_draft_excluded_in_fresh_session": true
+  },
+  "draft_postprocessing": "All seven baseline0 sections persisted. Save UI reported deletion confirmation unavailable. Fresh browser reload followed by authenticated resume for JUOG-901/15m returned no active saved draft and blank assessment/clinical/survival fields. Old generation excluded, not asserted physically deleted.",
+  "recovery": "Initial submit returned ASSERTION_RECONFIRMATION_REQUIRED after INTENT/CRF/audit. Canonical recovery with original UUID completed COMMIT and verified Version1/audit. Not uninterrupted success and no actual network cut.",
+  "visit_timing": "Fictional 15-month assessment performed 2026-11-30, 131 days before nominal date 2027-04-10. Explicit timing reason and surgery baseline 2026-01-10 retained. No future-date validation relaxation.",
+  "observations": [
+    "During same-session visit switch and in-flight autosave, previous selections remained displayed while validation reported eight missing fields. Captured, then fresh reload/resume used. Before formal submission final rendered values, server draft values and validation agreed. Not used to PASS a switch/draft row; broader switching behavior remains unqualified."
+  ],
+  "browser_evidence": [
+    "15m_before_submit.json",
+    "15m_save_reconfirmation.json",
+    "15m_recovery_pending.json",
+    "15m_recovered.json",
+    "15m_receipt.json",
+    "15m_saved_notice.json",
+    "15m_version1.jpg",
+    "15m_draft_consumed.json",
+    "15m_switch_display_discrepancy.json"
+  ],
+  "sheet_evidence": "15m_snapshots.json",
+  "snapshot_sha256": "1ecd8e8db940ec2e97482a2adbdbac63aab5306b387cdf9980302592020722b1",
+  "independent_qa_approval_asserted": false
+}
