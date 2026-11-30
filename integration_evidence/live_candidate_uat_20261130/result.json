@@ -1,0 +1,132 @@
+{
+  "executed_date_jst": "2026-11-30",
+  "candidate_commit": "df6d39e9c0451123d423ad3d6700442c2d1e3255",
+  "gas_version": 9,
+  "scope": "ISOLATED TEST01 JUOG-901; no production or real-case changes",
+  "new_formal_row_passes": [
+    "9m-V2",
+    "NET-04",
+    "CONC-02"
+  ],
+  "independent_qa_new_approval_claimed": false,
+  "tests": [
+    {
+      "id": "9m-V2",
+      "result": "PASS",
+      "basis": "Actual blank-reason submission rejected; independent CRF/audit/operation snapshots identical. Valid 9m correction then produced one v5, with existing v1-v4 immutable and matching actor/payload/audit. Existing v2 INTENT expected=1 and its reason/CRF/audit are retained and freshly verified; exact prior V2 evidence reused, not rerun.",
+      "uuid": "31b1379d-ff24-4eec-b06e-ccdb03aa7009"
+    },
+    {
+      "id": "NET-04",
+      "result": "PASS",
+      "basis": "Expired session denied UI access; logout and Google reauthentication restored access. Closed actual browser tab while central save displayed 19.7 seconds. New Streamlit session used only case/visit (no local UUID); status listed server-held pending operation, not a false success. Same server UUID recovered v5; subsequent logout/re-authentication recovered v1-v5 again, no duplicate CRF/audit or new operation UUID. Original browser and editing session loss directly measured. Prior expiry-interrupted 30d evidence retained for expiry variant.",
+      "limitation": "Browser/session interruption; not a controlled TCP/network-offline test. NET-01/02 are not passed by this evidence."
+    },
+    {
+      "id": "CONC-02",
+      "result": "PASS",
+      "basis": "Two independent Streamlit tab sessions under the same approved identity restored the 6m v4 baseline. Different correction reasons submitted concurrently at 2026-11-30T00:48:51.783Z; both save operations overlapped in UI. A persisted v5 once; B initially LOCK_TIMEOUT, then same-operation retry explicitly VERSION_CONFLICT. Independent snapshots confirm no B business row/INTENT and old versions unchanged.",
+      "winner_uuid": "7e05b717-4fce-44dc-af35-3d0892395f82",
+      "limitation": "Same principal, two independent Streamlit sessions. This does not prove wrong-person/wrong-facility denial."
+    }
+  ],
+  "recovery_checks": {
+    "blank_reason_no_writes": true,
+    "old_crf_immutable": true,
+    "old_audit_immutable": true,
+    "new_crf_exactly_one": true,
+    "new_audit_exactly_one": true,
+    "new_intent_exactly_one": true,
+    "new_commit_exactly_one": true,
+    "new_version": true,
+    "expected_previous_version": true,
+    "actor": true,
+    "payload_matches_intent": true,
+    "same_uuid_recovery": true,
+    "receipt_sheet": true,
+    "historical_v2_expected_v1": true,
+    "historical_v2_reason": true
+  },
+  "concurrency_checks": {
+    "old_rows_immutable": true,
+    "old_audit_immutable": true,
+    "one_successor": true,
+    "one_audit": true,
+    "one_intent": true,
+    "one_commit": true,
+    "expected_v4": true,
+    "version5": true,
+    "audit_verified": true,
+    "actor_correct": true,
+    "payload_matches": true,
+    "intent_commit_digest_match": true,
+    "loser_no_business_row": true,
+    "loser_no_intent": true
+  },
+  "snapshot_hashes": {
+    "before": {
+      "CRF_Followup": {
+        "rows": 8,
+        "sha256": "507d18752fe8b09d1f8baf7bd12e91a844242b1bf751c35983117c598c2ae2b5"
+      },
+      "CRFSubmissionAudit": {
+        "rows": 15,
+        "sha256": "b6ee1412b0db3942c11d5dbcf5648d3d9ebdd88ed1fbceb4d3a834abb1afb13b"
+      },
+      "R1_Operations": {
+        "rows": 30,
+        "sha256": "c53772bb440ddd297e5cfd58a0f776f274213c45f8d64b1a81fea8c77d53ff9f"
+      }
+    },
+    "blank": {
+      "CRF_Followup": {
+        "rows": 8,
+        "sha256": "507d18752fe8b09d1f8baf7bd12e91a844242b1bf751c35983117c598c2ae2b5"
+      },
+      "CRFSubmissionAudit": {
+        "rows": 15,
+        "sha256": "b6ee1412b0db3942c11d5dbcf5648d3d9ebdd88ed1fbceb4d3a834abb1afb13b"
+      },
+      "R1_Operations": {
+        "rows": 30,
+        "sha256": "c53772bb440ddd297e5cfd58a0f776f274213c45f8d64b1a81fea8c77d53ff9f"
+      }
+    },
+    "pending": {
+      "CRF_Followup": {
+        "rows": 9,
+        "sha256": "96a1ee02a6ce73cbcbdcd4998770456f4b9a614917964bfc5d441be185d36a29"
+      },
+      "CRFSubmissionAudit": {
+        "rows": 16,
+        "sha256": "5b2f7f9d44dfa79a2c900e8ff49f322a0f44dc0f3517cc462f3d903f0a5d3352"
+      },
+      "R1_Operations": {
+        "rows": 31,
+        "sha256": "3d9c93b3bc321f65a36a8e56b6e7f4ec6920ea7da4bd83df80703951f0e6d1a5"
+      }
+    },
+    "recovered": {
+      "CRF_Followup": {
+        "rows": 9,
+        "sha256": "96a1ee02a6ce73cbcbdcd4998770456f4b9a614917964bfc5d441be185d36a29"
+      },
+      "CRFSubmissionAudit": {
+        "rows": 16,
+        "sha256": "5b2f7f9d44dfa79a2c900e8ff49f322a0f44dc0f3517cc462f3d903f0a5d3352"
+      },
+      "R1_Operations": {
+        "rows": 32,
+        "sha256": "471e01d5a6a8de47dc01f21db6a925197d43681621f0655edf1ee52557da470f"
+      }
+    }
+  },
+  "artifacts": [
+    "sheet_snapshots.json",
+    "browser_observations.json",
+    "concurrency_inflight.json",
+    "concurrency_results.json",
+    "recovery_version5.jpg",
+    "concurrency_version_conflict.jpg"
+  ]
+}
