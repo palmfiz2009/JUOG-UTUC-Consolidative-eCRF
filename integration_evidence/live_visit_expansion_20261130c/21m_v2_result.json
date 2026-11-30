@@ -1,0 +1,28 @@
+{
+  "test_id": "21m-V2",
+  "status": "PASS",
+  "candidate": "df6d39e9c0451123d423ad3d6700442c2d1e3255",
+  "gas_version": 9,
+  "uuid": "c04ab564-1d63-4091-ad2b-73525ab8413c",
+  "version": 2,
+  "checks": {
+    "previous_rows_unchanged": true,
+    "blank_reason_unchanged": true,
+    "one_crf": true,
+    "one_audit": true,
+    "intent_commit": true,
+    "expected_version": true,
+    "actor_facility": true,
+    "event_hashes": true,
+    "payload_match": true,
+    "payload_digest": true,
+    "key_visit": true,
+    "receipt_binding": true
+  },
+  "limitations": [
+    "Sections5/7 uncertain draft writes recovered using same operation IDs before formal submission.",
+    "Initial formal save and first canonical recovery displayed ASSERTION_RECONFIRMATION_REQUIRED. Subsequent canonical lookup confirmed Version1 and Version2 audited, and saved receipt displayed. Exactly one new formal row/audit and one INTENT+COMMIT pair.",
+    "Not uninterrupted save or real network-cut evidence. Physical draft deletion not asserted.",
+    "Missing-reason rejection is partial 21m-N evidence; full N acceptance not asserted."
+  ]
+}
