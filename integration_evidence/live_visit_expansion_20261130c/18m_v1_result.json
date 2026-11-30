@@ -1,0 +1,28 @@
+{
+  "test_id": "18m-V1",
+  "status": "PASS",
+  "candidate": "df6d39e9c0451123d423ad3d6700442c2d1e3255",
+  "gas_version": 9,
+  "uuid": "be7e5c3d-a033-4357-9ae2-a7543eb28de1",
+  "version": 1,
+  "checks": {
+    "previous_rows_unchanged": true,
+    "one_crf": true,
+    "one_audit": true,
+    "intent_commit": true,
+    "expected_version": true,
+    "actor_facility": true,
+    "event_hashes": true,
+    "payload_match": true,
+    "payload_digest": true,
+    "key_visit": true,
+    "receipt_binding": true,
+    "consumed_draft_generation_excluded_after_reload": true
+  },
+  "limitations": [
+    "Save required canonical same-UUID recovery after assertion reconfirmation and lock timeout; not uninterrupted save or real network interruption.",
+    "Consumed draft generation exclusion verified; physical deletion not claimed.",
+    "Initial reload lookup used incomplete ID 901; correct JUOG-901 succeeded, so no application defect claimed for that lookup.",
+    "Independent QA completion of the whole 74-item matrix is not asserted."
+  ]
+}
