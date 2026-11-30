@@ -1,0 +1,56 @@
+{
+  "test_id": "15m-V2",
+  "result": "PASS",
+  "candidate": "df6d39e9c0451123d423ad3d6700442c2d1e3255",
+  "start_commit": "7decab82ff79b0e403eb5e0bc19ccc1e4a2d3152",
+  "gas_version": 9,
+  "case": "JUOG-901",
+  "actor": "UAT_TEST01_PI_01",
+  "uuid": "f587e922-c1fc-472c-9456-633e82c71626",
+  "expected_version": 1,
+  "saved_version": 2,
+  "checks": {
+    "blank_reason_business_unchanged": true,
+    "future_date_business_unchanged": true,
+    "old_rows_unchanged": true,
+    "one_v2": true,
+    "one_audit": true,
+    "intent_commit": true,
+    "expected1": true,
+    "actor": true,
+    "hashes": true,
+    "payload": true,
+    "digest": true,
+    "receipt": true
+  },
+  "snapshot_sha256": "b94c57ed1755a5f6cea56c1c6496044f13930bb5bef663e890321c4a04d726e4",
+  "sequence": [
+    "Reason blank; actual submit rejected; business rows unchanged.",
+    "Reason filled and evaluation date 2030-11-30; actual submit rejected as future date; business rows unchanged.",
+    "Date restored to 2026-11-30; valid correction submitted.",
+    "Initial response ASSERTION_RECONFIRMATION_REQUIRED.",
+    "Recovery navigation overlapped a second tab connection and returned LOCK_TIMEOUT; input retained, writes stopped.",
+    "Reconnected with input retained; same submission ID local retry returned RECOVERY_RECONCILIATION_REQUIRED.",
+    "Canonical recovery found original V1 and pending correction; same UUID reconciliation completed.",
+    "Fresh UI readback showed V1 and V2 original UUIDs/audit match."
+  ],
+  "limits": [
+    "No independent QA approval asserted.",
+    "No actual network cut performed.",
+    "No uninterrupted save claim.",
+    "15m-N remains BLOCKED; reason/future-date negatives do not cover every identifier/reference criterion.",
+    "Fictional early-visit timing with explicit reason, surgery baseline and validator unchanged."
+  ],
+  "evidence_files": [
+    "15m_reason_rejected.json",
+    "15m_future_rejected.json",
+    "15m_v2_pending.json",
+    "15m_lock_timeout.json",
+    "15m_reconciliation_required.json",
+    "15m_canonical_pending.json",
+    "15m_v2_recovered.json",
+    "15m_v2_receipt.json",
+    "15m_v2.jpg",
+    "15m_snapshots.json"
+  ]
+}
