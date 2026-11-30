@@ -1,0 +1,356 @@
+{
+  "candidate": "df6d39e9c0451123d423ad3d6700442c2d1e3255",
+  "gas_version": 9,
+  "formal_status": {
+    "PASS": 14,
+    "BLOCKED": 60,
+    "new_pass_this_partial": 0
+  },
+  "observations": {
+    "24m-D": "2026-12-01 JST: Seven baseline0 sections persisted for fictional JUOG-901/TEST01. Original browser tab disappeared; a fresh tab and same-actor authenticated resume restored saved sections including CRP string 0, 21 NA laboratory fields and AE false. Actual tab/session replacement, not controlled physical network interruption. Other actor/facility denial and remaining boundary coverage not measured.",
+    "24m-N": "2026-12-01 JST: CRP abc produced explicit numerical validation error and formal submit refusal. Independent full-cell comparisons showed CRF_Followup 19 rows, CRFSubmissionAudit 27, R1_Operations 53 unchanged. Restoring CRP 0 removed the error (21 NA warnings remained). Valid formal save then returned RESULT_UNCONFIRMED with no new server operation observed; normal-save completion is outstanding.",
+    "24m-V1": "2026-12-01 JST: Valid fictional payload with CRP 0/21 NA fields, all seven sections acknowledged, submitted once. UI returned RESULT_UNCONFIRMED; independent CRF/audit/operation tables unchanged. Canonical recovery attempts encountered LOCK_TIMEOUT and RESULT_UNCONFIRMED. No Version1 PASS asserted; all inputs retained; do not blindly submit again before canonical reconciliation."
+  },
+  "checks": {
+    "numeric_rejected": true,
+    "after_failed_submit": true
+  },
+  "latest_seven_drafts": {
+    "1": {
+      "action": "SECTION_SAVE",
+      "key": "JUOG-901|followup|24m",
+      "section": "1",
+      "actor": "UAT_TEST01_PI_01",
+      "record_version": 0,
+      "revision": 3,
+      "operation_id": "d4558b0c-1776-4a94-ac6d-5387da57c703",
+      "digest": "e72d6641994cc8972d9119e2ddb2c1c46dc6b3b76a631b8bec4f63303f7735e9",
+      "data": {
+        "fu_reporter_email": {
+          "type": "value",
+          "value": "fictional@example.invalid"
+        },
+        "fu_visit_date": {
+          "type": "date",
+          "value": "2026-11-30"
+        },
+        "fu_visit_month": {
+          "type": "value",
+          "value": "24ヶ月（終了）"
+        },
+        "fu_submission_kind": {
+          "type": "value",
+          "value": "初回報告"
+        },
+        "fu_registration_id": {
+          "type": "value",
+          "value": "JUOG-901"
+        },
+        "fu_timing_note": {
+          "type": "value",
+          "value": "完全架空UAT 20261201：24か月CRFの前倒し評価。実症例ではない。"
+        }
+      },
+      "at": "2026-11-30T15:31:10.823Z"
+    },
+    "2": {
+      "action": "SECTION_SAVE",
+      "key": "JUOG-901|followup|24m",
+      "section": "2",
+      "actor": "UAT_TEST01_PI_01",
+      "record_version": 0,
+      "revision": 3,
+      "operation_id": "0a48caac-be3f-4907-b083-3dbe0069fb53",
+      "digest": "70d32ef60f040593d916061098a1952c3d150cbc2e92d8bb049e6bfe6c9e7364",
+      "data": {
+        "fu_cystoscopy_not_done_reason": {
+          "type": "value",
+          "value": "完全架空UAT：24か月前倒し評価のため膀胱鏡は未実施"
+        },
+        "fu_imaging_status": {
+          "type": "value",
+          "value": "未実施"
+        },
+        "fu_cytology": {
+          "type": "value",
+          "value": "Negative (クラスI・II)"
+        },
+        "fu_cystoscopy_status": {
+          "type": "value",
+          "value": "未実施"
+        },
+        "fu_imaging_not_done_reason": {
+          "type": "value",
+          "value": "完全架空UAT：24か月前倒し評価のため画像検査は未実施"
+        }
+      },
+      "at": "2026-11-30T15:30:24.440Z"
+    },
+    "3": {
+      "action": "SECTION_SAVE",
+      "key": "JUOG-901|followup|24m",
+      "section": "3",
+      "actor": "UAT_TEST01_PI_01",
+      "record_version": 0,
+      "revision": 2,
+      "operation_id": "94c43e7b-be62-4005-a65c-a7783ddd5ee7",
+      "digest": "6377001cc43657da7fd0b2e1dba50a9ce8ed0f0e49b0cfe506b7569b957620b6",
+      "data": {
+        "widget_fu_lab_eGFR": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_ALT": {
+          "type": "value",
+          "value": "NA"
+        },
+        "widget_fu_lab_Hb": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_LDH": {
+          "type": "value",
+          "value": "NA"
+        },
+        "widget_fu_lab_ALP": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_Hb": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_Eosino": {
+          "type": "value",
+          "value": "NA"
+        },
+        "widget_fu_lab_Eosino": {
+          "type": "value",
+          "value": "NA"
+        },
+        "widget_fu_lab_AST": {
+          "type": "value",
+          "value": "NA"
+        },
+        "widget_fu_lab_Alb": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_PLT": {
+          "type": "value",
+          "value": "NA"
+        },
+        "widget_fu_lab_Na": {
+          "type": "value",
+          "value": "NA"
+        },
+        "widget_fu_lab_TP": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_BUN": {
+          "type": "value",
+          "value": "NA"
+        },
+        "widget_fu_lab_ALT": {
+          "type": "value",
+          "value": "NA"
+        },
+        "widget_fu_lab_Cre": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_Baso": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_Cre": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_AST": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_TP": {
+          "type": "value",
+          "value": "NA"
+        },
+        "widget_fu_lab_LDH": {
+          "type": "value",
+          "value": "NA"
+        },
+        "widget_fu_lab_Neutro": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_K": {
+          "type": "value",
+          "value": "NA"
+        },
+        "widget_fu_lab_Mono": {
+          "type": "value",
+          "value": "NA"
+        },
+        "widget_fu_lab_WBC": {
+          "type": "value",
+          "value": "NA"
+        },
+        "widget_fu_lab_K": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_status": {
+          "type": "value",
+          "value": "実施あり"
+        },
+        "fu_lab_eGFR": {
+          "type": "value",
+          "value": "NA"
+        },
+        "widget_fu_lab_Baso": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_Lympho": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_T_Bil": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_Mono": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_Na": {
+          "type": "value",
+          "value": "NA"
+        },
+        "widget_fu_lab_BUN": {
+          "type": "value",
+          "value": "NA"
+        },
+        "widget_fu_lab_Lympho": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_Neutro": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_Alb": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_WBC": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_CRP": {
+          "type": "value",
+          "value": "0"
+        },
+        "widget_fu_lab_T_Bil": {
+          "type": "value",
+          "value": "NA"
+        },
+        "widget_fu_lab_CRP": {
+          "type": "value",
+          "value": "0"
+        },
+        "widget_fu_lab_PLT": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_ALP": {
+          "type": "value",
+          "value": "NA"
+        },
+        "fu_lab_Cl": {
+          "type": "value",
+          "value": "NA"
+        },
+        "widget_fu_lab_Cl": {
+          "type": "value",
+          "value": "NA"
+        }
+      },
+      "at": "2026-11-30T15:31:38.773Z"
+    },
+    "4": {
+      "action": "SECTION_SAVE",
+      "key": "JUOG-901|followup|24m",
+      "section": "4",
+      "actor": "UAT_TEST01_PI_01",
+      "record_version": 0,
+      "revision": 2,
+      "operation_id": "bfe446d5-bd30-4093-a4d4-ba61b9c08e0c",
+      "digest": "0df217a91ab0c9c3fc6083762e5b8adbfc0eeb4cbdd6fc2da85f6556c7cb9ec7",
+      "data": {
+        "fu_intra_status": {
+          "type": "value",
+          "value": "なし"
+        }
+      },
+      "at": "2026-11-30T15:30:39.870Z"
+    },
+    "5": {
+      "action": "SECTION_SAVE",
+      "key": "JUOG-901|followup|24m",
+      "section": "5",
+      "actor": "UAT_TEST01_PI_01",
+      "record_version": 0,
+      "revision": 2,
+      "operation_id": "f1f8beab-e7fd-42c5-894a-7e304b3c0b05",
+      "digest": "10e9a6fd89ca2e2949c0758267861bfd6e14847e19b7add718978e76f048e017",
+      "data": {
+        "fu_current_treatment": {
+          "type": "value",
+          "value": "無治療（経過観察）"
+        }
+      },
+      "at": "2026-11-30T15:30:55.657Z"
+    },
+    "6": {
+      "action": "SECTION_SAVE",
+      "key": "JUOG-901|followup|24m",
+      "section": "6",
+      "actor": "UAT_TEST01_PI_01",
+      "record_version": 0,
+      "revision": 1,
+      "operation_id": "8107f462-5d94-4542-ba4c-be4506155872",
+      "digest": "54605fbd7b3c527756109bfa4692b8c24a72c87fef403835898a5fc932989538",
+      "data": {
+        "fu_has_event": {
+          "type": "value",
+          "value": false
+        }
+      },
+      "at": "2026-11-30T15:27:55.223Z"
+    },
+    "7": {
+      "action": "SECTION_SAVE",
+      "key": "JUOG-901|followup|24m",
+      "section": "7",
+      "actor": "UAT_TEST01_PI_01",
+      "record_version": 0,
+      "revision": 2,
+      "operation_id": "c003731b-7127-42a0-86b6-0b8c237c8d91",
+      "digest": "e4a80d41503b499bb2c8f7c5bf4117e7ee6d33ab499158c636a95b7943f635c1",
+      "data": {
+        "fu_vital_status": {
+          "type": "value",
+          "value": "生存"
+        },
+        "fu_last_alive_date": {
+          "type": "date",
+          "value": "2026-11-30"
+        }
+      },
+      "at": "2026-11-30T15:31:51.295Z"
+    }
+  },
+  "limitation": "No controlled network cut, new-account authorization, mail delivery or backup restore performed. No candidate, deployment, ACL, production or real-case changes. Canonical recovery remains necessary before any new submit."
+}
