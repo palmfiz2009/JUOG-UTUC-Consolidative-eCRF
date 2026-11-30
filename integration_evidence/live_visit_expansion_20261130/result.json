@@ -1,0 +1,102 @@
+{
+  "date_jst": "2026-11-30",
+  "candidate": "df6d39e9c0451123d423ad3d6700442c2d1e3255",
+  "starting_evidence_commit": "5c7b2edbab55a9e542fed45507f01a901200d3c8",
+  "gas_version": 9,
+  "sheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+  "case": "JUOG-901",
+  "facility": "TEST01",
+  "production_changes": false,
+  "criteria_changed": false,
+  "new_pass": [
+    "90d-V2",
+    "6m-V2",
+    "12m-V1"
+  ],
+  "independent_qa_approval_inferred": false,
+  "checks90": {
+    "blank_reason_no_business_writes": true,
+    "prior_rows_unchanged": true,
+    "one_crf_row": true,
+    "version3": true,
+    "one_audit_row": true,
+    "audit_matches": true,
+    "one_intent_one_commit": true,
+    "uuid_expected_actor": true,
+    "payload_matches": true,
+    "receipt_valid": true,
+    "draft_cleanup": true
+  },
+  "six_month": {
+    "negative_no_new_business_rows": true,
+    "version2_historical_checks": {
+      "single_new_crf": true,
+      "version_two": true,
+      "old_crf_unchanged": true,
+      "single_new_audit": true,
+      "old_audit_unchanged": true,
+      "two_operation_events": true,
+      "old_operations_unchanged": true,
+      "uuid_key_visit_match": true,
+      "audit_version_match": true,
+      "canonical_payload_match": true,
+      "actor_facility_match": true,
+      "digest_matches": true,
+      "committed_receipt": true,
+      "latest_30d_linkage": true
+    },
+    "version2_expected": 1,
+    "positive_current_candidate": "integration_evidence/live_candidate_uat_20261130/result.json; CONC-02 accepted Version5, canonical audit and prior-row invariance. No repeated positive submit for 6m in this run."
+  },
+  "reuse": {
+    "ninety_day": "integration_evidence/live_90d_v2_20261127/evidence.json; additional_checks.json. Actual Version2/expected1 and original-row invariance retained. Current candidate Version3 confirms corrected save/recovery display and cleanup.",
+    "six_month": "integration_evidence/live_6m_v2_20261129/evidence.json; integration_evidence/live_candidate_uat_20261130/result.json. Current run adds visit-specific missing-reason rejection; historical v1-to-v2 and current v5 retained."
+  },
+  "network_attempt": {
+    "result": "Not executed: managed Chromium DevTools prohibited by organization policy",
+    "requested_shortcut": "Ctrl+Shift+I",
+    "observed_message": "DevTools not allowed on this page. Your organization has blocked the use of DevTools on this page",
+    "network_setting_changed": false,
+    "not_pass": [
+      "NET-01",
+      "NET-02"
+    ]
+  },
+  "twelve_month": {
+    "uuid": "ebdf895a-2537-44d5-8762-5e5a809bddbe",
+    "checks": {
+      "previous_business_rows_unchanged": true,
+      "one_initial_crf": true,
+      "one_audit": true,
+      "one_intent_one_commit": true,
+      "expected0_actor": true,
+      "payload_matches": true,
+      "receipt_valid": true
+    },
+    "initial_result": "SAVE_PENDING",
+    "first_recovery_result": "ASSERTION_RECONFIRMATION_REQUIRED",
+    "final_result": "Version1 original UUID audit verified after logout and Google reauthentication",
+    "uninterrupted_save_claimed": false,
+    "draft_postprocessing": "All seven baseline0 SECTION_SAVE records are retained as history. Fresh-session resume of JUOG-901/followup/12m returned no active saved draft; all assessment, clinical and survival fields blank. Thus consumed generation is excluded, not physically deleted. No manual Sheet deletion was performed.",
+    "scope": "Fictional 12m assessment 2026-11-30, 41 days before target2027-01-10, timing deviation explicitly recorded; imaging/cystoscopy not performed with reasons. Existing timing validation unmodified."
+  },
+  "hash_checks": {
+    "49f3d954-e7e5-4ffb-bf58-ccb4b42b0e28": {
+      "payload_digest_matches": true,
+      "operation_event_hashes_match": true
+    },
+    "ebdf895a-2537-44d5-8762-5e5a809bddbe": {
+      "payload_digest_matches": true,
+      "operation_event_hashes_match": true
+    }
+  },
+  "snapshot_sha256": "68bf115e1e485410cbbfdbb19155fcef9ce53a3db5e702f6722795b321d85ecf",
+  "artifacts": {
+    "snapshots": "sheet_snapshots.zip (contains original sheet_snapshots.json; SHA256 applies to decompressed JSON)",
+    "browser_evidence": "90d_negative.json,90d_success.json,6m_negative.json,12m_before_submit.json,12m_pending.json,12m_reconfirmation.json,12m_recovered.json,12m_draft_consumed.json",
+    "screenshots": [
+      "90d_version3.jpg",
+      "12m_recovered.jpg"
+    ]
+  }
+}
