@@ -1,0 +1,29 @@
+{
+  "test_id": "18m-V2",
+  "status": "PASS",
+  "candidate": "df6d39e9c0451123d423ad3d6700442c2d1e3255",
+  "gas_version": 9,
+  "uuid": "5a5e02ae-3e49-4458-91ca-a4161682dafe",
+  "version": 2,
+  "checks": {
+    "previous_rows_unchanged": true,
+    "blank_reason_unchanged": true,
+    "future_date_unchanged": true,
+    "one_crf": true,
+    "one_audit": true,
+    "intent_commit": true,
+    "expected_version": true,
+    "actor_facility": true,
+    "event_hashes": true,
+    "payload_match": true,
+    "payload_digest": true,
+    "key_visit": true,
+    "receipt_binding": true
+  },
+  "limitations": [
+    "Initial save returned SAVE_PENDING with INTENT only. Canonical retry appended CRF/audit, then returned ASSERTION_RECONFIRMATION_REQUIRED. A subsequent same UUID canonical retry verified COMMIT, with no duplicate row.",
+    "Not an uninterrupted save or real network-cut test.",
+    "Future-date and missing-reason negatives provide partial 18m-N coverage, not full identifier/reference boundary coverage.",
+    "Version2 draft physical deletion not claimed. Existing Version1 consumed-generation exclusion evidence retained."
+  ]
+}
