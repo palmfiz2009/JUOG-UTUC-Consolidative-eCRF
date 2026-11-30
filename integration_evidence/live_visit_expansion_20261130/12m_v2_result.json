@@ -1,0 +1,50 @@
+{
+  "executed_at_jst": "2026-11-30",
+  "test_id": "12m-V2",
+  "result": "PASS",
+  "candidate": "df6d39e9c0451123d423ad3d6700442c2d1e3255",
+  "gas_version": 9,
+  "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+  "registration_id": "JUOG-901",
+  "uuid": "56335a96-9e46-45e0-b0b8-94b9e243e186",
+  "expected_version": 1,
+  "saved_version": 2,
+  "checks": {
+    "blank_reason_no_business_mutation": true,
+    "old_rows_unchanged": true,
+    "one_crf": true,
+    "one_audit": true,
+    "intent_and_commit": true,
+    "expected1_actor": true,
+    "operation_hashes": true,
+    "payload_matches": true,
+    "payload_digest": true,
+    "commit_receipt": true,
+    "correction_reason": true
+  },
+  "recovery_sequence": [
+    "Blank reason rejected; independent business tables unchanged.",
+    "Valid correction submitted. UI SAVE_PENDING.",
+    "Canonical readback showed original V1 plus pending V2.",
+    "Same UUID retry requested ASSERTION_RECONFIRMATION_REQUIRED.",
+    "Fresh server reconciliation completed original UUID V2 and audit match.",
+    "Final business tables have one V2, one audit and INTENT plus COMMIT."
+  ],
+  "limitations": [
+    "Not an uninterrupted-save test; pending and re-confirmation states retained.",
+    "No actual network disconnect was performed.",
+    "UI reported draft-deletion confirmation unavailable after save; this criterion does not require physical draft deletion.",
+    "Fictional early 12-month evaluation on 2026-11-30, surgery baseline 2026-01-10, explicit timing reason; no validator or baseline modification.",
+    "Independent QA approval not asserted."
+  ],
+  "browser_evidence": [
+    "12m_v2_negative.json",
+    "12m_v2_pending.json",
+    "12m_v2_reconfirmation.json",
+    "12m_v2_success.json",
+    "12m_v2_receipt.json",
+    "12m_versions1_2.jpg"
+  ],
+  "sheet_evidence": "12m_v2_snapshots.json",
+  "snapshot_sha256": "adb86e18ce37c49e6c75023af694a28617f8661156d3b335bccaa2d1c6601417"
+}
