@@ -1,0 +1,27 @@
+{
+  "test_id": "24m-V1",
+  "status": "PASS",
+  "candidate": "df6d39e9c0451123d423ad3d6700442c2d1e3255",
+  "gas_version": 9,
+  "uuid": "265c888c-3a2c-4b4c-bda3-6fd0d40be440",
+  "version": 1,
+  "checks": {
+    "previous_rows_unchanged": true,
+    "one_crf": true,
+    "one_audit": true,
+    "intent_commit": true,
+    "expected_version": true,
+    "actor_facility": true,
+    "event_hashes": true,
+    "payload_match": true,
+    "payload_digest": true,
+    "key_visit": true,
+    "receipt_binding": true
+  },
+  "postsave_draft": "Fresh authenticated tab explicitly reports no active saved draft and blank clinical inputs. Consumed generation excluded, not physical deletion.",
+  "limitations": [
+    "Initial SAVE_PENDING and two ASSERTION_RECONFIRMATION_REQUIRED responses retained; canonical lookup ultimately verified saved state.",
+    "No real network-cut or second-user/facility test; no new independent QA approval claimed.",
+    "Original November30 payload and saved draft reused; no previous successful save repeated."
+  ]
+}
