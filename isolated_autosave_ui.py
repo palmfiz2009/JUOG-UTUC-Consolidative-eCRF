@@ -100,7 +100,8 @@ def _clear(st, page, clear_resume=False):
     if clear_resume:
         # Never show a previous principal's case ID on the resume widgets.
         prefixes += ('_resume_case_' + page, '_resume_visit_' + page,
-                     '_resume_action_' + page, '_retry_' + page + '_')
+                     '_resume_action_' + page, '_resume_verified_' + page,
+                     '_resume_show_' + page, '_retry_' + page + '_')
     for key in list(st.session_state):
         if str(key).startswith(prefixes):
             del st.session_state[key]
@@ -125,6 +126,33 @@ def resume_panel(page):
         st.stop()
     if identity:
         st.session_state['_autosave_identity'] = identity
+    # Complete one render without CRF widgets before restoring another visit.
+    # Deleting their session-state keys alone lets Streamlit reconnect the old
+    # browser widget values, which can then be autosaved under the new visit.
+    verified_key = '_resume_verified_' + page
+    verified = st.session_state.get(verified_key)
+    if verified:
+        st.info('対象の下書きを確認しました。前の入力画面を閉じました。')
+        if not st.button('確認済みの下書きを表示', key='_resume_show_' + page):
+            st.stop()
+        if not identity or verified['identity'] != identity:
+            st.session_state.pop(verified_key, None)
+            st.error('本人認証を確認できません。再認証してください。')
+            st.stop()
+        st.session_state.pop(verified_key)
+        _clear(st, page)
+        query, result = verified['query'], verified['result']
+        for e in result['sections'].values():
+            restore_draft_state(e['data'])
+        st.session_state[page + '_registration_id'] = query['registration_id']
+        st.session_state[page + '_reporter_email'] = 'fictional@example.invalid'
+        if page == 'fu':
+            visit = query['visit']
+            st.session_state['fu_visit_month'] = visit.replace('m', 'ヶ月') + ('（終了）' if visit == '24m' else '')
+        if verified.get('link'):
+            st.session_state[page + '_linkage'] = verified['link']
+        st.session_state['_autosave_' + page] = _loaded(identity, query, result)
+        st.success('本人の下書きを照合し、保存済みセクションを読み込みました。' if result['sections'] else 'この症例・報告時期に保存済みの下書きはありません。未保存の入力は復元できません。')
     with st.expander('自動仮保存の再開・症例／報告時期の切替'):
         st.caption('入力確定後約2秒で変更セクションを保存します。文字入力はEnterまたは欄外クリックで確定してください。「保存しました」を確認してから閉じてください。')
         case = st.text_input('再開するJUOG登録番号', key='_resume_case_' + page).strip().upper()
@@ -142,19 +170,14 @@ def resume_panel(page):
             if not _read_ok(result, query):
                 st.error('下書きを照合できません。権限・通信状態を確認して再試行してください。')
                 return
-            _clear(st, page)
-            for e in result['sections'].values():
-                restore_draft_state(e['data'])
-            st.session_state[page + '_registration_id'] = case
-            st.session_state[page + '_reporter_email'] = 'fictional@example.invalid'
-            if page == 'fu':
-                st.session_state['fu_visit_month'] = visit.replace('m', 'ヶ月') + ('（終了）' if visit == '24m' else '')
+            link = None
             if page in ('fu', 'd90'):
                 link = call(st, 'get_crf_linkage', {'registration_id': case, 'facility_code': 'TEST01'})
-                if link.get('ok') and link.get('source_found'):
-                    st.session_state[page + '_linkage'] = link
-            st.session_state['_autosave_' + page] = _loaded(identity, query, result)
-            st.success('本人の下書きを照合し、保存済みセクションを読み込みました。' if result['sections'] else 'この症例・報告時期に保存済みの下書きはありません。未保存の入力は復元できません。')
+                if not (link.get('ok') and link.get('source_found')):
+                    link = None
+            _clear(st, page)
+            st.session_state[verified_key] = dict(identity=identity, query=query, result=result, link=link)
+            st.rerun()
         from isolated_uat_faults import render
         render(st, page, identity)
 
@@ -339,3 +362,4 @@ def section_feedback(page, section):
 # Only this status fragment polls; other sections are not rerendered during I/O.
 import streamlit as _st
 section_feedback = _st.fragment(run_every="1s")(section_feedback)
+
