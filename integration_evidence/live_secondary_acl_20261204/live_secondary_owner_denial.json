@@ -1,0 +1,99 @@
+[
+  {
+    "label": "owner_denial_other_case_read_0",
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "SUBJECT_FORBIDDEN"
+    },
+    "started_unix": 1796358365.522793,
+    "elapsed_seconds": 13.178,
+    "request_without_credentials": {
+      "action": "read_crf",
+      "payload": {
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "crf_type": "perioperative_30d",
+        "visit": "30d"
+      }
+    }
+  },
+  {
+    "label": "owner_denial_other_sections_0",
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "SUBJECT_FORBIDDEN"
+    },
+    "started_unix": 1796358384.6434531,
+    "elapsed_seconds": 11.173,
+    "request_without_credentials": {
+      "action": "get_sections",
+      "payload": {
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "crf_type": "perioperative_30d",
+        "visit": "30d"
+      }
+    }
+  },
+  {
+    "label": "owner_denial_other_recovery_0",
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "SUBJECT_FORBIDDEN"
+    },
+    "started_unix": 1796358401.5830116,
+    "elapsed_seconds": 13.061,
+    "request_without_credentials": {
+      "action": "recovery_status",
+      "payload": {
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "crf_type": "perioperative_30d",
+        "visit": "30d"
+      }
+    }
+  },
+  {
+    "label": "owner_denial_other_pending_0",
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "SUBJECT_FORBIDDEN"
+    },
+    "started_unix": 1796358420.874211,
+    "elapsed_seconds": 11.326,
+    "request_without_credentials": {
+      "action": "request_status",
+      "payload": {
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "crf_type": "perioperative_30d",
+        "visit": "30d",
+        "submission_id": "515226af-3403-4b5a-a5a1-50638f6526ef"
+      }
+    }
+  },
+  {
+    "label": "owner_denial_revoke_0",
+    "http_status": 200,
+    "response": {
+      "ok": true,
+      "revoked": true,
+      "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+      "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+      "integration_stage": "PR15_ISOLATED_CRFS",
+      "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+      "role": "facility",
+      "facility_code": "TEST01"
+    },
+    "started_unix": 1796358438.5303257,
+    "elapsed_seconds": 10.587,
+    "request_without_credentials": {
+      "action": "session_revoke",
+      "payload": {}
+    }
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "owner_baseline_empty": true,
+  "owned_section_saved": true,
+  "owned_section_readback": true,
+  "secondary_get_sections_denied": true,
+  "secondary_get_draft_denied": true,
+  "secondary_read_crf_denied": true,
+  "actual_pending_verified": true,
+  "secondary_request_status_denied": true,
+  "secondary_recovery_status_denied": true,
+  "secondary_recovery_retry_denied": true,
+  "owner_recovered_same_uuid": true,
+  "old_draft_excluded": true,
+  "owner_session_revoked": true,
+  "secondary_session_revoked": true
+}

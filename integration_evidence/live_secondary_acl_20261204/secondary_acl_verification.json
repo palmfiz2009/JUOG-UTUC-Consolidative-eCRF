@@ -1,0 +1,25 @@
+{
+  "checks": {
+    "unregistered_rejected": true,
+    "unregistered_no_business_data": true,
+    "disabled_rejected": true,
+    "disabled_no_business_data": true,
+    "expired_rejected": true,
+    "expired_no_business_data": true,
+    "other_facility_rejected": true,
+    "other_facility_no_business_data": true,
+    "duplicate_rejected": true,
+    "duplicate_no_business_data": true,
+    "unauthorized_role_retry_rejected": true,
+    "unauthorized_role_retry_no_business_data": true,
+    "primary_acl_preserved": true,
+    "test_account_disabled": true,
+    "all_validation_actors_bound": true,
+    "only_nine_validation_writes": true,
+    "no_unexplained_business_writes": true
+  },
+  "passed": true,
+  "method": "Actual isolated GAS requests from signed bridge sessions using native-Google-verified secondary principal; separate native login denial evidence. No claimed full OIDC lifetime test.",
+  "unsupported_role_observation": "Additional unrecognized role returned generic TRANSACTION_UNCONFIRMED; retained verbatim. A recognized but unauthorized admin role separately returned ACL_DENIED.",
+  "scope": "Business table deltas equal the nine authorized validation saves and one authorized owner-recovery save only; session/audit-security events are not claimed to be zero."
+}

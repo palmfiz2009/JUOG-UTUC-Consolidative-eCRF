@@ -1,0 +1,32 @@
+{
+  "uuid": "76dea788-ac4d-4d3e-80e0-27da8774d1e7",
+  "checks": {
+    "live_request_checks": true,
+    "CRF_30d_old_rows_unchanged": true,
+    "CRF_30d_expected_delta": true,
+    "CRF_90d_old_rows_unchanged": true,
+    "CRF_90d_expected_delta": true,
+    "CRF_Followup_old_rows_unchanged": true,
+    "CRF_Followup_expected_delta": true,
+    "CRFSubmissionAudit_old_rows_unchanged": true,
+    "CRFSubmissionAudit_expected_delta": true,
+    "R1_Operations_old_rows_unchanged": true,
+    "R1_Operations_expected_delta": true,
+    "one_exact_payload": true,
+    "version_increment": true,
+    "one_matching_audit": true,
+    "one_intent_one_commit": true,
+    "owner_actor_only": true,
+    "all_operation_hashes": true,
+    "actual_uncommitted_intent_snapshot": true,
+    "old_draft_rows_unchanged": true,
+    "one_draft_event": true,
+    "owned_draft_exact": true,
+    "all_draft_hashes": true
+  },
+  "passed": true,
+  "limitations": [
+    "Backend owner guards exercised through dedicated signed bridge sessions bound to natively verified Google identities; native secondary login rejection is separate live UI evidence.",
+    "No general claim that all browser network failures or all visit-specific draft restoration cases passed."
+  ]
+}

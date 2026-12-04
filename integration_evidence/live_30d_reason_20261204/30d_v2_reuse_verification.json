@@ -1,0 +1,15 @@
+{
+  "checks": {
+    "sole_missing_field_is_reason": true,
+    "negative_uuid_no_business_rows": true,
+    "all_business_tables_unchanged": true,
+    "version2_exact_stored_payload": true,
+    "nonempty_original_reason": true,
+    "one_version2_audit": true,
+    "expected_version1_intent_commit": true,
+    "historical_live_receipt_verified": true,
+    "version1_unchanged_during_current_measurements": true
+  },
+  "passed": true,
+  "interpretation": "Reuses actual historical Version2 receipt, stored payload and expected1 INTENT/COMMIT; the new live test isolates blank correction reason as the sole validation failure. No repeated historical Version2 save or fabricated first-version event. Earlier Version1 remains unchanged in observed snapshots, whose baseline includes full payload_json."
+}

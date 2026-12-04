@@ -1,0 +1,40 @@
+{
+  "recovered_on": "2026-12-04 JST",
+  "record_type": "Previously completed pre-UAT independent QA; original signed photographs recovered, not a new review",
+  "reviewer": "中本喬大",
+  "review_date_visible": "2026-11-24",
+  "reviewed_code_sha": "4cf8ea66220c06be3fc8b593464c57cff9ae8be1",
+  "pages": [
+    {
+      "page": 1,
+      "name": "IMG_A62B0F56-7625-4764-8F2C-FD46B122DDC3.jpeg",
+      "sha256": "b7beb5ef075ccf89a9016727b93d34c804d31ddfc6f73b9c623cc153340a6d1c",
+      "observation": "対象コード/環境、T01–T10の適合チェックを視認"
+    },
+    {
+      "page": 2,
+      "name": "IMG_59FC2A87-D260-47CA-AC04-43C1609D558F.jpeg",
+      "sha256": "c58f02d4d98b353161343178493ad432a90bfbda5afadcfebe48d9e7462aa821",
+      "observation": "P01–P08の現行維持と実装・決定一致、承認選択、氏名補記を視認"
+    },
+    {
+      "page": 3,
+      "name": "IMG_CDD03168-5C5C-4B85-9E62-AD3866C13175.jpeg",
+      "sha256": "f88e116430c80119c039cdfc916721f71e8b4049310e96bcf699cb4e07f2239e",
+      "observation": "中本喬大署名、2026/11/24日付を視認"
+    }
+  ],
+  "all_hashes_match_prior_receipt": true,
+  "prior_receipt_urls": [
+    "https://github.com/palmfiz2009/JUOG-UTUC-Consolidative-eCRF/pull/15#issuecomment-7134924631",
+    "https://github.com/palmfiz2009/JUOG-UTUC-Consolidative-eCRF/pull/15#issuecomment-7135183051"
+  ],
+  "pi_clinical_decision_url": "https://github.com/palmfiz2009/JUOG-UTUC-Consolidative-eCRF/pull/15#issuecomment-7135220940",
+  "originals": "Existing private attachments retained; original photos/signatures are not republished to GitHub.",
+  "scope": [
+    "Existing pre-UAT technical and clinical decision approval is real and is reused; do not repeat that completed review.",
+    "Page1 explicitly distinguishes offline/pre-UAT review from subsequent measured CRF/Version/audit UAT; page3 calls the first live UAT a separate record.",
+    "This recovery is not a new independent QA signature or blanket approval of December4 measurements or subsequent code changes.",
+    "QA-01 whole-suite acceptance remains distinct from prior review. No formal PASS is added solely for finding the photos."
+  ]
+}
