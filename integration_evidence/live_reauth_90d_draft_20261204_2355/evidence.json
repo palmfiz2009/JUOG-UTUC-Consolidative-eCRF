@@ -1,0 +1,109 @@
+{
+  "date_jst": "2026-12-04",
+  "scope": "Isolated live UAT continuation; partial evidence only",
+  "evidence_base": "2bd6e4b613d602c43de842f46cce95f5abdff9f4",
+  "candidate_ref": "b6fea6af37fe8591d178114584b939a93fe11e90",
+  "deployment_ref": "b6fea6af37fe8591d178114584b939a93fe11e90",
+  "environment": "TEST01 fictional-only isolated app, notifications disabled",
+  "case": "JUOG-901",
+  "observations": {
+    "expired_session": "Application visibly stopped connection/save and required logout and login; no exact duration boundary measured",
+    "reauthentication": "Google account selection through secure flow; authorized TEST01 editor visibly reached",
+    "draft30d": "Owner resume restored WBC 0, blank Neutro, false CTCAE, null surgery/vital, default treatment and four saved-section indicators",
+    "draft90d_old": "Before new saves, latest stored section drafts were baseline Version3, current formal Version4; UI reported no current-version draft",
+    "linkage90d": {
+      "source_version": 7,
+      "surgery": "実施した",
+      "operation_date": "2026-01-10",
+      "permitted_window": "2026-03-27 to 2026-04-24",
+      "source_submission_id": "ce3a5800-ed80-4fcf-9844-45b4ac3a00ee"
+    },
+    "new_drafts90d": "Six sections saved at current record_version4 revision1. Section6 first displayed uncertain, same-operation-ID recheck reached saved.",
+    "reload90d": {
+      "owner_resume_message": true,
+      "saved_sections": 6,
+      "case": "JUOG-901",
+      "email": "fictional@example.invalid",
+      "visit_date": null,
+      "lab_available": null,
+      "imaging_status": null,
+      "cystoscopy_status": null,
+      "cytology": "選択してください",
+      "ctcae": false,
+      "new_complication": null,
+      "intraluminal_recurrence": null,
+      "postop_treatment": "選択してください",
+      "vital_status": null,
+      "source30d_version": 7,
+      "operation_date": "2026-01-10"
+    }
+  },
+  "draft_events": [
+    [
+      "{\"action\":\"SECTION_SAVE\",\"key\":\"JUOG-901|day90|90d\",\"section\":\"1\",\"actor\":\"UAT_TEST01_PI_01\",\"record_version\":4,\"revision\":1,\"operation_id\":\"489e1f94-2f47-4f1e-9d69-9847bb38e319\",\"digest\":\"a5eb1ee9bb898ffd6817e9bdbf270921435ffccffe185b64dabc1107e71ab7e9\",\"data\":{\"d90_reporter_email\":{\"type\":\"value\",\"value\":\"fictional@example.invalid\"},\"d90_registration_id\":{\"type\":\"value\",\"value\":\"JUOG-901\"},\"d90_visit_date\":{\"type\":\"value\",\"value\":null},\"d90_submission_kind\":{\"type\":\"value\",\"value\":\"初回報告\"}},\"at\":\"2026-12-04T14:51:53.376Z\"}",
+      "df94e79affb0177aa2d196b13d18eeb75230a1f1639eebd28c5090ceca4540a7"
+    ],
+    [
+      "{\"action\":\"SECTION_SAVE\",\"key\":\"JUOG-901|day90|90d\",\"section\":\"2\",\"actor\":\"UAT_TEST01_PI_01\",\"record_version\":4,\"revision\":1,\"operation_id\":\"0b698362-0553-4b0e-a344-5abf47e59af1\",\"digest\":\"dbc3388754d65a138b7dd8b76c99c6a6b85c5c5cc856ef35b904f0773f94a1a4\",\"data\":{\"d90_cytology\":{\"type\":\"value\",\"value\":\"選択してください\"},\"d90_lab_available\":{\"type\":\"value\",\"value\":null},\"d90_imaging_status\":{\"type\":\"value\",\"value\":null},\"d90_cystoscopy_status\":{\"type\":\"value\",\"value\":null}},\"at\":\"2026-12-04T14:52:08.403Z\"}",
+      "e68540531bf949e3428524513936a255493792f9a6579007aa97c700d538a4b7"
+    ],
+    [
+      "{\"action\":\"SECTION_SAVE\",\"key\":\"JUOG-901|day90|90d\",\"section\":\"3\",\"actor\":\"UAT_TEST01_PI_01\",\"record_version\":4,\"revision\":1,\"operation_id\":\"c1acaa29-851f-4d28-b60e-3ffbcef04045\",\"digest\":\"7582241e133b2f690018ec947c9ebc9eb96437f56cd6d76763055d21408c66c9\",\"data\":{\"d90_has_ctcae\":{\"type\":\"value\",\"value\":false},\"d90_new_complication\":{\"type\":\"value\",\"value\":null}},\"at\":\"2026-12-04T14:52:23.294Z\"}",
+      "15d3358c72697888b2bda8806e05cd76b1d38069c46b67b5005fbe9861683c2c"
+    ],
+    [
+      "{\"action\":\"SECTION_SAVE\",\"key\":\"JUOG-901|day90|90d\",\"section\":\"4\",\"actor\":\"UAT_TEST01_PI_01\",\"record_version\":4,\"revision\":1,\"operation_id\":\"05611d67-2dfe-4a61-b89a-69890cd6df57\",\"digest\":\"bb45b0673a549be0eed4827c9ca6f599e42ed501ca082edc0e0b97c5c270ff41\",\"data\":{\"d90_intra_status\":{\"type\":\"value\",\"value\":null}},\"at\":\"2026-12-04T14:52:35.542Z\"}",
+      "84799f3f6c5e395303b8f85652890db53d5259d91bacab929291f396b5eb9638"
+    ],
+    [
+      "{\"action\":\"SECTION_SAVE\",\"key\":\"JUOG-901|day90|90d\",\"section\":\"5\",\"actor\":\"UAT_TEST01_PI_01\",\"record_version\":4,\"revision\":1,\"operation_id\":\"5b4c6a4f-5f9d-4586-8943-addf34919e73\",\"digest\":\"3b89d32f5f6f34d58641f5d1581ec81f9d853c130fdfc8010d1fc25f64802420\",\"data\":{\"d90_adj_plan\":{\"type\":\"value\",\"value\":\"選択してください\"}},\"at\":\"2026-12-04T14:52:46.433Z\"}",
+      "661382c63ce6b9a0500500c606042109e5541b7ab29c7dfff72776d59057f249"
+    ],
+    [
+      "{\"action\":\"SECTION_SAVE\",\"key\":\"JUOG-901|day90|90d\",\"section\":\"6\",\"actor\":\"UAT_TEST01_PI_01\",\"record_version\":4,\"revision\":1,\"operation_id\":\"ca9695e5-29d5-4311-a5ee-2aa8001c2a61\",\"digest\":\"97d8f3f4578594c7c7b8a2a063866bacbcc52696ef1b5470eee6d8be2687b05e\",\"data\":{\"d90_vital_status\":{\"type\":\"value\",\"value\":null}},\"at\":\"2026-12-04T14:54:15.418Z\"}",
+      "b12bd6ee426a21b43a71b864f45b452c85feb2afc9315379953d5eefff0b02c5"
+    ]
+  ],
+  "draft_rows_before": 439,
+  "draft_rows_after_save": 445,
+  "old_draft_rows_unchanged": true,
+  "business_checks": [
+    {
+      "name": "CRF_30d",
+      "rows_including_header": 8,
+      "unchanged_at_intermediate_check": true,
+      "unchanged_at_final_check": true
+    },
+    {
+      "name": "CRF_90d",
+      "rows_including_header": 5,
+      "unchanged_at_intermediate_check": true,
+      "unchanged_at_final_check": true
+    },
+    {
+      "name": "CRFSubmissionAudit",
+      "rows_including_header": 40,
+      "unchanged_at_intermediate_check": true,
+      "unchanged_at_final_check": true
+    },
+    {
+      "name": "R1_Operations",
+      "rows_including_header": 79,
+      "unchanged_at_intermediate_check": true,
+      "unchanged_at_final_check": true
+    }
+  ],
+  "formal_pass_delta": 0,
+  "limitations": [
+    "No exact 15-second/60-minute boundary test",
+    "No whole-browser restart or clean-profile test",
+    "No raw network trace; no genuine network interruption",
+    "No new cross-principal/cross-facility execution",
+    "No notification/backup-restore execution",
+    "No independent outcome QA",
+    "No production changes"
+  ],
+  "after_resume_draft_rows_equal": true,
+  "range_note": "Business baselines collected after 30d owner resume and before 90d new section saves; equality claims apply to that interval. R1_DraftEvents baseline precedes 90d new saves. No pre-logout full business baseline captured.",
+  "remaining_requirement_note": "30d-D and 90d-D still need remaining row boundaries/cross-principal/facility scope and outcome QA; 90d-L still needs other date/source/case branches. No formal status upgraded."
+}
