@@ -1,0 +1,25 @@
+{
+  "date_jst": "2026-12-04",
+  "type": "live_browser_observation",
+  "environment": "isolated fictional-data UAT only",
+  "url": "https://juog-utuc01-fixture-uat-20261109.streamlit.app/",
+  "candidate_reference": "df6d39e9c0451123d423ad3d6700442c2d1e3255 (previously pinned; no deployment change this execution)",
+  "identity": "PI-created second Google account using university email; distinct from approved UAT Gmail account",
+  "steps": [
+    "User completed Google sign-in manually.",
+    "Agent observed Google account chooser with the university account, selected that account.",
+    "Google consent page displayed selected university account and only name/profile/email sharing.",
+    "Agent continued to isolated EDC.",
+    "EDC displayed logout control and explicit approved-actor mismatch refusal; no case editor or recovery controls were displayed."
+  ],
+  "observed_text": "ログイン本人が承認済みの隔離UAT担当者と一致しません。 接続・保存は停止しています。",
+  "result": "Observed successful Google authentication followed by EDC approved-user mismatch rejection.",
+  "limits": [
+    "This is front-door identity allowlist rejection, not proof of downstream GAS facility/ownership ACL rejection.",
+    "No direct API tampering, cross-facility draft read/write, Sheet before/after comparison, or audit actor verification performed in this execution.",
+    "No complete UAT row newly declared PASS."
+  ],
+  "formal_pass_delta": 0,
+  "production_changes": false,
+  "acl_changes": false
+}
