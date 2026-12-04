@@ -1,0 +1,12 @@
+{
+  "date_jst": "2026-12-04",
+  "candidate": "b6fea6af37fe8591d178114584b939a93fe11e90",
+  "target": "https://juog-utuc01-fixture-uat-20261109.streamlit.app/",
+  "native_google_account_selected": "yoshida.tks@kmu.ac.jp",
+  "observed_result": "PRINCIPAL_NOT_APPROVED: connection and save stopped",
+  "diagnostic_visible": true,
+  "diagnostic_access_grant": false,
+  "subject_source": "Verified native Google session displayed by read-only isolated diagnostic; subject omitted from public record",
+  "principal_fingerprint": "0c89862396a18c556013243c1f8ceae4d09b5af7c972b12e1569ff9116614405",
+  "scope": "Frontend actual login evidence; backend bridge tests recorded separately. No production changes."
+}

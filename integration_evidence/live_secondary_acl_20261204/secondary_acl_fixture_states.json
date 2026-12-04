@@ -1,0 +1,68 @@
+{
+  "candidate": "b6fea6af37fe8591d178114584b939a93fe11e90",
+  "sheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+  "acl_sheet": "V3_Users",
+  "test_range": "A3:G4",
+  "primary_range_preserved": "A2:G2",
+  "principal_fingerprint": "0c89862396a18c556013243c1f8ceae4d09b5af7c972b12e1569ff9116614405",
+  "secondary_user_id": "UAT_TEST01_SECONDARY_02",
+  "unregistered_precondition": "Initial readback had header and sole primary ACL row; actual secondary native Google identity verified.",
+  "disabled_precondition": {
+    "enabled": false,
+    "role": "facility",
+    "facilities": [
+      "TEST01"
+    ],
+    "readback_verified": true
+  },
+  "states": [
+    {
+      "state": {
+        "name": "expired",
+        "expiry": "2026-12-03T00:00:00+09:00"
+      },
+      "at": "2026-12-04T04:10:34.580Z",
+      "verified": true
+    },
+    {
+      "state": {
+        "name": "other_facility",
+        "facilities": [
+          "TEST02"
+        ]
+      },
+      "at": "2026-12-04T04:11:43.002Z",
+      "verified": true
+    },
+    {
+      "state": {
+        "name": "invalid_role",
+        "role": "unapproved_test_role"
+      },
+      "at": "2026-12-04T04:12:27.201Z",
+      "verified": true
+    },
+    {
+      "state": {
+        "name": "duplicate",
+        "duplicate": true
+      },
+      "at": "2026-12-04T04:13:47.698Z",
+      "verified": true
+    },
+    {
+      "state": {
+        "name": "unauthorized_role",
+        "role": "admin"
+      },
+      "at": "2026-12-04T04:15:08.315Z",
+      "verified": true
+    }
+  ],
+  "duplicate_readback_verified": true,
+  "limitations": [
+    "Backend tests use a dedicated signed bridge client bound to the actual verified secondary Google subject, not a frontend allowlist grant.",
+    "Unsupported role is rejected as TRANSACTION_UNCONFIRMED by the deployed error allowlist; raw response retained. This is a generic failure response, not an explicit ACL reason.",
+    "Business writes from concurrent validation tests are separately identified by frozen UUIDs; no zero-total-write claim during that concurrent run."
+  ]
+}

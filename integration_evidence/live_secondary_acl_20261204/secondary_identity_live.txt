@@ -1,0 +1,48 @@
+Browser tab: 12, Title: "JUOG 隔離CRF統合候補 · Streamlit", URL: "https://juog-utuc01-fixture-uat-20261109.streamlit.app/".
+0 AXWebArea JUOG 隔離CRF統合候補 · Streamlit, URL: juog-utuc01-fixture-uat-20261109.streamlit.app/
+	1 container
+		2 container streamlitApp
+			3 AXWebArea JUOG 隔離CRF統合候補, URL: juog-utuc01-fixture-uat-20261109.streamlit.app/~/+/
+				4 container
+					5 container
+						6 link Description: Skip to main content, Value: juog-utuc01-fixture-uat-20261109.streamlit.app/~/+/#stMain
+						7 container
+							8 button Share
+							9 button favorite
+							10 button edit
+							11 button source
+							12 pop up button (collapsed) Description: Main menu, Secondary Actions: Expand
+						13 container stMain
+							14 heading JUOG-UTUC01 隔離CRF, Value: 1, ID: juog-utuc-01-crf
+								15 text JUOG-UTUC01 隔離CRF
+								16 link (opacity: 0) Description: Link to heading, Value: juog-utuc01-fixture-uat-20261109.streamlit.app/~/+/#juog-utuc-01-crf
+							17 button セッションを失効してログアウト
+								18 text セッションを失効してログアウト
+							19 text ログイン本人が承認済みの隔離UAT担当者と一致しません。 接続・保存は停止しています。
+							25 container
+								26 button (expanded) 隔離試験アカウントの本人IDを確認, Secondary Actions: Collapse
+									27 text 隔離試験アカウントの本人IDを確認
+								28 text 本人確認用の情報です。表示してもアクセス権限は追加されません。
+								29 container
+									30 text {
+									31 container
+										32 text " issuer "
+									33 text :
+									34 container
+										35 text " https://accounts.google.com "
+									36 container
+										37 text " subject "
+									38 text :
+									39 container
+										40 text " [Google subject withheld from public evidence] "
+									41 container
+										42 text " principal_fingerprint "
+									43 text :
+									44 container
+										45 text " 0c89862396a18c556013243c1f8ceae4d09b5af7c972b12e1569ff9116614405 "
+									46 text }
+		22 button Manage app
+			23 image
+			24 text Manage app
+
+The focused UI element is 26 button (expanded) 隔離試験アカウントの本人IDを確認, Secondary Actions: Collapse

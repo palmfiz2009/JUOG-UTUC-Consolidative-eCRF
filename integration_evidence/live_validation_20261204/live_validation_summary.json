@@ -1,0 +1,1840 @@
+[
+  {
+    "visit": "30d",
+    "expected_version": 6,
+    "negative": [
+      {
+        "case": "missing_required",
+        "uuid": "b28482b2-8d3f-4a96-8258-05d13f8e43cc",
+        "expected_errors": [
+          "CLINICAL_VALIDATION_FAILED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "CLINICAL_VALIDATION_FAILED",
+          "validation": {
+            "ok": false,
+            "missing": [
+              "30日評価日"
+            ],
+            "errors": [],
+            "warnings": []
+          },
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      },
+      {
+        "case": "future_date",
+        "uuid": "dc636866-a41b-43e2-898e-20950b8ddc0e",
+        "expected_errors": [
+          "CLINICAL_VALIDATION_FAILED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "CLINICAL_VALIDATION_FAILED",
+          "validation": {
+            "ok": false,
+            "missing": [
+              "30日評価時期の逸脱理由"
+            ],
+            "errors": [
+              "30日評価日が未来日です"
+            ],
+            "warnings": [
+              "30日評価日が30日±14日の範囲外です",
+              "最終生存確認日が30日評価日より前です。30日評価時に生存確認している場合は評価日を入力してください"
+            ]
+          },
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      },
+      {
+        "case": "direct_identifier",
+        "uuid": "de6580b4-6743-46eb-9388-793f0a0e192e",
+        "expected_errors": [
+          "DIRECT_IDENTIFIER_NOT_ALLOWED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "DIRECT_IDENTIFIER_NOT_ALLOWED"
+        },
+        "passed": true
+      },
+      {
+        "case": "reference_mismatch",
+        "uuid": "87d67061-0488-4f88-8545-fb309b6cc9b4",
+        "expected_errors": [
+          "RECORD_KEY_MISMATCH",
+          "SUBMISSION_METADATA_INVALID"
+        ],
+        "response": {
+          "ok": false,
+          "error": "SUBMISSION_METADATA_INVALID"
+        },
+        "passed": true
+      }
+    ],
+    "positive": {
+      "uuid": "ce3a5800-ed80-4fcf-9844-45b4ac3a00ee",
+      "payload": {
+        "schema_version": "2026-09-14-v2.2.2",
+        "study_code": "JUOG_UTUC_Consolidative",
+        "crf_type": "perioperative_30d",
+        "visit": "30d",
+        "record_key": "JUOG-901|perioperative_30d|30d",
+        "submission_id": "ce3a5800-ed80-4fcf-9844-45b4ac3a00ee",
+        "submitted_at": "2026-12-04T12:56:39+09:00",
+        "submission_kind": "訂正報告",
+        "correction_reason": "完全架空UAT：30dの不正入力拒否後、元の正常な臨床値で保存する試験。",
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "facility_name": "完全架空施設（隔離UAT専用）",
+        "reporter_email": "fictional@example.invalid",
+        "data": {
+          "surgery_performed": "実施した",
+          "reference_date": "2026-01-10",
+          "last_evp_date": "2025-12-01",
+          "admission_date": "2026-01-09",
+          "operation_date": "2026-01-10",
+          "initial_hospital_outcome": "退院済み",
+          "discharge_date": "2026-01-20",
+          "readmission_30d": "なし",
+          "readmission_date": "",
+          "readmission_reason": "",
+          "readmission_day30_status": null,
+          "readmission_discharge_date": "",
+          "operation_type": "根治的腎尿管全摘除術",
+          "operation_type_other": "",
+          "approach": "開腹",
+          "approaches": [
+            "開腹"
+          ],
+          "approach_pattern": "単一アプローチ",
+          "conversion_reason": "",
+          "operation_completed": "はい",
+          "incomplete_reason": "",
+          "operation_time_min": 120,
+          "blood_loss_ml": 0,
+          "eauiaic": "Grade 0",
+          "eauiaic_detail": "",
+          "ln_dissection": "実施しなかった",
+          "ln_range": [],
+          "unrecovered_grade2plus_relevant_ae": "なし",
+          "unrecovered_ae_detail": "",
+          "surgery_timing_reason_or_deviation": "",
+          "no_operation_reason": "",
+          "no_operation_other": "",
+          "day0_vitals": {
+            "timepoint": "postoperative_care_area_arrival",
+            "sbp": 120,
+            "dbp": 70,
+            "pulse": 60,
+            "temperature": 36.5
+          },
+          "inpatient_vitals": {
+            "timepoint": "discharge",
+            "sbp": 120,
+            "dbp": 70,
+            "pulse": 60,
+            "temperature": 36.5
+          },
+          "discharge_vitals": {
+            "available": true,
+            "sbp": 120,
+            "dbp": 70,
+            "pulse": 60,
+            "temperature": 36.5
+          },
+          "inpatient_lab_available": "なし",
+          "inpatient_lab_date": "",
+          "inpatient_labs": {
+            "WBC": null,
+            "Hb": null,
+            "PLT": null,
+            "Neutro": null,
+            "Lympho": null,
+            "Mono": null,
+            "Eosino": null,
+            "Baso": null,
+            "ALP": null,
+            "T_Bil": null,
+            "Alb": null,
+            "AST": null,
+            "ALT": null,
+            "TP": null,
+            "LDH": null,
+            "Cre": null,
+            "eGFR": null,
+            "BUN": null,
+            "Na": null,
+            "K": null,
+            "Cl": null,
+            "CRP": null
+          },
+          "inpatient_required_test_omission_reason": "",
+          "pathology": {
+            "histology": "Urothelial carcinoma",
+            "histology_other": "",
+            "subtype_presence": "なし",
+            "subtypes": [],
+            "size_mm": 0,
+            "locations": [
+              "腎盂"
+            ],
+            "ypt": "ypT0",
+            "ypn": "ypNX（郭清なし）",
+            "ln_count_examined": null,
+            "ypn_sites": [],
+            "lvi": "なし",
+            "r0": "R0",
+            "trg": "TRG 1",
+            "eval_failed_reason": "",
+            "pcr": true,
+            "pcr_ypt0n0": false
+          },
+          "day30_visit_date": "2026-02-09",
+          "day30_window_deviation_reason": "",
+          "day30_lab_available": "あり",
+          "day30_lab_date": "2026-02-09",
+          "day30_labs": {
+            "WBC": 9,
+            "Hb": null,
+            "PLT": null,
+            "Neutro": null,
+            "Lympho": null,
+            "Mono": null,
+            "Eosino": null,
+            "Baso": null,
+            "ALP": null,
+            "T_Bil": null,
+            "Alb": null,
+            "AST": null,
+            "ALT": null,
+            "TP": null,
+            "LDH": null,
+            "Cre": null,
+            "eGFR": null,
+            "BUN": null,
+            "Na": null,
+            "K": null,
+            "Cl": null,
+            "CRP": null
+          },
+          "day30_labs_raw": {
+            "WBC": "9",
+            "Hb": "",
+            "PLT": "",
+            "Neutro": "",
+            "Lympho": "",
+            "Mono": "",
+            "Eosino": "",
+            "Baso": "",
+            "ALP": "",
+            "T_Bil": "",
+            "Alb": "",
+            "AST": "",
+            "ALT": "",
+            "TP": "",
+            "LDH": "",
+            "Cre": "",
+            "eGFR": "",
+            "BUN": "",
+            "Na": "",
+            "K": "",
+            "Cl": "",
+            "CRP": ""
+          },
+          "discharge_labs_raw": {},
+          "day30_required_test_omission_reason": "",
+          "cd_grade_30": "Grade 0",
+          "cd_event_date_30": "",
+          "cd_detail_30": "",
+          "cd_surgery_relation": "N/A",
+          "renal_exception": false,
+          "renal_exception_detail": "",
+          "major_surgery_related_complication_30d": false,
+          "ctcae_event": false,
+          "ctcae_detail": "",
+          "postop_treatment": "無治療（経過観察）",
+          "postop_treatment_detail": "",
+          "postop_treatment_start": "",
+          "postop_treatment_end": "",
+          "postop_treatment_ongoing": false,
+          "vital_status": "生存",
+          "last_alive_date": "2026-02-09",
+          "death_date": "",
+          "death_cause": ""
+        }
+      },
+      "complete": true,
+      "response": {
+        "ok": true,
+        "existing": true,
+        "record_version": 7,
+        "submission_id": "ce3a5800-ed80-4fcf-9844-45b4ac3a00ee",
+        "record_key": "JUOG-901|perioperative_30d|30d",
+        "crf_type": "perioperative_30d",
+        "visit": "30d",
+        "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+        "audit_verified": true,
+        "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+        "integration_stage": "PR15_ISOLATED_CRFS",
+        "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+        "role": "facility",
+        "facility_code": "TEST01"
+      }
+    }
+  },
+  {
+    "visit": "90d",
+    "expected_version": 3,
+    "negative": [
+      {
+        "case": "missing_required",
+        "uuid": "b0ecabc6-517a-4575-bc4c-3e7057fb13a8",
+        "expected_errors": [
+          "CLINICAL_VALIDATION_FAILED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "CLINICAL_VALIDATION_FAILED",
+          "validation": {
+            "ok": false,
+            "missing": [
+              "90日評価日"
+            ],
+            "errors": [],
+            "warnings": []
+          },
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      },
+      {
+        "case": "future_date",
+        "uuid": "d6806f81-f86c-488b-820f-ff38f63decee",
+        "expected_errors": [
+          "CLINICAL_VALIDATION_FAILED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "CLINICAL_VALIDATION_FAILED",
+          "validation": {
+            "ok": false,
+            "missing": [
+              "90日評価時期の逸脱理由"
+            ],
+            "errors": [
+              "90日評価日が未来日です"
+            ],
+            "warnings": [
+              "90日評価日が90日±14日の範囲外です"
+            ]
+          },
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      },
+      {
+        "case": "direct_identifier",
+        "uuid": "80cd21b7-f852-4d30-931e-dab23d63c7e0",
+        "expected_errors": [
+          "DIRECT_IDENTIFIER_NOT_ALLOWED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "DIRECT_IDENTIFIER_NOT_ALLOWED"
+        },
+        "passed": true
+      },
+      {
+        "case": "reference_mismatch",
+        "uuid": "fb413826-89fd-4318-a15c-6fb03bf970f0",
+        "expected_errors": [
+          "SOURCE_CRF_UPDATED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "SOURCE_CRF_UPDATED",
+          "message": "参照元の周術期・30日CRFが更新されています。既存情報を再取得してください。",
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      }
+    ],
+    "positive": {
+      "uuid": "f5261f92-6874-4b7a-bdc7-39037df6859e",
+      "payload": {
+        "schema_version": "2026-09-14-v2.2.2",
+        "study_code": "JUOG_UTUC_Consolidative",
+        "crf_type": "day90",
+        "visit": "90d",
+        "record_key": "JUOG-901|day90|90d",
+        "submission_id": "f5261f92-6874-4b7a-bdc7-39037df6859e",
+        "submitted_at": "2026-12-04T12:59:24+09:00",
+        "submission_kind": "訂正報告",
+        "correction_reason": "完全架空UAT：90dの不正入力拒否後、元の正常な臨床値で保存する試験。",
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "facility_name": "FICTIONAL_UAT_ONLY",
+        "reporter_email": "fictional@example.invalid",
+        "data": {
+          "source_30d_linked": true,
+          "source_30d_record_version": 7,
+          "source_30d_submission_id": "ce3a5800-ed80-4fcf-9844-45b4ac3a00ee",
+          "surgery_performed": "実施した",
+          "reference_date": "2026-01-10",
+          "visit_date": "2026-04-10",
+          "visit_deviation_reason": "",
+          "lab_available": "なし",
+          "lab_date": "",
+          "labs": {
+            "WBC": null,
+            "Hb": null,
+            "PLT": null,
+            "Neutro": null,
+            "Lympho": null,
+            "Mono": null,
+            "Eosino": null,
+            "Baso": null,
+            "ALP": null,
+            "T_Bil": null,
+            "Alb": null,
+            "AST": null,
+            "ALT": null,
+            "TP": null,
+            "LDH": null,
+            "Cre": null,
+            "eGFR": null,
+            "BUN": null,
+            "Na": null,
+            "K": null,
+            "Cl": null,
+            "CRP": null
+          },
+          "labs_raw": {},
+          "urine_cytology": "Negative (クラスI・II)",
+          "required_test_omission_reason": "",
+          "imaging_status": "実施",
+          "imaging_date": "2026-04-10",
+          "imaging_not_done_reason": "",
+          "recist_progression_status": "PDなし",
+          "progression_date": "",
+          "progression_sites": [],
+          "progression_detail": "",
+          "cystoscopy_status": "実施",
+          "cystoscopy_date": "2026-04-10",
+          "cystoscopy_result": "腫瘍なし",
+          "cystoscopy_detail": "完全架空UAT 20261130：90日Version3訂正確認",
+          "cystoscopy_not_done_reason": "",
+          "new_surgical_complication_day31_90": "なし",
+          "cd_grade_day31_90": "Grade 0",
+          "cd_event_date": "",
+          "cd_detail": "",
+          "cd_surgery_relation": "N/A",
+          "renal_exception": false,
+          "renal_exception_detail": "",
+          "major_surgery_related_complication_day31_90": false,
+          "ctcae_event": false,
+          "ctcae_detail": "",
+          "intraluminal_recurrence": "なし",
+          "intraluminal_recurrence_date": "",
+          "intraluminal_sites": [],
+          "intraluminal_site_other": "",
+          "intraluminal_treatment": [],
+          "intraluminal_treatment_other": "",
+          "intraluminal_treatment_status": null,
+          "intraluminal_procedure_date": "",
+          "intraluminal_instillation_start": "",
+          "intraluminal_instillation_end": "",
+          "intraluminal_instillation_ongoing": false,
+          "intraluminal_other_treatment_date": "",
+          "intraluminal_pathology": "",
+          "postop_treatment": "無治療（経過観察）",
+          "postop_treatment_detail": "",
+          "postop_treatment_start": "",
+          "postop_treatment_end": "",
+          "postop_treatment_ongoing": false,
+          "vital_status": "生存",
+          "last_alive_date": "2026-04-10",
+          "death_date": "",
+          "death_cause": ""
+        }
+      },
+      "complete": true,
+      "response": {
+        "ok": true,
+        "existing": true,
+        "record_version": 4,
+        "submission_id": "f5261f92-6874-4b7a-bdc7-39037df6859e",
+        "record_key": "JUOG-901|day90|90d",
+        "crf_type": "day90",
+        "visit": "90d",
+        "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+        "audit_verified": true,
+        "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+        "integration_stage": "PR15_ISOLATED_CRFS",
+        "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+        "role": "facility",
+        "facility_code": "TEST01"
+      }
+    }
+  },
+  {
+    "visit": "6m",
+    "expected_version": 5,
+    "negative": [
+      {
+        "case": "missing_required",
+        "uuid": "eb810b51-bdbe-4d6d-a4ab-f75a6feb7fc1",
+        "expected_errors": [
+          "CLINICAL_VALIDATION_FAILED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "CLINICAL_VALIDATION_FAILED",
+          "validation": {
+            "ok": false,
+            "missing": [
+              "評価日"
+            ],
+            "errors": [],
+            "warnings": []
+          },
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      },
+      {
+        "case": "future_date",
+        "uuid": "62ca858f-42a5-4b23-a89b-e56b353b022f",
+        "expected_errors": [
+          "CLINICAL_VALIDATION_FAILED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "CLINICAL_VALIDATION_FAILED",
+          "validation": {
+            "ok": false,
+            "missing": [],
+            "errors": [
+              "評価日が未来日です"
+            ],
+            "warnings": []
+          },
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      },
+      {
+        "case": "direct_identifier",
+        "uuid": "a70e0d54-22c9-4c44-97ea-3f21cb7634f9",
+        "expected_errors": [
+          "DIRECT_IDENTIFIER_NOT_ALLOWED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "DIRECT_IDENTIFIER_NOT_ALLOWED"
+        },
+        "passed": true
+      },
+      {
+        "case": "reference_mismatch",
+        "uuid": "df59162d-7e2d-434f-8efc-0f10f24681ec",
+        "expected_errors": [
+          "SOURCE_CRF_UPDATED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "SOURCE_CRF_UPDATED",
+          "message": "参照元の周術期・30日CRFが更新されています。既存情報を再取得してください。",
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      }
+    ],
+    "positive": {
+      "uuid": "52dc7327-02a9-4cd5-b2c8-e27d1cb74cc6",
+      "payload": {
+        "schema_version": "2026-09-14-v2.2.2",
+        "study_code": "JUOG_UTUC_Consolidative",
+        "crf_type": "followup",
+        "visit": "6m",
+        "record_key": "JUOG-901|followup|6m",
+        "submission_id": "52dc7327-02a9-4cd5-b2c8-e27d1cb74cc6",
+        "submitted_at": "2026-12-04T13:03:14+09:00",
+        "submission_kind": "訂正報告",
+        "correction_reason": "完全架空UAT：6mの不正入力拒否後、元の正常な臨床値で保存する試験。",
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "facility_name": "FICTIONAL_UAT_ONLY",
+        "reporter_email": "fictional@example.invalid",
+        "data": {
+          "source_30d_linked": true,
+          "source_30d_record_version": 7,
+          "source_30d_submission_id": "ce3a5800-ed80-4fcf-9844-45b4ac3a00ee",
+          "surgery_performed": "実施した",
+          "reference_date": "2026-01-10",
+          "visit_month": "6ヶ月",
+          "visit_date": "2026-07-10",
+          "timing_note": "",
+          "urine_cytology": "Negative (クラスI・II)",
+          "required_test_omission_reason": "",
+          "imaging_status": "実施",
+          "imaging_date": "2026-07-10",
+          "imaging_not_done_reason": "",
+          "recist_progression_status": "PDなし",
+          "progression_date": "",
+          "progression_sites": [],
+          "progression_detail": "",
+          "cystoscopy_status": "実施",
+          "cystoscopy_date": "2026-07-10",
+          "cystoscopy_result": "腫瘍なし",
+          "cystoscopy_detail": "完全架空UAT：別セクション編集による再実行と自動照合",
+          "cystoscopy_not_done_reason": "",
+          "labs_performed": false,
+          "lab_status": "実施なし",
+          "labs": {},
+          "labs_raw": {},
+          "intraluminal_recurrence_status": "なし",
+          "intraluminal_recurrence_date": "",
+          "intraluminal_sites": [],
+          "intraluminal_site_other": "",
+          "intraluminal_treatment": [],
+          "intraluminal_treatment_other": "",
+          "intraluminal_treatment_status": null,
+          "intraluminal_procedure_date": "",
+          "intraluminal_instillation_start": "",
+          "intraluminal_instillation_end": "",
+          "intraluminal_instillation_ongoing": false,
+          "intraluminal_other_treatment_date": "",
+          "intraluminal_pathology": "",
+          "current_treatment": "無治療（経過観察）",
+          "current_treatment_detail": "",
+          "treatment_start": "",
+          "treatment_end": "",
+          "treatment_ongoing": false,
+          "event_present": false,
+          "cd_grade": "N/A",
+          "event_detail": "",
+          "vital_status": "生存",
+          "last_alive_date": "2026-07-10",
+          "death_date": "",
+          "death_cause": ""
+        }
+      },
+      "complete": true,
+      "response": {
+        "ok": true,
+        "existing": true,
+        "record_version": 6,
+        "submission_id": "52dc7327-02a9-4cd5-b2c8-e27d1cb74cc6",
+        "record_key": "JUOG-901|followup|6m",
+        "crf_type": "followup",
+        "visit": "6m",
+        "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+        "audit_verified": true,
+        "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+        "integration_stage": "PR15_ISOLATED_CRFS",
+        "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+        "role": "facility",
+        "facility_code": "TEST01"
+      }
+    }
+  },
+  {
+    "visit": "9m",
+    "expected_version": 5,
+    "negative": [
+      {
+        "case": "missing_required",
+        "uuid": "55e4299a-eb3d-4aa5-ab7e-932d94172986",
+        "expected_errors": [
+          "CLINICAL_VALIDATION_FAILED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "CLINICAL_VALIDATION_FAILED",
+          "validation": {
+            "ok": false,
+            "missing": [
+              "評価日"
+            ],
+            "errors": [],
+            "warnings": []
+          },
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      },
+      {
+        "case": "future_date",
+        "uuid": "a1513e71-2236-4886-a5b6-2414c09a0448",
+        "expected_errors": [
+          "CLINICAL_VALIDATION_FAILED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "CLINICAL_VALIDATION_FAILED",
+          "validation": {
+            "ok": false,
+            "missing": [],
+            "errors": [
+              "評価日が未来日です"
+            ],
+            "warnings": []
+          },
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      },
+      {
+        "case": "direct_identifier",
+        "uuid": "650cb923-8650-4bcc-8041-87cf76203213",
+        "expected_errors": [
+          "DIRECT_IDENTIFIER_NOT_ALLOWED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "DIRECT_IDENTIFIER_NOT_ALLOWED"
+        },
+        "passed": true
+      },
+      {
+        "case": "reference_mismatch",
+        "uuid": "91a9e191-d47c-4bca-b961-f13587eb2de0",
+        "expected_errors": [
+          "SOURCE_CRF_UPDATED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "SOURCE_CRF_UPDATED",
+          "message": "参照元の周術期・30日CRFが更新されています。既存情報を再取得してください。",
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      }
+    ],
+    "positive": {
+      "uuid": "89233c7d-163f-4911-8ba2-565d1d8b1500",
+      "payload": {
+        "schema_version": "2026-09-14-v2.2.2",
+        "study_code": "JUOG_UTUC_Consolidative",
+        "crf_type": "followup",
+        "visit": "9m",
+        "record_key": "JUOG-901|followup|9m",
+        "submission_id": "89233c7d-163f-4911-8ba2-565d1d8b1500",
+        "submitted_at": "2026-12-04T13:06:01+09:00",
+        "submission_kind": "訂正報告",
+        "correction_reason": "完全架空UAT：9mの不正入力拒否後、元の正常な臨床値で保存する試験。",
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "facility_name": "FICTIONAL_UAT_ONLY",
+        "reporter_email": "fictional@example.invalid",
+        "data": {
+          "source_30d_linked": true,
+          "source_30d_record_version": 7,
+          "source_30d_submission_id": "ce3a5800-ed80-4fcf-9844-45b4ac3a00ee",
+          "surgery_performed": "実施した",
+          "reference_date": "2026-01-10",
+          "visit_month": "9ヶ月",
+          "visit_date": "2026-10-10",
+          "timing_note": "",
+          "urine_cytology": "Negative (クラスI・II)",
+          "required_test_omission_reason": "",
+          "imaging_status": "実施",
+          "imaging_date": "2026-10-10",
+          "imaging_not_done_reason": "",
+          "recist_progression_status": "PDなし",
+          "progression_date": "",
+          "progression_sites": [],
+          "progression_detail": "",
+          "cystoscopy_status": "実施",
+          "cystoscopy_date": "2026-10-10",
+          "cystoscopy_result": "腫瘍なし",
+          "cystoscopy_detail": "完全架空UAT 20261130：9か月Version5、過去Version不変の実測",
+          "cystoscopy_not_done_reason": "",
+          "labs_performed": false,
+          "lab_status": "実施なし",
+          "labs": {},
+          "labs_raw": {},
+          "intraluminal_recurrence_status": "なし",
+          "intraluminal_recurrence_date": "",
+          "intraluminal_sites": [],
+          "intraluminal_site_other": "",
+          "intraluminal_treatment": [],
+          "intraluminal_treatment_other": "",
+          "intraluminal_treatment_status": null,
+          "intraluminal_procedure_date": "",
+          "intraluminal_instillation_start": "",
+          "intraluminal_instillation_end": "",
+          "intraluminal_instillation_ongoing": false,
+          "intraluminal_other_treatment_date": "",
+          "intraluminal_pathology": "",
+          "current_treatment": "無治療（経過観察）",
+          "current_treatment_detail": "",
+          "treatment_start": "",
+          "treatment_end": "",
+          "treatment_ongoing": false,
+          "event_present": false,
+          "cd_grade": "N/A",
+          "event_detail": "",
+          "vital_status": "生存",
+          "last_alive_date": "2026-10-10",
+          "death_date": "",
+          "death_cause": ""
+        }
+      },
+      "complete": true,
+      "response": {
+        "ok": true,
+        "existing": true,
+        "record_version": 6,
+        "submission_id": "89233c7d-163f-4911-8ba2-565d1d8b1500",
+        "record_key": "JUOG-901|followup|9m",
+        "crf_type": "followup",
+        "visit": "9m",
+        "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+        "audit_verified": true,
+        "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+        "integration_stage": "PR15_ISOLATED_CRFS",
+        "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+        "role": "facility",
+        "facility_code": "TEST01"
+      }
+    }
+  },
+  {
+    "visit": "12m",
+    "expected_version": 2,
+    "negative": [
+      {
+        "case": "missing_required",
+        "uuid": "14f965c2-7744-4925-992c-ef335b82cb79",
+        "expected_errors": [
+          "CLINICAL_VALIDATION_FAILED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "CLINICAL_VALIDATION_FAILED",
+          "validation": {
+            "ok": false,
+            "missing": [
+              "評価日"
+            ],
+            "errors": [],
+            "warnings": []
+          },
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      },
+      {
+        "case": "future_date",
+        "uuid": "5ced6abb-97b9-49ec-b525-97866ffa89cf",
+        "expected_errors": [
+          "CLINICAL_VALIDATION_FAILED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "CLINICAL_VALIDATION_FAILED",
+          "validation": {
+            "ok": false,
+            "missing": [],
+            "errors": [
+              "評価日が未来日です"
+            ],
+            "warnings": []
+          },
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      },
+      {
+        "case": "direct_identifier",
+        "uuid": "6d60fab7-4c4b-4182-9302-3979fc2d24e5",
+        "expected_errors": [
+          "DIRECT_IDENTIFIER_NOT_ALLOWED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "DIRECT_IDENTIFIER_NOT_ALLOWED"
+        },
+        "passed": true
+      },
+      {
+        "case": "reference_mismatch",
+        "uuid": "10f138c9-f6af-4b70-9200-3fc7ac822863",
+        "expected_errors": [
+          "SOURCE_CRF_UPDATED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "SOURCE_CRF_UPDATED",
+          "message": "参照元の周術期・30日CRFが更新されています。既存情報を再取得してください。",
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      }
+    ],
+    "positive": {
+      "uuid": "0c8a0408-715f-4ff3-b72b-9d2583886980",
+      "payload": {
+        "schema_version": "2026-09-14-v2.2.2",
+        "study_code": "JUOG_UTUC_Consolidative",
+        "crf_type": "followup",
+        "visit": "12m",
+        "record_key": "JUOG-901|followup|12m",
+        "submission_id": "0c8a0408-715f-4ff3-b72b-9d2583886980",
+        "submitted_at": "2026-12-04T13:08:32+09:00",
+        "submission_kind": "訂正報告",
+        "correction_reason": "完全架空UAT：12mの不正入力拒否後、元の正常な臨床値で保存する試験。",
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "facility_name": "FICTIONAL_UAT_ONLY",
+        "reporter_email": "fictional@example.invalid",
+        "data": {
+          "source_30d_linked": true,
+          "source_30d_record_version": 7,
+          "source_30d_submission_id": "ce3a5800-ed80-4fcf-9844-45b4ac3a00ee",
+          "surgery_performed": "実施した",
+          "reference_date": "2026-01-10",
+          "visit_month": "12ヶ月",
+          "visit_date": "2026-11-30",
+          "timing_note": "完全架空UAT 20261130：12か月CRFの前倒し評価。試験用日付であり実症例ではない。",
+          "urine_cytology": "Negative (クラスI・II)",
+          "required_test_omission_reason": "",
+          "imaging_status": "未実施",
+          "imaging_date": "",
+          "imaging_not_done_reason": "完全架空UAT：前倒し評価のため画像検査は未実施",
+          "recist_progression_status": "NE（未実施）",
+          "progression_date": "",
+          "progression_sites": [],
+          "progression_detail": "",
+          "cystoscopy_status": "未実施",
+          "cystoscopy_date": "",
+          "cystoscopy_result": "未実施",
+          "cystoscopy_detail": "",
+          "cystoscopy_not_done_reason": "完全架空UAT：Version2訂正試験。前倒し評価のため膀胱鏡は未実施",
+          "labs_performed": false,
+          "lab_status": "実施なし",
+          "labs": {},
+          "labs_raw": {},
+          "intraluminal_recurrence_status": "なし",
+          "intraluminal_recurrence_date": "",
+          "intraluminal_sites": [],
+          "intraluminal_site_other": "",
+          "intraluminal_treatment": [],
+          "intraluminal_treatment_other": "",
+          "intraluminal_treatment_status": null,
+          "intraluminal_procedure_date": "",
+          "intraluminal_instillation_start": "",
+          "intraluminal_instillation_end": "",
+          "intraluminal_instillation_ongoing": false,
+          "intraluminal_other_treatment_date": "",
+          "intraluminal_pathology": "",
+          "current_treatment": "無治療（経過観察）",
+          "current_treatment_detail": "",
+          "treatment_start": "",
+          "treatment_end": "",
+          "treatment_ongoing": false,
+          "event_present": false,
+          "cd_grade": "N/A",
+          "event_detail": "",
+          "vital_status": "生存",
+          "last_alive_date": "2026-11-30",
+          "death_date": "",
+          "death_cause": ""
+        }
+      },
+      "complete": true,
+      "response": {
+        "ok": true,
+        "existing": true,
+        "record_version": 3,
+        "submission_id": "0c8a0408-715f-4ff3-b72b-9d2583886980",
+        "record_key": "JUOG-901|followup|12m",
+        "crf_type": "followup",
+        "visit": "12m",
+        "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+        "audit_verified": true,
+        "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+        "integration_stage": "PR15_ISOLATED_CRFS",
+        "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+        "role": "facility",
+        "facility_code": "TEST01"
+      }
+    }
+  },
+  {
+    "visit": "15m",
+    "expected_version": 2,
+    "negative": [
+      {
+        "case": "missing_required",
+        "uuid": "99001da7-5b94-4116-a251-faa351653153",
+        "expected_errors": [
+          "CLINICAL_VALIDATION_FAILED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "CLINICAL_VALIDATION_FAILED",
+          "validation": {
+            "ok": false,
+            "missing": [
+              "評価日"
+            ],
+            "errors": [],
+            "warnings": []
+          },
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      },
+      {
+        "case": "future_date",
+        "uuid": "20df14eb-f925-429c-868b-36a1ac572fce",
+        "expected_errors": [
+          "CLINICAL_VALIDATION_FAILED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "CLINICAL_VALIDATION_FAILED",
+          "validation": {
+            "ok": false,
+            "missing": [],
+            "errors": [
+              "評価日が未来日です"
+            ],
+            "warnings": []
+          },
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      },
+      {
+        "case": "direct_identifier",
+        "uuid": "f3fd708e-b30f-4931-b685-f8c00e6705a1",
+        "expected_errors": [
+          "DIRECT_IDENTIFIER_NOT_ALLOWED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "DIRECT_IDENTIFIER_NOT_ALLOWED"
+        },
+        "passed": true
+      },
+      {
+        "case": "reference_mismatch",
+        "uuid": "ec47e91b-419f-497a-be4c-682182be6790",
+        "expected_errors": [
+          "SOURCE_CRF_UPDATED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "SOURCE_CRF_UPDATED",
+          "message": "参照元の周術期・30日CRFが更新されています。既存情報を再取得してください。",
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      }
+    ],
+    "positive": {
+      "uuid": "290a79fa-01e8-4b28-b972-aa829e21ebd8",
+      "payload": {
+        "schema_version": "2026-09-14-v2.2.2",
+        "study_code": "JUOG_UTUC_Consolidative",
+        "crf_type": "followup",
+        "visit": "15m",
+        "record_key": "JUOG-901|followup|15m",
+        "submission_id": "290a79fa-01e8-4b28-b972-aa829e21ebd8",
+        "submitted_at": "2026-12-04T13:10:56+09:00",
+        "submission_kind": "訂正報告",
+        "correction_reason": "完全架空UAT：15mの不正入力拒否後、元の正常な臨床値で保存する試験。",
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "facility_name": "FICTIONAL_UAT_ONLY",
+        "reporter_email": "fictional@example.invalid",
+        "data": {
+          "source_30d_linked": true,
+          "source_30d_record_version": 7,
+          "source_30d_submission_id": "ce3a5800-ed80-4fcf-9844-45b4ac3a00ee",
+          "surgery_performed": "実施した",
+          "reference_date": "2026-01-10",
+          "visit_month": "15ヶ月",
+          "visit_date": "2026-11-30",
+          "timing_note": "完全架空UAT 20261130：15か月CRFの前倒し評価。実症例ではない。",
+          "urine_cytology": "Negative (クラスI・II)",
+          "required_test_omission_reason": "",
+          "imaging_status": "未実施",
+          "imaging_date": "",
+          "imaging_not_done_reason": "完全架空UAT：前倒し評価のため画像検査は未実施",
+          "recist_progression_status": "NE（未実施）",
+          "progression_date": "",
+          "progression_sites": [],
+          "progression_detail": "",
+          "cystoscopy_status": "未実施",
+          "cystoscopy_date": "",
+          "cystoscopy_result": "未実施",
+          "cystoscopy_detail": "",
+          "cystoscopy_not_done_reason": "完全架空UAT：15か月Version2の訂正試験。膀胱鏡は未実施",
+          "labs_performed": false,
+          "lab_status": "実施なし",
+          "labs": {},
+          "labs_raw": {},
+          "intraluminal_recurrence_status": "なし",
+          "intraluminal_recurrence_date": "",
+          "intraluminal_sites": [],
+          "intraluminal_site_other": "",
+          "intraluminal_treatment": [],
+          "intraluminal_treatment_other": "",
+          "intraluminal_treatment_status": null,
+          "intraluminal_procedure_date": "",
+          "intraluminal_instillation_start": "",
+          "intraluminal_instillation_end": "",
+          "intraluminal_instillation_ongoing": false,
+          "intraluminal_other_treatment_date": "",
+          "intraluminal_pathology": "",
+          "current_treatment": "無治療（経過観察）",
+          "current_treatment_detail": "",
+          "treatment_start": "",
+          "treatment_end": "",
+          "treatment_ongoing": false,
+          "event_present": false,
+          "cd_grade": "N/A",
+          "event_detail": "",
+          "vital_status": "生存",
+          "last_alive_date": "2026-11-30",
+          "death_date": "",
+          "death_cause": ""
+        }
+      },
+      "complete": true,
+      "response": {
+        "ok": true,
+        "existing": true,
+        "record_version": 3,
+        "submission_id": "290a79fa-01e8-4b28-b972-aa829e21ebd8",
+        "record_key": "JUOG-901|followup|15m",
+        "crf_type": "followup",
+        "visit": "15m",
+        "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+        "audit_verified": true,
+        "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+        "integration_stage": "PR15_ISOLATED_CRFS",
+        "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+        "role": "facility",
+        "facility_code": "TEST01"
+      }
+    }
+  },
+  {
+    "visit": "18m",
+    "expected_version": 2,
+    "negative": [
+      {
+        "case": "missing_required",
+        "uuid": "c6e5b631-ccf5-499f-bca9-d8e97dca9734",
+        "expected_errors": [
+          "CLINICAL_VALIDATION_FAILED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "CLINICAL_VALIDATION_FAILED",
+          "validation": {
+            "ok": false,
+            "missing": [
+              "評価日"
+            ],
+            "errors": [],
+            "warnings": []
+          },
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      },
+      {
+        "case": "future_date",
+        "uuid": "df275e4f-fc48-4711-81ee-2e3e21e68d34",
+        "expected_errors": [
+          "CLINICAL_VALIDATION_FAILED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "CLINICAL_VALIDATION_FAILED",
+          "validation": {
+            "ok": false,
+            "missing": [],
+            "errors": [
+              "評価日が未来日です"
+            ],
+            "warnings": []
+          },
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      },
+      {
+        "case": "direct_identifier",
+        "uuid": "4012891f-13e0-48c5-864c-3350927065d3",
+        "expected_errors": [
+          "DIRECT_IDENTIFIER_NOT_ALLOWED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "DIRECT_IDENTIFIER_NOT_ALLOWED"
+        },
+        "passed": true
+      },
+      {
+        "case": "reference_mismatch",
+        "uuid": "4eea266c-3696-4059-8656-87900b36d9be",
+        "expected_errors": [
+          "SOURCE_CRF_UPDATED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "SOURCE_CRF_UPDATED",
+          "message": "参照元の周術期・30日CRFが更新されています。既存情報を再取得してください。",
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      }
+    ],
+    "positive": {
+      "uuid": "5ce34a03-3390-4d21-b7cc-1bc982391d18",
+      "payload": {
+        "schema_version": "2026-09-14-v2.2.2",
+        "study_code": "JUOG_UTUC_Consolidative",
+        "crf_type": "followup",
+        "visit": "18m",
+        "record_key": "JUOG-901|followup|18m",
+        "submission_id": "5ce34a03-3390-4d21-b7cc-1bc982391d18",
+        "submitted_at": "2026-12-04T13:14:08+09:00",
+        "submission_kind": "訂正報告",
+        "correction_reason": "完全架空UAT：18mの不正入力拒否後、元の正常な臨床値で保存する試験。",
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "facility_name": "FICTIONAL_UAT_ONLY",
+        "reporter_email": "fictional@example.invalid",
+        "data": {
+          "source_30d_linked": true,
+          "source_30d_record_version": 7,
+          "source_30d_submission_id": "ce3a5800-ed80-4fcf-9844-45b4ac3a00ee",
+          "surgery_performed": "実施した",
+          "reference_date": "2026-01-10",
+          "visit_month": "18ヶ月",
+          "visit_date": "2026-11-30",
+          "timing_note": "完全架空UAT 20261130：18か月CRFの前倒し評価。実症例ではない。",
+          "urine_cytology": "Negative (クラスI・II)",
+          "required_test_omission_reason": "",
+          "imaging_status": "未実施",
+          "imaging_date": "",
+          "imaging_not_done_reason": "完全架空UAT：18か月前倒し評価のため画像検査は未実施",
+          "recist_progression_status": "NE（未実施）",
+          "progression_date": "",
+          "progression_sites": [],
+          "progression_detail": "",
+          "cystoscopy_status": "未実施",
+          "cystoscopy_date": "",
+          "cystoscopy_result": "未実施",
+          "cystoscopy_detail": "",
+          "cystoscopy_not_done_reason": "完全架空UAT：18か月前倒し評価のため膀胱鏡は未実施",
+          "labs_performed": false,
+          "lab_status": "実施なし",
+          "labs": {},
+          "labs_raw": {},
+          "intraluminal_recurrence_status": "なし",
+          "intraluminal_recurrence_date": "",
+          "intraluminal_sites": [],
+          "intraluminal_site_other": "",
+          "intraluminal_treatment": [],
+          "intraluminal_treatment_other": "",
+          "intraluminal_treatment_status": null,
+          "intraluminal_procedure_date": "",
+          "intraluminal_instillation_start": "",
+          "intraluminal_instillation_end": "",
+          "intraluminal_instillation_ongoing": false,
+          "intraluminal_other_treatment_date": "",
+          "intraluminal_pathology": "",
+          "current_treatment": "無治療（経過観察）",
+          "current_treatment_detail": "",
+          "treatment_start": "",
+          "treatment_end": "",
+          "treatment_ongoing": false,
+          "event_present": false,
+          "cd_grade": "N/A",
+          "event_detail": "",
+          "vital_status": "生存",
+          "last_alive_date": "2026-11-30",
+          "death_date": "",
+          "death_cause": ""
+        }
+      },
+      "complete": true,
+      "response": {
+        "ok": true,
+        "existing": true,
+        "record_version": 3,
+        "submission_id": "5ce34a03-3390-4d21-b7cc-1bc982391d18",
+        "record_key": "JUOG-901|followup|18m",
+        "crf_type": "followup",
+        "visit": "18m",
+        "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+        "audit_verified": true,
+        "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+        "integration_stage": "PR15_ISOLATED_CRFS",
+        "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+        "role": "facility",
+        "facility_code": "TEST01"
+      }
+    }
+  },
+  {
+    "visit": "21m",
+    "expected_version": 2,
+    "negative": [
+      {
+        "case": "missing_required",
+        "uuid": "afe2eea6-58a5-4c3a-b7d3-abb7a43da63a",
+        "expected_errors": [
+          "CLINICAL_VALIDATION_FAILED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "CLINICAL_VALIDATION_FAILED",
+          "validation": {
+            "ok": false,
+            "missing": [
+              "評価日"
+            ],
+            "errors": [],
+            "warnings": []
+          },
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true,
+        "prior_response": {}
+      },
+      {
+        "case": "future_date",
+        "uuid": "134e951f-1ad1-4bc3-ac30-5d4308e2fe8c",
+        "expected_errors": [
+          "CLINICAL_VALIDATION_FAILED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "CLINICAL_VALIDATION_FAILED",
+          "validation": {
+            "ok": false,
+            "missing": [],
+            "errors": [
+              "評価日が未来日です"
+            ],
+            "warnings": []
+          },
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      },
+      {
+        "case": "direct_identifier",
+        "uuid": "1386f426-eab9-4dfd-af1d-6b3bf6f2d12b",
+        "expected_errors": [
+          "DIRECT_IDENTIFIER_NOT_ALLOWED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "DIRECT_IDENTIFIER_NOT_ALLOWED"
+        },
+        "passed": true
+      },
+      {
+        "case": "reference_mismatch",
+        "uuid": "a7f82b91-88c2-4415-ac77-a88ff83a4ac9",
+        "expected_errors": [
+          "SOURCE_CRF_UPDATED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "SOURCE_CRF_UPDATED",
+          "message": "参照元の周術期・30日CRFが更新されています。既存情報を再取得してください。",
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      }
+    ],
+    "positive": {
+      "uuid": "f38209e6-4e41-4b1d-9d78-6847cd14cb7c",
+      "payload": {
+        "schema_version": "2026-09-14-v2.2.2",
+        "study_code": "JUOG_UTUC_Consolidative",
+        "crf_type": "followup",
+        "visit": "21m",
+        "record_key": "JUOG-901|followup|21m",
+        "submission_id": "f38209e6-4e41-4b1d-9d78-6847cd14cb7c",
+        "submitted_at": "2026-12-04T13:18:49+09:00",
+        "submission_kind": "訂正報告",
+        "correction_reason": "完全架空UAT：21mの不正入力拒否後、元の正常な臨床値で保存する試験。",
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "facility_name": "FICTIONAL_UAT_ONLY",
+        "reporter_email": "fictional@example.invalid",
+        "data": {
+          "source_30d_linked": true,
+          "source_30d_record_version": 7,
+          "source_30d_submission_id": "ce3a5800-ed80-4fcf-9844-45b4ac3a00ee",
+          "surgery_performed": "実施した",
+          "reference_date": "2026-01-10",
+          "visit_month": "21ヶ月",
+          "visit_date": "2026-11-30",
+          "timing_note": "完全架空UAT 20261130：21か月CRFの前倒し評価。実症例ではない。",
+          "urine_cytology": "Negative (クラスI・II)",
+          "required_test_omission_reason": "",
+          "imaging_status": "未実施",
+          "imaging_date": "",
+          "imaging_not_done_reason": "完全架空UAT：21か月前倒し評価のため画像検査は未実施",
+          "recist_progression_status": "NE（未実施）",
+          "progression_date": "",
+          "progression_sites": [],
+          "progression_detail": "",
+          "cystoscopy_status": "未実施",
+          "cystoscopy_date": "",
+          "cystoscopy_result": "未実施",
+          "cystoscopy_detail": "",
+          "cystoscopy_not_done_reason": "完全架空UAT：21か月前倒し評価のため膀胱鏡は未実施",
+          "labs_performed": false,
+          "lab_status": "実施なし",
+          "labs": {},
+          "labs_raw": {},
+          "intraluminal_recurrence_status": "なし",
+          "intraluminal_recurrence_date": "",
+          "intraluminal_sites": [],
+          "intraluminal_site_other": "",
+          "intraluminal_treatment": [],
+          "intraluminal_treatment_other": "",
+          "intraluminal_treatment_status": null,
+          "intraluminal_procedure_date": "",
+          "intraluminal_instillation_start": "",
+          "intraluminal_instillation_end": "",
+          "intraluminal_instillation_ongoing": false,
+          "intraluminal_other_treatment_date": "",
+          "intraluminal_pathology": "",
+          "current_treatment": "無治療（経過観察）",
+          "current_treatment_detail": "",
+          "treatment_start": "",
+          "treatment_end": "",
+          "treatment_ongoing": false,
+          "event_present": false,
+          "cd_grade": "N/A",
+          "event_detail": "",
+          "vital_status": "生存",
+          "last_alive_date": "2026-11-30",
+          "death_date": "",
+          "death_cause": ""
+        }
+      },
+      "complete": true,
+      "response": {
+        "ok": true,
+        "existing": true,
+        "record_version": 3,
+        "submission_id": "f38209e6-4e41-4b1d-9d78-6847cd14cb7c",
+        "record_key": "JUOG-901|followup|21m",
+        "crf_type": "followup",
+        "visit": "21m",
+        "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+        "audit_verified": true,
+        "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+        "integration_stage": "PR15_ISOLATED_CRFS",
+        "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+        "role": "facility",
+        "facility_code": "TEST01"
+      }
+    }
+  },
+  {
+    "visit": "24m",
+    "expected_version": 2,
+    "negative": [
+      {
+        "case": "missing_required",
+        "uuid": "687046c0-aab8-4649-8931-d7f93917732d",
+        "expected_errors": [
+          "CLINICAL_VALIDATION_FAILED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "CLINICAL_VALIDATION_FAILED",
+          "validation": {
+            "ok": false,
+            "missing": [
+              "評価日"
+            ],
+            "errors": [],
+            "warnings": [
+              "採血：WBC：NA",
+              "採血：Hb：NA",
+              "採血：PLT：NA",
+              "採血：Neutro：NA",
+              "採血：Lympho：NA",
+              "採血：Mono：NA",
+              "採血：Eosino：NA",
+              "採血：Baso：NA",
+              "採血：ALP：NA",
+              "採血：T-Bil：NA",
+              "採血：Alb：NA",
+              "採血：AST：NA",
+              "採血：ALT：NA",
+              "採血：TP：NA",
+              "採血：LDH：NA",
+              "採血：Cre：NA",
+              "採血：eGFR：NA",
+              "採血：BUN：NA",
+              "採血：Na：NA",
+              "採血：K：NA",
+              "採血：Cl：NA"
+            ]
+          },
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      },
+      {
+        "case": "future_date",
+        "uuid": "0d536e32-673d-4fe6-9335-d6268d75dc6e",
+        "expected_errors": [
+          "CLINICAL_VALIDATION_FAILED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "CLINICAL_VALIDATION_FAILED",
+          "validation": {
+            "ok": false,
+            "missing": [],
+            "errors": [
+              "評価日が未来日です"
+            ],
+            "warnings": [
+              "採血：WBC：NA",
+              "採血：Hb：NA",
+              "採血：PLT：NA",
+              "採血：Neutro：NA",
+              "採血：Lympho：NA",
+              "採血：Mono：NA",
+              "採血：Eosino：NA",
+              "採血：Baso：NA",
+              "採血：ALP：NA",
+              "採血：T-Bil：NA",
+              "採血：Alb：NA",
+              "採血：AST：NA",
+              "採血：ALT：NA",
+              "採血：TP：NA",
+              "採血：LDH：NA",
+              "採血：Cre：NA",
+              "採血：eGFR：NA",
+              "採血：BUN：NA",
+              "採血：Na：NA",
+              "採血：K：NA",
+              "採血：Cl：NA"
+            ]
+          },
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      },
+      {
+        "case": "direct_identifier",
+        "uuid": "9dc35318-666c-4a5c-a7fb-5dc3e40ae09e",
+        "expected_errors": [
+          "DIRECT_IDENTIFIER_NOT_ALLOWED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "DIRECT_IDENTIFIER_NOT_ALLOWED"
+        },
+        "passed": true
+      },
+      {
+        "case": "reference_mismatch",
+        "uuid": "1c3a52d0-daf1-4edc-a675-e4b1730efead",
+        "expected_errors": [
+          "SOURCE_CRF_UPDATED"
+        ],
+        "response": {
+          "ok": false,
+          "error": "SOURCE_CRF_UPDATED",
+          "message": "参照元の周術期・30日CRFが更新されています。既存情報を再取得してください。",
+          "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+          "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+          "integration_stage": "PR15_ISOLATED_CRFS",
+          "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+          "role": "facility",
+          "facility_code": "TEST01"
+        },
+        "passed": true
+      }
+    ],
+    "positive": {
+      "uuid": "8001fd8a-6518-47a8-a2b9-9aa3f0ba8b73",
+      "payload": {
+        "schema_version": "2026-09-14-v2.2.2",
+        "study_code": "JUOG_UTUC_Consolidative",
+        "crf_type": "followup",
+        "visit": "24m",
+        "record_key": "JUOG-901|followup|24m",
+        "submission_id": "8001fd8a-6518-47a8-a2b9-9aa3f0ba8b73",
+        "submitted_at": "2026-12-04T13:21:24+09:00",
+        "submission_kind": "訂正報告",
+        "correction_reason": "完全架空UAT：24mの不正入力拒否後、元の正常な臨床値で保存する試験。",
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "facility_name": "FICTIONAL_UAT_ONLY",
+        "reporter_email": "fictional@example.invalid",
+        "data": {
+          "source_30d_linked": true,
+          "source_30d_record_version": 7,
+          "source_30d_submission_id": "ce3a5800-ed80-4fcf-9844-45b4ac3a00ee",
+          "surgery_performed": "実施した",
+          "reference_date": "2026-01-10",
+          "visit_month": "24ヶ月（終了）",
+          "visit_date": "2026-11-30",
+          "timing_note": "完全架空UAT 20261201：24か月CRFの前倒し評価。実症例ではない。",
+          "urine_cytology": "Negative (クラスI・II)",
+          "required_test_omission_reason": "",
+          "imaging_status": "未実施",
+          "imaging_date": "",
+          "imaging_not_done_reason": "完全架空UAT：24か月前倒し評価のため画像検査は未実施",
+          "recist_progression_status": "NE（未実施）",
+          "progression_date": "",
+          "progression_sites": [],
+          "progression_detail": "",
+          "cystoscopy_status": "未実施",
+          "cystoscopy_date": "",
+          "cystoscopy_result": "未実施",
+          "cystoscopy_detail": "",
+          "cystoscopy_not_done_reason": "完全架空UAT：24か月前倒し評価のため膀胱鏡は未実施",
+          "labs_performed": true,
+          "lab_status": "実施あり",
+          "labs": {
+            "WBC": null,
+            "Hb": null,
+            "PLT": null,
+            "Neutro": null,
+            "Lympho": null,
+            "Mono": null,
+            "Eosino": null,
+            "Baso": null,
+            "ALP": null,
+            "T_Bil": null,
+            "Alb": null,
+            "AST": null,
+            "ALT": null,
+            "TP": null,
+            "LDH": null,
+            "Cre": null,
+            "eGFR": null,
+            "BUN": null,
+            "Na": null,
+            "K": null,
+            "Cl": null,
+            "CRP": 0
+          },
+          "labs_raw": {
+            "WBC": "NA",
+            "Hb": "NA",
+            "PLT": "NA",
+            "Neutro": "NA",
+            "Lympho": "NA",
+            "Mono": "NA",
+            "Eosino": "NA",
+            "Baso": "NA",
+            "ALP": "NA",
+            "T_Bil": "NA",
+            "Alb": "NA",
+            "AST": "NA",
+            "ALT": "NA",
+            "TP": "NA",
+            "LDH": "NA",
+            "Cre": "NA",
+            "eGFR": "NA",
+            "BUN": "NA",
+            "Na": "NA",
+            "K": "NA",
+            "Cl": "NA",
+            "CRP": "0"
+          },
+          "intraluminal_recurrence_status": "なし",
+          "intraluminal_recurrence_date": "",
+          "intraluminal_sites": [],
+          "intraluminal_site_other": "",
+          "intraluminal_treatment": [],
+          "intraluminal_treatment_other": "",
+          "intraluminal_treatment_status": null,
+          "intraluminal_procedure_date": "",
+          "intraluminal_instillation_start": "",
+          "intraluminal_instillation_end": "",
+          "intraluminal_instillation_ongoing": false,
+          "intraluminal_other_treatment_date": "",
+          "intraluminal_pathology": "",
+          "current_treatment": "無治療（経過観察）",
+          "current_treatment_detail": "",
+          "treatment_start": "",
+          "treatment_end": "",
+          "treatment_ongoing": false,
+          "event_present": false,
+          "cd_grade": "N/A",
+          "event_detail": "",
+          "vital_status": "生存",
+          "last_alive_date": "2026-11-30",
+          "death_date": "",
+          "death_cause": ""
+        }
+      },
+      "complete": true,
+      "response": {
+        "ok": true,
+        "existing": true,
+        "record_version": 3,
+        "submission_id": "8001fd8a-6518-47a8-a2b9-9aa3f0ba8b73",
+        "record_key": "JUOG-901|followup|24m",
+        "crf_type": "followup",
+        "visit": "24m",
+        "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+        "audit_verified": true,
+        "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+        "integration_stage": "PR15_ISOLATED_CRFS",
+        "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+        "role": "facility",
+        "facility_code": "TEST01"
+      }
+    }
+  }
+]

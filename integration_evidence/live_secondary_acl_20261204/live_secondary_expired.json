@@ -1,0 +1,44 @@
+[
+  {
+    "label": "expired_context_0",
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "LOCK_TIMEOUT"
+    },
+    "started_unix": 1796357440.7268584,
+    "elapsed_seconds": 8.176,
+    "request_without_credentials": {
+      "action": "ui_context",
+      "payload": {}
+    }
+  },
+  {
+    "label": "expired_context_1",
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "ACL_DENIED"
+    },
+    "started_unix": 1796357454.8914227,
+    "elapsed_seconds": 7.594,
+    "request_without_credentials": {
+      "action": "ui_context",
+      "payload": {}
+    }
+  },
+  {
+    "label": "expired_revoke",
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "LOCK_TIMEOUT"
+    },
+    "started_unix": 1796357468.4099565,
+    "elapsed_seconds": 9.886,
+    "request_without_credentials": {
+      "action": "session_revoke",
+      "payload": {}
+    }
+  }
+]

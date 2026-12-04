@@ -1,0 +1,30 @@
+[
+  {
+    "label": "disabled_context_0",
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "ACL_DENIED"
+    },
+    "started_unix": 1796357388.075713,
+    "elapsed_seconds": 8.088,
+    "request_without_credentials": {
+      "action": "ui_context",
+      "payload": {}
+    }
+  },
+  {
+    "label": "disabled_revoke",
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "LOCK_TIMEOUT"
+    },
+    "started_unix": 1796357402.3434386,
+    "elapsed_seconds": 8.643,
+    "request_without_credentials": {
+      "action": "session_revoke",
+      "payload": {}
+    }
+  }
+]

@@ -1,0 +1,58 @@
+[
+  {
+    "label": "invalid_role_context_0",
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "TRANSACTION_UNCONFIRMED"
+    },
+    "started_unix": 1796357553.406333,
+    "elapsed_seconds": 7.85,
+    "request_without_credentials": {
+      "action": "ui_context",
+      "payload": {}
+    }
+  },
+  {
+    "label": "invalid_role_revoke_0",
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "LOCK_TIMEOUT"
+    },
+    "started_unix": 1796357567.0074162,
+    "elapsed_seconds": 8.885,
+    "request_without_credentials": {
+      "action": "session_revoke",
+      "payload": {}
+    }
+  },
+  {
+    "label": "invalid_role_revoke_1",
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "TRANSACTION_UNCONFIRMED"
+    },
+    "started_unix": 1796357579.4908853,
+    "elapsed_seconds": 8.032,
+    "request_without_credentials": {
+      "action": "session_revoke",
+      "payload": {}
+    }
+  },
+  {
+    "label": "invalid_role_revoke_2",
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "LOCK_TIMEOUT"
+    },
+    "started_unix": 1796357593.4167995,
+    "elapsed_seconds": 8.941,
+    "request_without_credentials": {
+      "action": "session_revoke",
+      "payload": {}
+    }
+  }
+]

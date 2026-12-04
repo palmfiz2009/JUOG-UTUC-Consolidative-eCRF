@@ -1,0 +1,36 @@
+[
+  {
+    "label": "other_facility_context_0",
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "ACL_DENIED"
+    },
+    "started_unix": 1796357508.9406936,
+    "elapsed_seconds": 9.663,
+    "request_without_credentials": {
+      "action": "ui_context",
+      "payload": {}
+    }
+  },
+  {
+    "label": "other_facility_revoke_0",
+    "http_status": 200,
+    "response": {
+      "ok": true,
+      "revoked": true,
+      "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+      "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+      "integration_stage": "PR15_ISOLATED_CRFS",
+      "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+      "role": "facility",
+      "facility_code": "TEST01"
+    },
+    "started_unix": 1796357524.7756565,
+    "elapsed_seconds": 10.428,
+    "request_without_credentials": {
+      "action": "session_revoke",
+      "payload": {}
+    }
+  }
+]
