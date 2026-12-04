@@ -1,0 +1,16 @@
+{
+  "date_jst": "2026-12-04",
+  "defect": "Unapproved authenticated principal cannot log out before OIDC expiry",
+  "observed_before": "失効を確認できません。停止を維持します。",
+  "trigger": "Click セッションを失効してログアウト after university-account PRINCIPAL_NOT_APPROVED rejection",
+  "cause": "safe_logout required adapter session_revoke, but adapter rejects the unapproved principal before transport.",
+  "change": "For exactly context(st) PRINCIPAL_NOT_APPROVED, clear local OIDC login. Approved principals still require successful GAS revocation; other identity/configuration failures remain closed.",
+  "impact": "Only logout account-switch flow; no CRF save, draft, recovery, ACL, signer, GAS or Sheet changes.",
+  "validation": {
+    "unit_tests": 6,
+    "result": "PASS",
+    "live_after": "pending"
+  },
+  "formal_pass_delta": 0,
+  "previous_candidate": "df6d39e9c0451123d423ad3d6700442c2d1e3255"
+}
