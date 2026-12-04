@@ -1,0 +1,17 @@
+{
+  "CRF_30d_count_delta": true,
+  "CRF_30d_old_rows_unchanged": true,
+  "CRFSubmissionAudit_count_delta": true,
+  "CRFSubmissionAudit_old_rows_unchanged": true,
+  "R1_Operations_count_delta": true,
+  "R1_Operations_old_rows_unchanged": true,
+  "exactly_one_uuid": true,
+  "version6": true,
+  "payload_exact": true,
+  "one_uuid_audit": true,
+  "one_intent_one_commit": true,
+  "operation_hashes": true,
+  "interrupted_crf1_audit0": true,
+  "independent_concurrent_starts": true,
+  "no_false_success_before_recovery": true
+}

@@ -1,0 +1,44 @@
+{
+  "candidate": "2c461416f3f3da229071866a6c7a8ff295d61162",
+  "gas_version": 9,
+  "date_jst": "2026-12-04",
+  "formal_pass": [
+    "AUTH-01",
+    "AUTH-04"
+  ],
+  "negative_requests": 8,
+  "negative_requests_passed": 8,
+  "business_tables_unchanged": true,
+  "used_jti_rejected": true,
+  "new_jti_exact_uuid_resend_existing_receipt": {
+    "ok": true,
+    "existing": true,
+    "record_version": 2,
+    "submission_id": "af16acfd-e8aa-4d56-87ef-926b42a20af1",
+    "record_key": "JUOG-901|perioperative_30d|30d",
+    "crf_type": "perioperative_30d",
+    "visit": "30d",
+    "spreadsheet_id": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+    "audit_verified": true,
+    "script_id": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+    "integration_stage": "PR15_ISOLATED_CRFS",
+    "generation": "6f661f85-6aab-463f-a801-383a87dfb208",
+    "role": "facility",
+    "facility_code": "TEST01"
+  },
+  "configuration_readback": {
+    "enabled": true,
+    "stage": "PR15_ISOLATED_CRFS",
+    "scriptId": "1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR",
+    "spreadsheetId": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+    "notificationsDisabled": true,
+    "sessionPolicy": "isolated_gas_session_b2",
+    "sessionStoreApproved": true
+  },
+  "method": "Actual HTTPS POSTs to fixed isolated deployment, with response bodies and independent Sheets readbacks. AUTH-01 includes token-only legacy-shaped request (fictional token, not disclosure/reuse of a historical production credential); actual script properties contain no legacy credential route. Signed tampered-hash request reaches REQUEST_SIGNATURE_MISMATCH before workbook access in source-matched Version9. AUTH-04 uses the already authenticated authorized PI principal in a dedicated signed test client, unique test sessions and JTI; no ACL or auth configuration changed. No claim of complete OIDC/facility tests.",
+  "limitations": [
+    "Initial signed read and initial exact-payload resend returned AUTH_EXPIRED; preserved in raw results. Fresh assertion retry returned existing Version2; no new CRF/audit/operation rows.",
+    "Business-read rejection is localized by real error codes plus source-matched pre-workbook authentication ordering; no internal read-counter instrumentation added.",
+    "Independent final QA remains separate."
+  ]
+}

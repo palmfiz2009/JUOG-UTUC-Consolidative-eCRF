@@ -1,0 +1,178 @@
+[
+  {
+    "case": "unsigned",
+    "action": "get_sections",
+    "request_without_credentials": {
+      "action": "get_sections",
+      "payload": {
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "crf_type": "perioperative_30d",
+        "visit": "30d"
+      }
+    },
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "AUTH_REQUIRED"
+    },
+    "expected_error": "AUTH_REQUIRED",
+    "pass": true,
+    "started_unix": 1796355588.7692008,
+    "elapsed_seconds": 16.843
+  },
+  {
+    "case": "forged_signature",
+    "action": "get_sections",
+    "request_without_credentials": {
+      "action": "get_sections",
+      "payload": {
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "crf_type": "perioperative_30d",
+        "visit": "30d"
+      }
+    },
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "AUTH_INVALID"
+    },
+    "expected_error": "AUTH_INVALID",
+    "pass": true,
+    "started_unix": 1796355605.6125584,
+    "elapsed_seconds": 14.204
+  },
+  {
+    "case": "tampered_request_hash",
+    "action": "get_sections",
+    "request_without_credentials": {
+      "action": "get_sections",
+      "payload": {
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "crf_type": "perioperative_30d",
+        "visit": "30d"
+      }
+    },
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "REQUEST_SIGNATURE_MISMATCH"
+    },
+    "expected_error": "REQUEST_SIGNATURE_MISMATCH",
+    "pass": true,
+    "started_unix": 1796355619.8167186,
+    "elapsed_seconds": 14.537
+  },
+  {
+    "case": "legacy_token_only",
+    "action": "get_sections",
+    "request_without_credentials": {
+      "action": "get_sections",
+      "payload": {
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "crf_type": "perioperative_30d",
+        "visit": "30d"
+      }
+    },
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "AUTH_REQUIRED"
+    },
+    "expected_error": "AUTH_REQUIRED",
+    "pass": true,
+    "started_unix": 1796355634.354643,
+    "elapsed_seconds": 13.648
+  },
+  {
+    "case": "unsigned",
+    "action": "save_crf",
+    "request_without_credentials": {
+      "action": "save_crf",
+      "payload": {
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "crf_type": "perioperative_30d",
+        "visit": "30d"
+      }
+    },
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "AUTH_REQUIRED"
+    },
+    "expected_error": "AUTH_REQUIRED",
+    "pass": true,
+    "started_unix": 1796355648.0026705,
+    "elapsed_seconds": 13.878
+  },
+  {
+    "case": "forged_signature",
+    "action": "save_crf",
+    "request_without_credentials": {
+      "action": "save_crf",
+      "payload": {
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "crf_type": "perioperative_30d",
+        "visit": "30d"
+      }
+    },
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "AUTH_INVALID"
+    },
+    "expected_error": "AUTH_INVALID",
+    "pass": true,
+    "started_unix": 1796355661.8816354,
+    "elapsed_seconds": 14.338
+  },
+  {
+    "case": "tampered_request_hash",
+    "action": "save_crf",
+    "request_without_credentials": {
+      "action": "save_crf",
+      "payload": {
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "crf_type": "perioperative_30d",
+        "visit": "30d"
+      }
+    },
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "REQUEST_SIGNATURE_MISMATCH"
+    },
+    "expected_error": "REQUEST_SIGNATURE_MISMATCH",
+    "pass": true,
+    "started_unix": 1796355676.2203712,
+    "elapsed_seconds": 13.97
+  },
+  {
+    "case": "legacy_token_only",
+    "action": "save_crf",
+    "request_without_credentials": {
+      "action": "save_crf",
+      "payload": {
+        "registration_id": "JUOG-901",
+        "facility_code": "TEST01",
+        "crf_type": "perioperative_30d",
+        "visit": "30d"
+      }
+    },
+    "http_status": 200,
+    "response": {
+      "ok": false,
+      "error": "AUTH_REQUIRED"
+    },
+    "expected_error": "AUTH_REQUIRED",
+    "pass": true,
+    "started_unix": 1796355690.1903825,
+    "elapsed_seconds": 14.639
+  }
+]
