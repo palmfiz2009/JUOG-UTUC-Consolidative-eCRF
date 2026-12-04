@@ -10,6 +10,15 @@ def safe_logout():
     iat,exp=st.user.get('iat'),st.user.get('exp')
     if type(iat) is int and type(exp) is int and int(time.time())>=min(iat+3600,exp):
         st.logout();return
+    # A principal rejected by the fixed frontend allowlist cannot open a GAS
+    # session in this profile. End only its local OIDC login so it can switch
+    # accounts; approved principals still require confirmed server revocation.
+    try:
+        context(st)
+    except PermissionError as error:
+        if str(error) != 'PRINCIPAL_NOT_APPROVED':
+            raise
+        st.logout();return
     r=call(st,'session_revoke',{})
     if r.get('ok') is not True or r.get('revoked') is not True:
         raise PermissionError('REVOCATION_UNCONFIRMED')
