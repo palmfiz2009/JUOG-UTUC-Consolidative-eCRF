@@ -1,0 +1,134 @@
+{
+  "title": "Authenticated isolated UI continuation and signed expiry boundary probes",
+  "date_jst": "2026-12-05",
+  "baseline_commit": "ff8d6b424a18420349ad4f7d3081de5ea7f11c31",
+  "deployment_branch_head": "b6fea6af37fe8591d178114584b939a93fe11e90",
+  "environment": {
+    "app": "https://juog-utuc01-fixture-uat-20261109.streamlit.app/",
+    "spreadsheet": "1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs",
+    "facility": "TEST01",
+    "case": "JUOG-901",
+    "notifications": "disabled"
+  },
+  "formal_counts": {
+    "PASS": 32,
+    "BLOCKED": 42,
+    "total": 74,
+    "delta": 0
+  },
+  "ui_measurements": [
+    {
+      "test": "30d-L partial",
+      "action": "Choose surgery not performed with CRF registration and reporter blank",
+      "observed": "EVP final dose, planned surgery date and non-operation reason appear in required list; pathology N/A; missing count 10; autosave waits for case/visit"
+    },
+    {
+      "test": "30d-L partial",
+      "action": "Choose surgery performed",
+      "observed": "Operation/admission/procedure/pathology controls shown; missing count 32; no formal submit"
+    },
+    {
+      "test": "30d-D partial",
+      "action": "Resume own JUOG-901 existing draft, then display verified draft",
+      "observed": "Prior input widgets removed at explicit transition barrier. Restored WBC 0, Neutro blank, CTCAE false, surgery/vital unselected, treatment placeholder. Prior unsaved surgery selection not carried over; all four sections show saved. Required list includes surgery choice. No new draft events."
+    }
+  ],
+  "signed_live_negative_checks": [
+    {
+      "case": "expired_assertion",
+      "expected": "AUTH_EXPIRED",
+      "started_unix": 1796423935.7489283,
+      "scope": "signed invalid-boundary request; not a real user session refresh test",
+      "http_status": 200,
+      "response": {
+        "ok": false,
+        "error": "AUTH_EXPIRED"
+      },
+      "check_pass": true,
+      "elapsed_seconds": 10.893
+    },
+    {
+      "case": "assertion_16_seconds",
+      "expected": "SESSION_INVALID",
+      "started_unix": 1796423946.64426,
+      "scope": "signed invalid-boundary request; not a real user session refresh test",
+      "http_status": 200,
+      "response": {
+        "ok": false,
+        "error": "SESSION_INVALID"
+      },
+      "check_pass": true,
+      "elapsed_seconds": 7.643
+    },
+    {
+      "case": "session_deadline_elapsed",
+      "expected": "SESSION_INVALID",
+      "started_unix": 1796423954.289096,
+      "scope": "signed invalid-boundary request; not a real user session refresh test",
+      "http_status": 200,
+      "response": {
+        "ok": false,
+        "error": "SESSION_INVALID"
+      },
+      "check_pass": true,
+      "elapsed_seconds": 11.05
+    },
+    {
+      "case": "session_duration_3601_seconds",
+      "expected": "SESSION_INVALID",
+      "started_unix": 1796423965.3397021,
+      "scope": "signed invalid-boundary request; not a real user session refresh test",
+      "http_status": 200,
+      "response": {
+        "ok": false,
+        "error": "SESSION_INVALID"
+      },
+      "check_pass": true,
+      "elapsed_seconds": 7.94
+    }
+  ],
+  "table_comparison": [
+    {
+      "sheet": "CRF_30d",
+      "range": "A1:FN1000",
+      "rows_including_header": 8,
+      "all_values_equal_to_pre_resume_baseline": true
+    },
+    {
+      "sheet": "CRFSubmissionAudit",
+      "range": "A1:Z1000",
+      "rows_including_header": 40,
+      "all_values_equal_to_pre_resume_baseline": true
+    },
+    {
+      "sheet": "R1_Operations",
+      "range": "A1:Z1000",
+      "rows_including_header": 79,
+      "all_values_equal_to_pre_resume_baseline": true
+    },
+    {
+      "sheet": "R1_DraftEvents",
+      "range": "A1:Z1000",
+      "rows_including_header": 445,
+      "all_values_equal_to_pre_resume_baseline": true
+    }
+  ],
+  "limitations": [
+    "Expiry probes use a deliberately fictitious subject and invalid signed boundary claims, not a real OIDC cookie/session renewal test.",
+    "No controlled whole-browser restart, actual network interruption, mail delivery or restore rehearsal performed in this run.",
+    "UI displays pathology N/A while surgery is unselected, but required list still correctly includes surgery choice. Record for QA UI wording assessment; no clinical default inferred.",
+    "No independent outcome QA approval obtained; no formal row promotion.",
+    "No production changes, no deployment, no ACL change, no TinyFish use."
+  ],
+  "qa_review_request": {
+    "status": "prepared; not delivered to named reviewer",
+    "reviewer": "中本喬大",
+    "requested_disposition": [
+      "Scope equivalence and reuse of existing signed pre-UAT evidence must be assessed separately from current measured outcomes.",
+      "Review 30d-D transition and value preservation observations with existing cross-principal denial evidence; identify remaining browser lifecycle requirement.",
+      "Review AUTH-03 four actual negative responses; retain real-cookie reuse and no-extension boundary cases as open.",
+      "Assess unselected-surgery pathology N/A wording."
+    ],
+    "missing": "Reviewer contact or GitHub username; PR15 requested reviewers empty at lookup."
+  }
+}
