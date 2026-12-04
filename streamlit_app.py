@@ -47,7 +47,10 @@ def run():
         st.error('認証・ACLの確認が必要です。保存を停止しています。');st.stop()
     try:context(st)
     except Exception as error:
-        st.info(connection_stop_message(error, st));st.stop()
+        st.info(connection_stop_message(error, st))
+        from isolated_identity_diagnostics import render as render_identity_diagnostics
+        render_identity_diagnostics(st, error)
+        st.stop()
     r=call(st,'ui_context',{})
     if not (r.get('ok') is True and r.get('business_writes_allowed') is True):
         code=r.get('error')
@@ -103,3 +106,4 @@ def run():
     runpy.run_path(str(Path(__file__).with_name(pages[page])),run_name='__main__')
 
 run()
+
