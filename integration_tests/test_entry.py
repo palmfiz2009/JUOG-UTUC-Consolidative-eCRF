@@ -4,7 +4,7 @@ from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 class Stop(BaseException):pass
 class Entry(unittest.TestCase):
- def execute(self,logged=True,approved=True,allowed=True,halted=False,logout=False,revoked=True,error=None,open_recovery=False):
+ def execute(self,logged=True,approved=True,allowed=True,halted=False,logout=False,revoked=True,error=None,open_recovery=False,denial_code='PRINCIPAL_NOT_APPROVED'):
   events=[];st=types.ModuleType('streamlit')
   st.user=types.SimpleNamespace(is_logged_in=logged,get=lambda k:int(time.time()) if k=='iat' else int(time.time())+7200)
   st.session_state={'auth_connect_halted':halted,'_integration_edit_subject':'JUOG-901'}
@@ -17,7 +17,7 @@ class Entry(unittest.TestCase):
   adapter=types.ModuleType('isolated_crf_adapter')
   def context(st):
    events.append('native')
-   if not approved:raise PermissionError()
+   if not approved:raise PermissionError(denial_code)
   def call(st,a,p):
    events.append(a)
    return {'ok':allowed,'business_writes_allowed':allowed,'revoked':revoked,'error':error}
@@ -35,8 +35,12 @@ class Entry(unittest.TestCase):
  def test_unapproved_no_network_or_form(self):self.assertEqual(self.execute(approved=False),['native'])
  def test_acl_denied_no_form(self):self.assertEqual(self.execute(allowed=False),['native','ui_context'])
  def test_halted_no_form(self):self.assertEqual(self.execute(halted=True),[])
- def test_signed_revoke_before_logout(self):self.assertEqual(self.execute(logout=True),['session_revoke','logout'])
- def test_failed_revoke_does_not_logout(self):self.assertEqual(self.execute(logout=True,revoked=False),['session_revoke'])
+ def test_signed_revoke_before_logout(self):self.assertEqual(self.execute(logout=True),['native','session_revoke','logout'])
+ def test_failed_revoke_does_not_logout(self):self.assertEqual(self.execute(logout=True,revoked=False),['native','session_revoke'])
+ def test_rejected_principal_local_logout_without_backend_access(self):
+  self.assertEqual(self.execute(logout=True,approved=False),['native','logout'])
+ def test_other_permission_error_does_not_logout_or_call_backend(self):
+  self.assertEqual(self.execute(logout=True,approved=False,denial_code='CONFIG_BINDING_MISMATCH'),['native'])
  def test_auth_before_form(self):self.assertEqual(self.execute(),['native','ui_context','render'])
  def test_transient_connection_stops_form_without_revoking_identity(self):
   self.assertEqual(self.execute(allowed=False,error='RESULT_UNCONFIRMED'),['native','ui_context'])

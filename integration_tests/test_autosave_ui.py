@@ -42,6 +42,19 @@ class UI(unittest.TestCase):
         app.run();self.assertFalse(list(app.exception))
         return app
     def saves(self):return [q for action,q in self.calls if action=='save_section']
+    def show_verified_resume(self,app,page):
+        # The first click must detach all old CRF widgets before restoring the target.
+        before=len(self.saves())
+        app.button(key='_resume_action_'+page).click().run()
+        self.assertFalse(list(app.exception))
+        self.assertFalse(any(w.key==page+'_submission_kind' for w in app.radio))
+        self.assertFalse(any(w.key==page+'_correction_reason' for w in app.text_area))
+        self.assertEqual(len(self.saves()),before)
+        self.assertTrue(app.session_state['_resume_verified_'+page])
+        app.button(key='_resume_show_'+page).click().run()
+        self.assertFalse(list(app.exception))
+        self.assertEqual(len(self.saves()),before)
+        self.assertNotIn('_resume_verified_'+page,app.session_state)
     def test_retired_fragment_emits_nothing_and_never_contacts_server(self):
         for flag in ('_show_recovery', 'auth_connect_halted'):
             with self.subTest(flag=flag):
@@ -121,9 +134,21 @@ class UI(unittest.TestCase):
         self.clock=3;app.run();self.assertTrue(self.saves())
         reopened=self.app('peri',seed=False)
         reopened.text_input(key='_resume_case_peri').set_value('JUOG-901').run()
-        reopened.button(key='_resume_action_peri').click().run()
-        self.assertFalse(list(reopened.exception))
+        self.show_verified_resume(reopened,'peri')
         self.assertEqual(reopened.radio(key='peri_surgery_performed').value,'実施しなかった')
+    def test_verified_resume_cannot_be_displayed_after_identity_change(self):
+        app=self.app('peri');self.clock=3;app.run();self.assertTrue(self.saves())
+        reopened=self.app('peri',seed=False)
+        reopened.text_input(key='_resume_case_peri').set_value('JUOG-901').run()
+        before=len(self.saves())
+        reopened.button(key='_resume_action_peri').click().run()
+        self.assertTrue(reopened.session_state['_resume_verified_peri'])
+        with patch('isolated_autosave_ui._identity',return_value='different-person'):
+            reopened.run()
+        self.assertFalse(list(reopened.exception))
+        self.assertNotIn('_resume_verified_peri',reopened.session_state)
+        self.assertFalse(any(w.key=='peri_submission_kind' for w in reopened.radio))
+        self.assertEqual(len(self.saves()),before)
     def test_failed_save_no_false_success_or_automatic_retry_overlay_removed(self):
         app=self.app('peri');self.fail=True;self.clock=3;app.run()
         self.assertTrue(any('保存できませんでした' in x.value for x in app.error));n=len(self.saves())
@@ -238,8 +263,7 @@ class UI(unittest.TestCase):
                     reopened=self.app(page,seed=False)
                     reopened.text_input(key='_resume_case_'+page).set_value('JUOG-901').run()
                     if page=='fu':reopened.selectbox(key='_resume_visit_fu').set_value(visit).run()
-                    reopened.button(key='_resume_action_'+page).click().run()
-                    self.assertFalse(list(reopened.exception))
+                    self.show_verified_resume(reopened,page)
                     self.assertEqual(reopened.radio(key=page+'_submission_kind').value,'訂正報告')
                     self.assertEqual(reopened.text_area(key=page+'_correction_reason').value,'架空の再開試験')
                     self.assertEqual(reopened.session_state['_autosave_'+page]['query']['visit'],visit)
