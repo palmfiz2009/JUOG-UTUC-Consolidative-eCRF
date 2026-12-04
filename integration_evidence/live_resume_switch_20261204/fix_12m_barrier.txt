@@ -1,0 +1,42 @@
+Browser tab: 9, Title: "JUOG 隔離CRF統合候補 · Streamlit", URL: "https://juog-utuc01-fixture-uat-20261109.streamlit.app/".
+1 AXWebArea JUOG 隔離CRF統合候補 · Streamlit, URL: juog-utuc01-fixture-uat-20261109.streamlit.app/
+	2 container
+		3 container streamlitApp
+			4 AXWebArea JUOG 隔離CRF統合候補, URL: juog-utuc01-fixture-uat-20261109.streamlit.app/~/+/
+				5 container
+					32 container
+						33 link Description: Skip to main content, Value: juog-utuc01-fixture-uat-20261109.streamlit.app/~/+/#stMain
+						34 container
+							35 button Share
+							36 button favorite
+							37 button edit
+							38 button source
+							39 pop up button (collapsed) Description: Main menu, Secondary Actions: Expand
+						40 container stMain
+							41 heading JUOG-UTUC01 隔離CRF, Value: 1, ID: juog-utuc-01-crf
+								42 text JUOG-UTUC01 隔離CRF
+								43 link (opacity: 0) Description: Link to heading, Value: juog-utuc01-fixture-uat-20261109.streamlit.app/~/+/#juog-utuc-01-crf
+							44 button セッションを失効してログアウト
+								45 text セッションを失効してログアウト
+							46 text TEST01・完全架空データのみ。通知停止。B2はGoogleの直近再認証を保証しません。
+							47 button 保存状態の照合・復旧を開く
+								48 text 保存状態の照合・復旧を開く
+							49 container
+								50 text field (settable) Description: 編集対象のJUOG登録番号, Value: JUOG-901, ID: :r2:
+							51 button 症例と現在のVersionを確認して編集開始
+								52 text 症例と現在のVersionを確認して編集開始
+							53 container
+								54 combo box (collapsed, settable) Description: 報告時点, Value: 6〜24か月, ID: react-aria9277357581-:rp:, Secondary Actions: Expand
+								55 pop up button (collapsed) Description: Open, ID: react-aria9277357581-:rl:, Secondary Actions: Expand
+							56 heading JUOG UTUC_Consolidative 定期経過報告CRF, Value: 1, ID: juog-utuc-consolidative-crf
+								57 text JUOG UTUC_Consolidative 定期経過報告CRF
+								58 link (opacity: 0) Description: Link to heading, Value: juog-utuc01-fixture-uat-20261109.streamlit.app/~/+/#juog-utuc-consolidative-crf
+							59 text 術後3か月毎（6〜24か月）の経過報告。基準日は周術期・30日CRFに記録された実手術日（未施行例は予定日）を使用します。
+							60 text 対象の下書きを確認しました。前の入力画面を閉じました。
+							61 button 確認済みの下書きを表示
+								62 text 確認済みの下書きを表示
+		28 button Manage app
+			29 image
+			30 text Manage app
+
+The focused UI element is 4 AXWebArea JUOG 隔離CRF統合候補, URL: juog-utuc01-fixture-uat-20261109.streamlit.app/~/+/

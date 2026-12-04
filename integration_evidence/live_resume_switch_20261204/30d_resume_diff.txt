@@ -1,0 +1,15 @@
+Browser tab: 9, Title: "JUOG 隔離CRF統合候補 · Streamlit", URL: "https://juog-utuc01-fixture-uat-20261109.streamlit.app/".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
++							167 image Running...
++							168 button Stop
++								169 text 本人の下書きを照合し、保存済みセクションを読み込みました。
++								170 text 隔離障害試験：架空JUOG-901のみ。次の仮保存の正常応答を画面側で1回破棄します。実通信断そのものではありません。
++								171 button 次の仮保存応答を1回破棄する（隔離試験）
++									172 text 次の仮保存応答を1回破棄する（隔離試験）
+~								45 text field (settable) Description: JUOG登録番号*, Value: JUOG-901, ID: :r1d:
+~								47 text field (settable) Description: 担当者メールアドレス*, Value: fictional@example.invalid, ID: :r1j:
+~										51 radio button (settable, integer) Description: 初回報告, Value: 0
+~										54 radio button (settable, integer) Description: 訂正報告, Value: 1
++							173 container
++								174 text entry area (settable) Description: 訂正理由*, Value: 完全架空UAT：30日仮保存応答の一回破棄と自動照合, ID: :r8h:
+The focused UI element is 165 button 本人権限を確認して下書きを再開

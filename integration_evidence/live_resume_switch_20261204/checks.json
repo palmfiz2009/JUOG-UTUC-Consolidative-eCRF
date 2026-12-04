@@ -1,0 +1,44 @@
+{
+  "operation_event_hashes": true,
+  "draft_event_hashes": true,
+  "30d": {
+    "v1": true,
+    "one_audit": true,
+    "intent_commit": true,
+    "expected0": true,
+    "actor_facility": true,
+    "payload": true,
+    "payload_hash": true,
+    "receipt": true
+  },
+  "90d": {
+    "v1": true,
+    "one_audit": true,
+    "intent_commit": true,
+    "expected0": true,
+    "actor_facility": true,
+    "payload": true,
+    "payload_hash": true,
+    "receipt": true
+  },
+  "6m": {
+    "v1": true,
+    "one_audit": true,
+    "intent_commit": true,
+    "expected0": true,
+    "actor_facility": true,
+    "payload": true,
+    "payload_hash": true,
+    "receipt": true
+  },
+  "9m": {
+    "v1": true,
+    "one_audit": true,
+    "intent_commit": true,
+    "expected0": true,
+    "actor_facility": true,
+    "payload": true,
+    "payload_hash": true,
+    "receipt": true
+  }
+}

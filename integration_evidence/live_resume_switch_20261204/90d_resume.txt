@@ -1,0 +1,165 @@
+Browser tab: 9, Title: "JUOG 隔離CRF統合候補 · Streamlit", URL: "https://juog-utuc01-fixture-uat-20261109.streamlit.app/".
+1 AXWebArea JUOG 隔離CRF統合候補 · Streamlit, URL: juog-utuc01-fixture-uat-20261109.streamlit.app/
+	2 container
+		3 container streamlitApp
+			4 AXWebArea JUOG 隔離CRF統合候補, URL: juog-utuc01-fixture-uat-20261109.streamlit.app/~/+/
+				5 container
+					31 container
+						32 link Description: Skip to main content, Value: juog-utuc01-fixture-uat-20261109.streamlit.app/~/+/#stMain
+						33 container
+							84 image Running...
+							85 button Stop
+							34 button Share
+							35 button favorite
+							36 button edit
+							37 button source
+							38 pop up button (collapsed) Description: Main menu, Secondary Actions: Expand
+						39 container stMain
+							40 heading JUOG-UTUC01 隔離CRF, Value: 1, ID: juog-utuc-01-crf
+								41 text JUOG-UTUC01 隔離CRF
+								42 link (opacity: 0) Description: Link to heading, Value: juog-utuc01-fixture-uat-20261109.streamlit.app/~/+/#juog-utuc-01-crf
+							43 button セッションを失効してログアウト
+								44 text セッションを失効してログアウト
+							45 text TEST01・完全架空データのみ。通知停止。B2はGoogleの直近再認証を保証しません。
+							46 button 保存状態の照合・復旧を開く
+								47 text 保存状態の照合・復旧を開く
+							48 container
+								49 text field (settable) Description: 編集対象のJUOG登録番号, Value: JUOG-901, ID: :r2:
+							50 button 症例と現在のVersionを確認して編集開始
+								51 text 症例と現在のVersionを確認して編集開始
+							52 container
+								53 combo box (collapsed, settable) Description: 報告時点, Value: 90日, ID: react-aria7122378512-:re:, Secondary Actions: Expand
+								54 pop up button (collapsed) Description: Open, ID: react-aria7122378512-:ra:, Secondary Actions: Expand
+							55 heading JUOG UTUC_Consolidative 術後90日CRF, Value: 1, ID: juog-utuc-consolidative-90-crf
+								56 text JUOG UTUC_Consolidative 術後90日CRF
+								57 link (opacity: 0) Description: Link to heading, Value: juog-utuc01-fixture-uat-20261109.streamlit.app/~/+/#juog-utuc-consolidative-90-crf
+							76 container
+								77 button (expanded) 自動仮保存の再開・症例／報告時期の切替, Secondary Actions: Collapse
+									78 text 自動仮保存の再開・症例／報告時期の切替
+								79 text 入力確定後約2秒で変更セクションを保存します。文字入力はEnterまたは欄外クリックで確定してください。「保存しました」を確認してから閉じてください。
+								80 container
+									81 text field (settable) Description: 再開するJUOG登録番号, Value: JUOG-901, ID: :r91:
+								82 button 本人権限を確認して下書きを再開
+									83 text 本人権限を確認して下書きを再開
+								86 text この症例・報告時期に保存済みの下書きはありません。未保存の入力は復元できません。
+								87 text 隔離障害試験：架空JUOG-901のみ。次の仮保存の正常応答を画面側で1回破棄します。実通信断そのものではありません。
+								88 button 次の仮保存応答を1回破棄する（隔離試験）
+									89 text 次の仮保存応答を1回破棄する（隔離試験）
+							90 container
+								91 text 1. 基本情報・90日評価時期
+								92 container
+									93 text field (settable) Description: JUOG登録番号*, Value: JUOG-901, ID: :r97:
+								94 container
+									95 text field (settable) Description: 担当者メールアドレス*, Value: fictional@example.invalid, ID: :r9d:
+								96 Description: 報告種別*, ID: react-aria7122378512-:r9j:
+									97 container
+										98 radio button (settable, integer) Description: 初回報告, Value: 1
+										99 text 初回報告
+									100 container
+										101 radio button (settable, integer) Description: 訂正報告, Value: 0
+										102 text 訂正報告
+								103 button 既存情報を取得
+									104 text 既存情報を取得
+								105 text 周術期・30日CRFの最新情報を取得しました。
+								106 container
+									107 text field (disabled) Description: 施設, Value: FICTIONAL_UAT_ONLY, ID: :r9r:
+								108 container
+									109 text field (disabled) Description: Consolidative surgery, Value: 実施した, ID: :ra1:
+								110 container
+									111 text field (disabled) Description: 手術日, Value: 2026-01-10, ID: :ra7:
+								112 text 参照元：周術期・30日CRF version 5
+								113 container
+									114 container Description: 90日評価日*, ID: react-aria7122378512-:raf:
+										115 stepper Description: year, 90日評価日*, Value: 0, ID: react-aria7122378512-:rak:
+										116 stepper Description: month, 90日評価日*, Value: 0, ID: react-aria7122378512-:rao:
+										117 stepper Description: day, 90日評価日*, Value: 0, ID: react-aria7122378512-:ras:
+									118 pop up button (collapsed) Description: Choose date, Secondary Actions: Expand
+								119 text 90日評価許容期間：2026/03/27 ～ 2026/04/24
+								120 text 保存中…
+								204 text 保存中 保存中
+							205 container
+								206 text 2. 90日検査
+								207 heading 血液検査, Value: 3, ID: 2d785b90
+									208 text 血液検査
+									209 link (opacity: 0) Description: Link to heading, Value: juog-utuc01-fixture-uat-20261109.streamlit.app/~/+/#2d785b90
+								210 Description: 今回の評価時における血液検査の実施（通常診療で実施された場合は検査結果を入力）*, ID: react-aria7122378512-:rav:
+									211 container
+										212 radio button (settable, integer) Description: 実施あり, Value: 0
+										213 text 実施あり
+									214 container
+										215 radio button (settable, integer) Description: 実施なし, Value: 0
+										216 text 実施なし
+								217 heading 尿細胞診, Value: 3, ID: bc18f053
+									218 text 尿細胞診
+									219 link (opacity: 0) Description: Link to heading, Value: juog-utuc01-fixture-uat-20261109.streamlit.app/~/+/#bc18f053
+								220 container
+									221 combo box (collapsed, settable) Description: 尿細胞診*, Value: 選択してください, ID: react-aria7122378512-:rbe:, Secondary Actions: Expand
+									222 pop up button (collapsed) Description: Open, ID: react-aria7122378512-:rba:, Secondary Actions: Expand
+								223 heading 画像検査・膀胱鏡, Value: 3, ID: dc51600d
+									224 text 画像検査・膀胱鏡
+									225 link (opacity: 0) Description: Link to heading, Value: juog-utuc01-fixture-uat-20261109.streamlit.app/~/+/#dc51600d
+								226 Description: 画像検査（CT/MRI等）の実施*, ID: react-aria7122378512-:rbo:
+									227 container
+										228 radio button (settable, integer) Description: 実施, Value: 0
+										229 text 実施
+									230 container
+										231 radio button (settable, integer) Description: 未実施, Value: 0
+										232 text 未実施
+								233 Description: 膀胱鏡の実施*, ID: react-aria7122378512-:rc0:
+									234 container
+										235 radio button (settable, integer) Description: 実施, Value: 0
+										236 text 実施
+									237 container
+										238 radio button (settable, integer) Description: 未実施, Value: 0
+										239 text 未実施
+								240 text 保存中…
+								241 text 保存中 保存中
+							160 text 3. 術後31〜90日の手術関連合併症・有害事象
+							161 container
+								162 Description: 30日報告後〜術後90日までに新たな手術関連合併症*, ID: react-aria7122378512-:rc8:
+									163 container
+										164 radio button (settable, integer) Description: なし, Value: 0
+										165 text なし
+									166 container
+										167 radio button (settable, integer) Description: あり, Value: 0
+										168 text あり
+							169 container
+								170 checkbox (settable, integer) Description: 90日評価までに報告すべき薬剤関連等AE（CTCAE v6.0）がある, Value: 0
+								171 text 90日評価までに報告すべき薬剤関連等AE（CTCAE v6.0）がある
+							172 text 変更あり・自動仮保存待ち…
+							173 text 4. 尿路内再発・治療
+							174 container
+								175 Description: 尿路内再発の有無*, ID: react-aria7122378512-:rci:
+									176 container
+										177 radio button (settable, integer) Description: なし, Value: 0
+										178 text なし
+									179 container
+										180 radio button (settable, integer) Description: あり, Value: 0
+										181 text あり
+							182 text 変更あり・自動仮保存待ち…
+							183 text 5. 術後治療
+							184 container
+								185 combo box (collapsed, settable) Description: 現在/これまでの術後治療*, Value: 選択してください, ID: react-aria7122378512-:rd0:, Secondary Actions: Expand
+								186 pop up button (collapsed) Description: Open, ID: react-aria7122378512-:rcs:, Secondary Actions: Expand
+							187 text 変更あり・自動仮保存待ち…
+							188 text 6. 生存状況
+							189 container
+								190 Description: 生存状況*, ID: react-aria7122378512-:rd9:
+									191 container
+										192 radio button (settable, integer) Description: 生存, Value: 0
+										193 text 生存
+									194 container
+										195 radio button (settable, integer) Description: 死亡, Value: 0
+										196 text 死亡
+							197 text 変更あり・自動仮保存待ち…
+							198 text 7. 送信
+							199 text 入力状況：未入力 9項目
+							200 button (collapsed) 入力状況の詳細を確認, Secondary Actions: Expand
+								201 text 入力状況の詳細を確認
+							202 button 90日データを確定送信
+								203 text 90日データを確定送信
+		28 button Manage app
+			29 image
+			30 text Manage app
+
+The focused UI element is 82 button 本人権限を確認して下書きを再開

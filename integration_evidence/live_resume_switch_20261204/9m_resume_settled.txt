@@ -1,0 +1,31 @@
+Browser tab: 9, Title: "JUOG 隔離CRF統合候補 · Streamlit", URL: "https://juog-utuc01-fixture-uat-20261109.streamlit.app/".
+The following is a diff from the previous accessibility tree with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 114, 157, 167, 172-177, 183-191, 199
++							210 text 保存しました
++							211 text 保存しました
++							212 text 保存しました
++							213 text 保存しました
++							214 container
++								215 text 5. 現在の治療・再発治療
++								216 container
++									217 combo box (collapsed, settable) Description: 現在の主な治療状況*, Value: 無治療（経過観察）, ID: react-aria7122378512-:rkv:, Secondary Actions: Expand
++									218 pop up button (collapsed) Description: Open, ID: react-aria7122378512-:rkr:, Secondary Actions: Expand
++								219 text 保存中…
++								220 text 保存中 保存中
++							221 text 6. 有害事象・遅発性合併症
++							222 container
++								223 checkbox (settable, integer) Description: 今回の期間に特記すべき薬剤関連AEまたは遅発性合併症がある, Value: 0
++								224 text 今回の期間に特記すべき薬剤関連AEまたは遅発性合併症がある
++							225 text 保存しました
++							226 container
++								227 text 7. 生存状況
++								228 Description: 生存状況*, ID: react-aria7122378512-:rla:
++									229 container
++										230 radio button (settable, integer) Description: 生存, Value: 1
++										231 text 生存
++									232 container
++										233 radio button (settable, integer) Description: 死亡, Value: 0
++										234 text 死亡
++								235 text 保存中…
++								236 text 保存中 保存中
+The focused UI element is 69 button 本人権限を確認して下書きを再開
