@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-04 JST",
+  "scope": "Partial live 30d draft save and fresh-tab resume; not full UAT acceptance",
+  "evidence_base": "420b7e2c8924c842e29cc1b9a5570126b0ebb9c6",
+  "deployment_branch_head": "b6fea6af37fe8591d178114584b939a93fe11e90",
+  "environment": "TEST01 fictional-only isolated Streamlit; notifications disabled visibly",
+  "case": "JUOG-901",
+  "visit": "30d",
+  "steps": [
+    "Authenticated isolated editor visibly reached after user sign-in",
+    "Existing 30d draft query returned no current-version draft",
+    "Entered WBC 0, retained empty laboratory fields, false CTCAE checkbox, null vital status",
+    "Initial section1 and section3 save responses displayed uncertain; explicit same-operation-ID retry used",
+    "All four sections eventually visibly reported saved",
+    "Closed original tab after saved indicators; opened fresh tab sharing authenticated browser profile",
+    "Explicit owner-authorized draft resume requested",
+    "Fresh tab visibly reported owner draft loaded and all four sections saved; WBC 0, blank Neutro, unchecked CTCAE, unselected surgery/vital status and default treatment choice restored."
+  ],
+  "sheet_verification": {
+    "before_count": 434,
+    "after_count": 438,
+    "old_rows_unchanged": true,
+    "new_events": [
+      [
+        "{\"action\":\"SECTION_SAVE\",\"key\":\"JUOG-901|perioperative_30d|30d\",\"section\":\"2\",\"actor\":\"UAT_TEST01_PI_01\",\"record_version\":7,\"revision\":1,\"operation_id\":\"ba70068e-b0f1-4306-b273-284832bc5f74\",\"digest\":\"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\",\"data\":{},\"at\":\"2026-12-04T12:56:29.706Z\"}",
+        "b8743bf2e8de5881043dffdae147b73df587a49e9b2b7b9350ef92c8f2dbe6c2"
+      ],
+      [
+        "{\"action\":\"SECTION_SAVE\",\"key\":\"JUOG-901|perioperative_30d|30d\",\"section\":\"4\",\"actor\":\"UAT_TEST01_PI_01\",\"record_version\":7,\"revision\":1,\"operation_id\":\"685155e1-849a-4d61-8da5-6d2c328e895f\",\"digest\":\"0bd72fd0acda47e780e7818e95d5bb9ffe9d5968b39b9abd461ea5f9f49eb37b\",\"data\":{\"widget_peri_day30_lab_WBC\":{\"type\":\"value\",\"value\":\"0\"},\"peri_day30_lab_Hb\":{\"type\":\"value\",\"value\":\"\"},\"widget_peri_day30_lab_ALT\":{\"type\":\"value\",\"value\":\"\"},\"peri_day30_lab_Mono\":{\"type\":\"value\",\"value\":\"\"},\"widget_peri_day30_lab_PLT\":{\"type\":\"value\",\"value\":\"\"},\"peri_day30_lab_AST\":{\"type\":\"value\",\"value\":\"\"},\"peri_day30_lab_Lympho\":{\"type\":\"value\",\"value\":\"\"},\"widget_peri_day30_lab_Eosino\":{\"type\":\"value\",\"value\":\"\"},\"peri_day30_lab_TP\":{\"type\":\"value\",\"value\":\"\"},\"peri_day30_lab_Na\":{\"type\":\"value\",\"value\":\"\"},\"widget_peri_day30_lab_Cl\":{\"type\":\"value\",\"value\":\"\"},\"peri_day30_lab_PLT\":{\"type\":\"value\",\"value\":\"\"},\"peri_has_ctcae\":{\"type\":\"value\",\"value\":false},\"widget_peri_day30_lab_ALP\":{\"type\":\"value\",\"value\":\"\"},\"peri_day30_lab_Cl\":{\"type\":\"value\",\"value\":\"\"},\"widget_peri_day30_lab_Baso\":{\"type\":\"value\",\"value\":\"\"},\"peri_visit_date_30\":{\"type\":\"value\",\"value\":null},\"widget_peri_day30_lab_Hb\":{\"type\":\"value\",\"value\":\"\"},\"peri_day30_lab_Eosino\":{\"type\":\"value\",\"value\":\"\"},\"peri_day30_lab_BUN\":{\"type\":\"value\",\"value\":\"\"},\"peri_adj_plan\":{\"type\":\"value\",\"value\":\"選択してください\"},\"widget_peri_day30_lab_LDH\":{\"type\":\"value\",\"value\":\"\"},\"peri_day30_lab_WBC\":{\"type\":\"value\",\"value\":\"0\"},\"peri_day30_lab_ALT\":{\"type\":\"value\",\"value\":\"\"},\"peri_day30_lab_Alb\":{\"type\":\"value\",\"value\":\"\"},\"peri_day30_lab_Baso\":{\"type\":\"value\",\"value\":\"\"},\"peri_day30_lab_Neutro\":{\"type\":\"value\",\"value\":\"\"},\"peri_day30_lab_CRP\":{\"type\":\"value\",\"value\":\"\"},\"widget_peri_day30_lab_Mono\":{\"type\":\"value\",\"value\":\"\"},\"widget_peri_day30_lab_eGFR\":{\"type\":\"value\",\"value\":\"\"},\"peri_day30_lab_K\":{\"type\":\"value\",\"value\":\"\"},\"widget_peri_day30_lab_BUN\":{\"type\":\"value\",\"value\":\"\"},\"widget_peri_day30_lab_Na\":{\"type\":\"value\",\"value\":\"\"},\"peri_day30_lab_T_Bil\":{\"type\":\"value\",\"value\":\"\"},\"peri_day30_lab_eGFR\":{\"type\":\"value\",\"value\":\"\"},\"widget_peri_day30_lab_T_Bil\":{\"type\":\"value\",\"value\":\"\"},\"widget_peri_day30_lab_Lympho\":{\"type\":\"value\",\"value\":\"\"},\"widget_peri_day30_lab_AST\":{\"type\":\"value\",\"value\":\"\"},\"peri_status_alive\":{\"type\":\"value\",\"value\":null},\"peri_day30_lab_date\":{\"type\":\"value\",\"value\":null},\"widget_peri_day30_lab_Alb\":{\"type\":\"value\",\"value\":\"\"},\"widget_peri_day30_lab_TP\":{\"type\":\"value\",\"value\":\"\"},\"widget_peri_day30_lab_Neutro\":{\"type\":\"value\",\"value\":\"\"},\"peri_day30_lab_LDH\":{\"type\":\"value\",\"value\":\"\"},\"widget_peri_day30_lab_Cre\":{\"type\":\"value\",\"value\":\"\"},\"peri_day30_lab_ALP\":{\"type\":\"value\",\"value\":\"\"},\"peri_day30_lab_Cre\":{\"type\":\"value\",\"value\":\"\"},\"widget_peri_day30_lab_CRP\":{\"type\":\"value\",\"value\":\"\"},\"widget_peri_day30_lab_K\":{\"type\":\"value\",\"value\":\"\"}},\"at\":\"2026-12-04T12:57:32.958Z\"}",
+        "c43a43aba83306509f3f8b75009930575a6247044f9f3dbdbee6650fd19266ca"
+      ],
+      [
+        "{\"action\":\"SECTION_SAVE\",\"key\":\"JUOG-901|perioperative_30d|30d\",\"section\":\"1\",\"actor\":\"UAT_TEST01_PI_01\",\"record_version\":7,\"revision\":1,\"operation_id\":\"7631f677-3e7c-4a0c-b42c-b9466ed1dd1e\",\"digest\":\"e564d762b8a35feeaadf56d22cdf53aaae358c8a589e18564eab201052fd026d\",\"data\":{\"peri_registration_id\":{\"type\":\"value\",\"value\":\"JUOG-901\"},\"peri_facility\":{\"type\":\"value\",\"value\":\"完全架空施設（隔離UAT専用）\"},\"peri_surgery_performed\":{\"type\":\"value\",\"value\":null},\"peri_reporter_email\":{\"type\":\"value\",\"value\":\"fictional@example.invalid\"},\"peri_submission_kind\":{\"type\":\"value\",\"value\":\"初回報告\"}},\"at\":\"2026-12-04T12:57:58.535Z\"}",
+        "de64dada6b26e5d1ae2c23c8e818f6f4dcebc6593ad0358d8c61b0c15e3e0a03"
+      ],
+      [
+        "{\"action\":\"SECTION_SAVE\",\"key\":\"JUOG-901|perioperative_30d|30d\",\"section\":\"3\",\"actor\":\"UAT_TEST01_PI_01\",\"record_version\":7,\"revision\":1,\"operation_id\":\"cbb29ad5-4e05-4b41-a5ac-aade6b4ecd60\",\"digest\":\"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\",\"data\":{},\"at\":\"2026-12-04T12:58:29.604Z\"}",
+        "750808420440b8f4d9fb276adefe5024b345d8b3cb5e0221aee275206fb25f72"
+      ]
+    ],
+    "audit_rows_unchanged": true,
+    "audit_count": 39
+  },
+  "formal_pass_delta": 0,
+  "limitations": [
+    "No whole-browser restart or clean browser profile",
+    "No new cross-principal/cross-facility test in this run",
+    "No raw network response capture",
+    "No independent outcome QA",
+    "No production changes",
+    "Only audit range equality measured; no claim of full CRF-table equality"
+  ],
+  "audit_after_resume_equal": true,
+  "resume_observed": {
+    "owner_draft_loaded": true,
+    "saved_sections": 4,
+    "WBC": "0",
+    "Neutro": "",
+    "CTCAE": false,
+    "surgery": null,
+    "vital_status": null,
+    "treatment": "選択してください"
+  },
+  "resume_added_draft_events": 0,
+  "resume_draft_rows_equal": true
+}
