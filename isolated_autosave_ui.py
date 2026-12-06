@@ -54,6 +54,17 @@ def observe(slot, data, now):
     return canonical(slot.get('saved')) != canonical(data)
 
 
+def observe_section(state, section, data, now):
+    slots = state['slots']
+    if state.get('prime_missing') and section not in slots:
+        # A verified restore rebuilds the widgets. Their initial values are a
+        # local baseline, not an edit or a server receipt.
+        slots[section] = dict(saved=deepcopy(data), observed=deepcopy(data),
+                              changed_at=0, revision=0, status='baseline')
+    slot = slots.setdefault(section, {})
+    return slot, observe(slot, data, now)
+
+
 def prepare(slot, query, section, version, now, force=False):
     if slot.get('pending'):
         return deepcopy(slot['pending']) if force else None
@@ -132,16 +143,17 @@ def resume_panel(page):
     verified_key = '_resume_verified_' + page
     verified = st.session_state.get(verified_key)
     if verified:
-        st.info('対象の下書きを確認しました。前の入力画面を閉じました。')
-        if not st.button('確認済みの下書きを表示', key='_resume_show_' + page):
-            st.stop()
         if not identity or verified['identity'] != identity:
             st.session_state.pop(verified_key, None)
             st.error('本人認証を確認できません。再認証してください。')
             st.stop()
+        query, result = verified['query'], verified['result']
+        st.info('対象の下書きを確認しました。前の入力画面を閉じました。')
+        st.caption(f"下書き照合結果：Version {result['record_version']}／保存済みセクション {len(result['sections'])}件")
+        if not st.button('確認済みの下書きを表示', key='_resume_show_' + page):
+            st.stop()
         st.session_state.pop(verified_key)
         _clear(st, page)
-        query, result = verified['query'], verified['result']
         for e in result['sections'].values():
             restore_draft_state(e['data'])
         st.session_state[page + '_registration_id'] = query['registration_id']
@@ -151,7 +163,7 @@ def resume_panel(page):
             st.session_state['fu_visit_month'] = visit.replace('m', 'ヶ月') + ('（終了）' if visit == '24m' else '')
         if verified.get('link'):
             st.session_state[page + '_linkage'] = verified['link']
-        st.session_state['_autosave_' + page] = _loaded(identity, query, result)
+        st.session_state['_autosave_' + page] = _loaded(identity, query, result, prime_missing=True)
         st.success('本人の下書きを照合し、保存済みセクションを読み込みました。' if result['sections'] else 'この症例・報告時期に保存済みの下書きはありません。未保存の入力は復元できません。')
     with st.expander('自動仮保存の再開・症例／報告時期の切替'):
         st.caption('入力確定後約2秒で変更セクションを保存します。文字入力はEnterまたは欄外クリックで確定してください。「保存しました」を確認してから閉じてください。')
@@ -225,8 +237,9 @@ def _read_ok(r, q):
     return True
 
 
-def _loaded(identity, query, result):
+def _loaded(identity, query, result, *, prime_missing=False):
     return dict(identity=identity, query=query, version=result['record_version'], ready=True,
+                prime_missing=prime_missing,
                 slots={k: dict(saved=deepcopy(e['data']), observed=deepcopy(e['data']),
                                revision=e['revision'], changed_at=0, status='saved')
                        for k, e in result['sections'].items()})
@@ -310,9 +323,9 @@ def section_feedback(page, section):
     if not state['ready']:
         st.warning('下書きの照合・再開が必要です。上部の再開から読み込んでください。上書きはしていません。')
         return
-    slot = state['slots'].setdefault(section, {})
     try:
-        dirty = observe(slot, capture(page, section, st.session_state), _clock())
+        data = capture(page, section, st.session_state)
+        slot, dirty = observe_section(state, section, data, _clock())
     except (ValueError, TypeError):
         st.error('保存できませんでした。入力値を確認してください。')
         return
@@ -356,7 +369,8 @@ def section_feedback(page, section):
     elif dirty and slot.get('status') != 'error':
         st.caption('変更あり・自動仮保存待ち…')
     elif not dirty:
-        st.caption('保存しました（このセクション）')
+        st.caption('変更があると自動仮保存します。' if slot.get('status') == 'baseline'
+                   else '保存しました（このセクション）')
 
 
 # Only this status fragment polls; other sections are not rerendered during I/O.

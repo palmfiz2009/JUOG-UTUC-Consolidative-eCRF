@@ -10,6 +10,7 @@ import hashlib
 import json
 import time
 import threading
+import uuid
 import weakref
 import urllib.request
 from pathlib import Path
@@ -28,6 +29,7 @@ ROUTES = {'ui_context','session_revoke','backend_info','validate','get_crf_linka
 # Weak entries retain no patient state and disappear after active/waiting calls.
 _actor_locks = weakref.WeakValueDictionary()
 _actor_locks_guard = threading.Lock()
+_lock_holders = weakref.WeakKeyDictionary()
 
 def _actor_lock(actor):
     with _actor_locks_guard:
@@ -76,6 +78,15 @@ def _timing(action, phase, started):
     try:
         print(json.dumps({'event':'isolated_call_timing','action':action,
                           'phase':phase,'elapsed_ms':round((time.monotonic()-started)*1000)}),flush=True)
+    except Exception:
+        pass
+
+def _lock_diagnostic(phase, **fields):
+    # A random lock-span ID correlates records without identifying the actor.
+    try:
+        print(json.dumps({'event': 'isolated_lock_contention', 'phase': phase,
+                          'timestamp_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+                          **fields}), flush=True)
     except Exception:
         pass
 
@@ -169,16 +180,42 @@ def call(st,action,payload=None,timeout=20):
     except Exception:
         return {'ok':False,'error':'RESULT_UNCONFIRMED'}
     lock = _actor_lock(actor)
+    span = uuid.uuid4().hex
     waiting=time.monotonic()
     if not lock.acquire(timeout=timeout):
         _timing(action,'lock_timeout',waiting)
+        with _actor_locks_guard:
+            active = _lock_holders.get(lock)
+            if active is None:
+                details = {'holder_route': None}
+            else:
+                owner = active['owner']
+                owner['contended'] = True
+                details = {'span': owner['span'], 'holder_route': owner['route'],
+                           'active_route': active['route'],
+                           'held_ms': round((time.monotonic()-owner['started'])*1000)}
+        _lock_diagnostic('wait_timeout', waiting_route=action,
+                         wait_ms=round((time.monotonic()-waiting)*1000), **details)
         return {'ok':False,'error':'LOCK_TIMEOUT'}
-    _timing(action,'lock_acquired',waiting)
     started=time.monotonic()
+    with _actor_locks_guard:
+        prior = _lock_holders.get(lock)
+        owner = prior['owner'] if prior is not None else {
+            'span': span, 'route': action, 'started': started, 'contended': False}
+        _lock_holders[lock] = {'route': action, 'owner': owner}
     try:
+        _timing(action,'lock_acquired',waiting)
         return _call_locked(st, action, payload, timeout, required_actor=actor)
     finally:
-        lock.release()
+        with _actor_locks_guard:
+            if prior is None:
+                _lock_holders.pop(lock, None)
+            else:
+                _lock_holders[lock] = prior
+            lock.release()
+        if prior is None and owner['contended']:
+            _lock_diagnostic('released', span=owner['span'], holder_route=action,
+                             held_ms=round((time.monotonic()-started)*1000))
         _timing(action,'call_complete',started)
 
 def _call_locked(st,action,payload=None,timeout=20,required_actor=None):
