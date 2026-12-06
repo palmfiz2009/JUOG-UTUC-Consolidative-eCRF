@@ -1,0 +1,33 @@
+{
+  "approval_report_received_date_jst": "2026-12-06",
+  "reviewer": "中本喬大",
+  "confirmation_method": "研究責任者が本チャットで、本人が共有済みの追加実機UATレビュー資料を確認しOKを出したと報告した",
+  "reviewer_approval_datetime": null,
+  "reviewer_separate_itemized_decision_available": false,
+  "report_recorded_at_jst": "2026-12-06T09:52:15+09:00",
+  "checked_package_sha256": "7c6125d1354038b8f4d1a9643cfc37d065e54704d3a106653714d7bc17e55ded",
+  "checked_package_version": "Drive 2026-12-06T00:43:10.681Z (31 entries)",
+  "scope_interpretation": "共有済み資料に収載され、項目別に現行の全合格条件を実測で確認できた参照分岐9項目",
+  "applied_rows": [
+    "30d-L",
+    "90d-L",
+    "6m-L",
+    "9m-L",
+    "12m-L",
+    "15m-L",
+    "18m-L",
+    "21m-L",
+    "24m-L"
+  ],
+  "left_blocked": {
+    "18m-R": "同一UUID・異なる内容の当該時点での拒否は実測なし",
+    "21m-R": "同一UUID・異なる内容の当該時点での拒否は実測なし",
+    "BACKUP-01": "稼働復元アプリでの旧セッション失効は未実測"
+  },
+  "other_scopes": "旧事前QA及び既存32件は既存判定を維持",
+  "evidence": {
+    "priority-902-nonoperative-formal-save-and-reference-20261206.json": "integration_evidence/independent_qa_followup_20261206/priority-902-nonoperative-formal-save-and-reference-20261206.json",
+    "priority-registered-case-separation-20261206.json": "integration_evidence/independent_qa_followup_20261206/priority-registered-case-separation-20261206.json",
+    "reference-lineage-sheet-readback.json": "integration_evidence/independent_qa_followup_20261206/reference-lineage-sheet-readback.json"
+  }
+}

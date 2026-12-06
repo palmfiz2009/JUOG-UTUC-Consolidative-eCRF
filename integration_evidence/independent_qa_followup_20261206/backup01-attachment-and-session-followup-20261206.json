@@ -1,0 +1,48 @@
+{
+  "scope": "TEST01 synthetic attachments in owner-only Drive; EDC attachment integration not configured or exercised",
+  "attachments": [
+    {
+      "filename": "TEST01-JUOG-902-attachment.txt",
+      "mimeType": "text/plain",
+      "bytes": 93,
+      "sha256": "08cba576fca5af9ab55c8cc822a47340e2ba7cfab98f56b2b38851b26c9152a9",
+      "md5": "aa9c25c10b2bb73aae8b0d48b835a947",
+      "restoredSize": 93,
+      "restoredSha256": "08cba576fca5af9ab55c8cc822a47340e2ba7cfab98f56b2b38851b26c9152a9",
+      "restoredMd5": "aa9c25c10b2bb73aae8b0d48b835a947",
+      "distinctFiles": true,
+      "ownerOnly": true,
+      "equal": true
+    },
+    {
+      "filename": "TEST01-JUOG-902-attachment.zip",
+      "mimeType": "application/zip",
+      "bytes": 207,
+      "sha256": "6484b7ae509f787acba05a3a511ee4d349881f7c158c978146d45afb820577ad",
+      "md5": "bbf2c70c5249a4b3dd3e801f4fa436d0",
+      "restoredSize": 207,
+      "restoredSha256": "6484b7ae509f787acba05a3a511ee4d349881f7c158c978146d45afb820577ad",
+      "restoredMd5": "bbf2c70c5249a4b3dd3e801f4fa436d0",
+      "distinctFiles": true,
+      "ownerOnly": true,
+      "equal": true
+    }
+  ],
+  "restoredB2Component": {
+    "atUtc": "2026-12-06T00:52:45.681Z",
+    "tested": "Actual restored V3_SessionEvents header and first persisted record evaluated by checked-in B2 gate with isolated test adapters",
+    "restoredRange": "V3_SessionEvents!A1:C2",
+    "cloneIdDiffers": true,
+    "freshGeneration": true,
+    "result": "SESSION_STORE_INVALID",
+    "oldHistoryRejected": true,
+    "writeCallsBeforeRejection": 0,
+    "emptyCorrectHeadPositiveControl": true,
+    "liveRestoredGasApplicationTested": false
+  },
+  "wholeBackupFormalStatus": "BLOCKED",
+  "outstanding": [
+    "Sign in to a separately deployed, protected restore application bound to the restored workbook and verify old session rejection through its ordinary entry point.",
+    "Verify separately stored attachments with the restore application's own linkage if applicable."
+  ]
+}

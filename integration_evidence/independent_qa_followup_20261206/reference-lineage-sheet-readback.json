@@ -1,0 +1,81 @@
+{
+  "source": "Previously acquired isolated Sheets values, 2026-12-05 JST",
+  "scope": "Historical CRF linkage by source version and UUID, study case JUOG-901, operated only",
+  "results": [
+    {
+      "visit": "90d",
+      "versions": 4,
+      "allBoundToRecordedSource": true,
+      "observedSourceVersions": [
+        2,
+        5,
+        7
+      ]
+    },
+    {
+      "visit": "6m",
+      "versions": 6,
+      "allBoundToRecordedSource": true,
+      "observedSourceVersions": [
+        4,
+        5,
+        7
+      ]
+    },
+    {
+      "visit": "9m",
+      "versions": 6,
+      "allBoundToRecordedSource": true,
+      "observedSourceVersions": [
+        5,
+        7
+      ]
+    },
+    {
+      "visit": "12m",
+      "versions": 3,
+      "allBoundToRecordedSource": true,
+      "observedSourceVersions": [
+        5,
+        7
+      ]
+    },
+    {
+      "visit": "15m",
+      "versions": 3,
+      "allBoundToRecordedSource": true,
+      "observedSourceVersions": [
+        5,
+        7
+      ]
+    },
+    {
+      "visit": "18m",
+      "versions": 3,
+      "allBoundToRecordedSource": true,
+      "observedSourceVersions": [
+        5,
+        7
+      ]
+    },
+    {
+      "visit": "21m",
+      "versions": 3,
+      "allBoundToRecordedSource": true,
+      "observedSourceVersions": [
+        5,
+        7
+      ]
+    },
+    {
+      "visit": "24m",
+      "versions": 4,
+      "allBoundToRecordedSource": true,
+      "observedSourceVersions": [
+        5,
+        7
+      ]
+    }
+  ],
+  "formalPassDelta": 0
+}

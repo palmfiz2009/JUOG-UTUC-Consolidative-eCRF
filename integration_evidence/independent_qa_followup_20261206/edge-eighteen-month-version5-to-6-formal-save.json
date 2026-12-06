@@ -1,0 +1,147 @@
+﻿{
+  "recordedAt": "2026-12-05T23:47:11.972Z",
+  "environment": "isolated TEST01",
+  "caseId": "JUOG-901",
+  "visit": "18m",
+  "measurement": {
+    "draftRestored": true,
+    "correctedFromSavedSnapshot": true,
+    "singleVisibleSubmitClick": true,
+    "earlierAccessibilityClickProducedNoLedgerChange": true,
+    "uuidBeforeRetry": "7398b2c9-45c1-4a2c-89c9-cf7f0cd14720",
+    "explicitSameUuidResendClicks": 1,
+    "interruption": "Normal tab reload after observing INTENT and before a confirmed UI receipt. No offline transition in this 18m subtest.",
+    "timeline": {
+      "submittedAt": "2026-12-05T23:43:28.753Z",
+      "intentObserved": "2026-12-05T23:44:09.023Z",
+      "reloadedAt": "2026-12-05T23:44:17.070Z",
+      "sameUuidRetryAt": "2026-12-05T23:45:14.736Z",
+      "readOnlyReceiptAt": "2026-12-05T23:46:22.217Z"
+    },
+    "retryUiMessage": "ASSERTION_RECONFIRMATION_REQUIRED",
+    "uiReceipt": {
+      "version": 6,
+      "uuid": "7398b2c9-45c1-4a2c-89c9-cf7f0cd14720",
+      "auditMatch": true
+    },
+    "expectedVersion": 5,
+    "priorUuid": "3b0e5822-c37d-47d2-af45-77df6d733a7c",
+    "source30dVersion": 8,
+    "source30dUuid": "132c11fa-b0b5-4e98-b759-ca407d09f35c",
+    "changedDataFields": [],
+    "newCrfRowsForUuid": 1,
+    "newAuditRowsForUuid": 1,
+    "formalOperations": [
+      {
+        "kind": "INTENT",
+        "uuid": "7398b2c9-45c1-4a2c-89c9-cf7f0cd14720",
+        "expectedVersion": 5,
+        "key": "JUOG-901|followup|18m",
+        "at": "2026-12-05T23:44:05.916Z",
+        "digest": "b0499507d35686666ef52098418d5ea5278cd93a95a6dec23d32db7a307c5c52"
+      },
+      {
+        "kind": "COMMIT",
+        "uuid": "7398b2c9-45c1-4a2c-89c9-cf7f0cd14720",
+        "expectedVersion": 5,
+        "key": "JUOG-901|followup|18m",
+        "at": "2026-12-05T23:45:41.728Z",
+        "digest": "b0499507d35686666ef52098418d5ea5278cd93a95a6dec23d32db7a307c5c52"
+      }
+    ],
+    "priorAudit": [
+      {
+        "version": 1,
+        "uuid": "be7e5c3d-a033-4357-9ae2-a7543eb28de1"
+      },
+      {
+        "version": 2,
+        "uuid": "5a5e02ae-3e49-4458-91ca-a4161682dafe"
+      },
+      {
+        "version": 3,
+        "uuid": "5ce34a03-3390-4d21-b7cc-1bc982391d18"
+      },
+      {
+        "version": 4,
+        "uuid": "cac6b267-2684-43cf-863e-6d7f3992b8ba"
+      },
+      {
+        "version": 5,
+        "uuid": "3b0e5822-c37d-47d2-af45-77df6d733a7c"
+      }
+    ],
+    "afterAudit": [
+      {
+        "version": 1,
+        "uuid": "be7e5c3d-a033-4357-9ae2-a7543eb28de1"
+      },
+      {
+        "version": 2,
+        "uuid": "5a5e02ae-3e49-4458-91ca-a4161682dafe"
+      },
+      {
+        "version": 3,
+        "uuid": "5ce34a03-3390-4d21-b7cc-1bc982391d18"
+      },
+      {
+        "version": 4,
+        "uuid": "cac6b267-2684-43cf-863e-6d7f3992b8ba"
+      },
+      {
+        "version": 5,
+        "uuid": "3b0e5822-c37d-47d2-af45-77df6d733a7c"
+      },
+      {
+        "version": 6,
+        "uuid": "7398b2c9-45c1-4a2c-89c9-cf7f0cd14720"
+      }
+    ],
+    "comparison": [
+      {
+        "sheet": "CRF_90d",
+        "range": "A1:CO35",
+        "beforeRows": 6,
+        "afterSubmitBeforeRetryRows": 6,
+        "afterRows": 6,
+        "previousCellsUnchanged": true
+      },
+      {
+        "sheet": "CRF_Followup",
+        "range": "A1:DE60",
+        "beforeRows": 38,
+        "afterSubmitBeforeRetryRows": 38,
+        "afterRows": 39,
+        "previousCellsUnchanged": true
+      },
+      {
+        "sheet": "CRFSubmissionAudit",
+        "range": "A1:Z75",
+        "beforeRows": 51,
+        "afterSubmitBeforeRetryRows": 51,
+        "afterRows": 52,
+        "previousCellsUnchanged": true
+      },
+      {
+        "sheet": "R1_Operations",
+        "range": "A1:Z120",
+        "beforeRows": 101,
+        "afterSubmitBeforeRetryRows": 102,
+        "afterRows": 103,
+        "previousCellsUnchanged": true
+      },
+      {
+        "sheet": "CRF_30d",
+        "range": "A1:FN18",
+        "beforeRows": 9,
+        "afterSubmitBeforeRetryRows": 9,
+        "afterRows": 9,
+        "previousCellsUnchanged": true
+      }
+    ]
+  },
+  "formalUat": {
+    "status": "PENDING_INDEPENDENT_QA",
+    "passDelta": 0
+  }
+}

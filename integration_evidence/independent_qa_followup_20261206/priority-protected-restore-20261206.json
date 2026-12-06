@@ -1,0 +1,743 @@
+{
+  "atUtc": "2026-12-06T00:18:21.912Z",
+  "environment": "TEST01 restricted restore; no runtime bound",
+  "protectedBackup": true,
+  "protectedRestore": true,
+  "sourceAndDestinationDistinct": true,
+  "tabs": 19,
+  "matchedRectangles": 80,
+  "rectangles": 80,
+  "ranges": [
+    {
+      "sheet": "シート1",
+      "range": "A1:Z1000",
+      "snapshotRows": 0,
+      "restoreRows": 0,
+      "snapshotSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restoreSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "equal": true
+    },
+    {
+      "sheet": "Registry",
+      "range": "A1:Z1000",
+      "snapshotRows": 2,
+      "restoreRows": 2,
+      "snapshotSha256": "64dcc5c7f261acef765dbe38d6871b4fcc9edd4ef5c6278c4df17e82e71be478",
+      "restoreSha256": "64dcc5c7f261acef765dbe38d6871b4fcc9edd4ef5c6278c4df17e82e71be478",
+      "equal": true
+    },
+    {
+      "sheet": "Screening",
+      "range": "A1:AA1000",
+      "snapshotRows": 1,
+      "restoreRows": 1,
+      "snapshotSha256": "5e4f4b69b48db0a364c661532265145660c8d7cff897b534b867d96e267b4b8a",
+      "restoreSha256": "5e4f4b69b48db0a364c661532265145660c8d7cff897b534b867d96e267b4b8a",
+      "equal": true
+    },
+    {
+      "sheet": "ScreeningAudit",
+      "range": "A1:Z1000",
+      "snapshotRows": 1,
+      "restoreRows": 1,
+      "snapshotSha256": "be4530f2100df0f9e172c70cb6bdc0c65705942f9b6f5cb99d98d6a03a04b2a5",
+      "restoreSha256": "be4530f2100df0f9e172c70cb6bdc0c65705942f9b6f5cb99d98d6a03a04b2a5",
+      "equal": true
+    },
+    {
+      "sheet": "MDTReviews",
+      "range": "A1:Z1000",
+      "snapshotRows": 1,
+      "restoreRows": 1,
+      "snapshotSha256": "4a5098837f8eeaef0429af8a7590a91acea529bb1c66034d2cea918d1b4d3e63",
+      "restoreSha256": "4a5098837f8eeaef0429af8a7590a91acea529bb1c66034d2cea918d1b4d3e63",
+      "equal": true
+    },
+    {
+      "sheet": "ScreeningCRF",
+      "range": "A1:Z1000",
+      "snapshotRows": 1,
+      "restoreRows": 1,
+      "snapshotSha256": "4aaf40f5cadda3268b79503170f3d85ecb9b6cdca61453fbfb5ff2a6a094a189",
+      "restoreSha256": "4aaf40f5cadda3268b79503170f3d85ecb9b6cdca61453fbfb5ff2a6a094a189",
+      "equal": true
+    },
+    {
+      "sheet": "CRF_30d",
+      "range": "A1:FN220",
+      "snapshotRows": 9,
+      "restoreRows": 9,
+      "snapshotSha256": "0bc21ec0575c6e9daba58d5aa25125f3fac36ea14c910d6dfff2717c79bb7528",
+      "restoreSha256": "0bc21ec0575c6e9daba58d5aa25125f3fac36ea14c910d6dfff2717c79bb7528",
+      "equal": true
+    },
+    {
+      "sheet": "CRF_30d",
+      "range": "A221:FN440",
+      "snapshotRows": 0,
+      "restoreRows": 0,
+      "snapshotSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restoreSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "equal": true
+    },
+    {
+      "sheet": "CRF_30d",
+      "range": "A441:FN660",
+      "snapshotRows": 0,
+      "restoreRows": 0,
+      "snapshotSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restoreSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "equal": true
+    },
+    {
+      "sheet": "CRF_30d",
+      "range": "A661:FN880",
+      "snapshotRows": 0,
+      "restoreRows": 0,
+      "snapshotSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restoreSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "equal": true
+    },
+    {
+      "sheet": "CRF_30d",
+      "range": "A881:FN1000",
+      "snapshotRows": 0,
+      "restoreRows": 0,
+      "snapshotSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restoreSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "equal": true
+    },
+    {
+      "sheet": "CRF_90d",
+      "range": "A1:CO220",
+      "snapshotRows": 6,
+      "restoreRows": 6,
+      "snapshotSha256": "cd457dfc2768a5e4527858342af25de994818e44a24459495372943bd8cb0d3a",
+      "restoreSha256": "cd457dfc2768a5e4527858342af25de994818e44a24459495372943bd8cb0d3a",
+      "equal": true
+    },
+    {
+      "sheet": "CRF_90d",
+      "range": "A221:CO440",
+      "snapshotRows": 0,
+      "restoreRows": 0,
+      "snapshotSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restoreSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "equal": true
+    },
+    {
+      "sheet": "CRF_90d",
+      "range": "A441:CO660",
+      "snapshotRows": 0,
+      "restoreRows": 0,
+      "snapshotSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restoreSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "equal": true
+    },
+    {
+      "sheet": "CRF_90d",
+      "range": "A661:CO880",
+      "snapshotRows": 0,
+      "restoreRows": 0,
+      "snapshotSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restoreSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "equal": true
+    },
+    {
+      "sheet": "CRF_90d",
+      "range": "A881:CO1000",
+      "snapshotRows": 0,
+      "restoreRows": 0,
+      "snapshotSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restoreSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "equal": true
+    },
+    {
+      "sheet": "CRF_Followup",
+      "range": "A1:DE220",
+      "snapshotRows": 39,
+      "restoreRows": 39,
+      "snapshotSha256": "dc2bf35c1df465e0ba891818694c3a8ab26d644d47e7accb4572b193e0ad8d8c",
+      "restoreSha256": "dc2bf35c1df465e0ba891818694c3a8ab26d644d47e7accb4572b193e0ad8d8c",
+      "equal": true
+    },
+    {
+      "sheet": "CRF_Followup",
+      "range": "A221:DE440",
+      "snapshotRows": 0,
+      "restoreRows": 0,
+      "snapshotSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restoreSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "equal": true
+    },
+    {
+      "sheet": "CRF_Followup",
+      "range": "A441:DE660",
+      "snapshotRows": 0,
+      "restoreRows": 0,
+      "snapshotSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restoreSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "equal": true
+    },
+    {
+      "sheet": "CRF_Followup",
+      "range": "A661:DE880",
+      "snapshotRows": 0,
+      "restoreRows": 0,
+      "snapshotSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restoreSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "equal": true
+    },
+    {
+      "sheet": "CRF_Followup",
+      "range": "A881:DE1000",
+      "snapshotRows": 0,
+      "restoreRows": 0,
+      "snapshotSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "restoreSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "equal": true
+    },
+    {
+      "sheet": "CRFSubmissionAudit",
+      "range": "A1:Z1000",
+      "snapshotRows": 52,
+      "restoreRows": 52,
+      "snapshotSha256": "1a450468ef295a0b6d8a7ee7c3df4429fb198ee9d6fa9030051a280367fcc8ed",
+      "restoreSha256": "1a450468ef295a0b6d8a7ee7c3df4429fb198ee9d6fa9030051a280367fcc8ed",
+      "equal": true
+    },
+    {
+      "sheet": "CRF_Drafts",
+      "range": "A1:Z1000",
+      "snapshotRows": 1,
+      "restoreRows": 1,
+      "snapshotSha256": "162da2016b55034820f3e7f65f7fb83bab6c47185f71701d034f328e6b5d58cb",
+      "restoreSha256": "162da2016b55034820f3e7f65f7fb83bab6c47185f71701d034f328e6b5d58cb",
+      "equal": true
+    },
+    {
+      "sheet": "Settings",
+      "range": "A1:Z1000",
+      "snapshotRows": 7,
+      "restoreRows": 7,
+      "snapshotSha256": "303550df29ed6c6e9859fa1948f76af017df4c1465cb2857e60e76640fc2f0d1",
+      "restoreSha256": "303550df29ed6c6e9859fa1948f76af017df4c1465cb2857e60e76640fc2f0d1",
+      "equal": true
+    },
+    {
+      "sheet": "UAT_Provenance",
+      "range": "A1:Z1000",
+      "snapshotRows": 11,
+      "restoreRows": 11,
+      "snapshotSha256": "f8a9626dd287ce7c69d34a8f4271e2c7b2c5c6f0b0f0adc32c354339fabdc82b",
+      "restoreSha256": "f8a9626dd287ce7c69d34a8f4271e2c7b2c5c6f0b0f0adc32c354339fabdc82b",
+      "equal": true
+    },
+    {
+      "sheet": "V3_Users",
+      "range": "A1:Z1000",
+      "snapshotRows": 3,
+      "restoreRows": 3,
+      "snapshotSha256": "09d9623b00ce7e7ee550036c8b4920292ed7856ce3640d03cf1827ecb61a328d",
+      "restoreSha256": "09d9623b00ce7e7ee550036c8b4920292ed7856ce3640d03cf1827ecb61a328d",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A1:Z70",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "dbb0088e4d1c92c6fbd151837af0026cdfa04fc0329ef6d1f1a10310850a5f30",
+      "restoreSha256": "dbb0088e4d1c92c6fbd151837af0026cdfa04fc0329ef6d1f1a10310850a5f30",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A71:Z140",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "39167de5455bfc77079f0f17fa36c52fecc2841e8e1ba983d3575cd01cb2beeb",
+      "restoreSha256": "39167de5455bfc77079f0f17fa36c52fecc2841e8e1ba983d3575cd01cb2beeb",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A141:Z210",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "351f11bdd00fb7c888350c082e08326efbcdeaad4156960d6470eabe7990edd2",
+      "restoreSha256": "351f11bdd00fb7c888350c082e08326efbcdeaad4156960d6470eabe7990edd2",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A211:Z280",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "08bdef7086833c214d46fbb3ee6711650af1ca4f6daf625e4adafaccf77e94ba",
+      "restoreSha256": "08bdef7086833c214d46fbb3ee6711650af1ca4f6daf625e4adafaccf77e94ba",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A281:Z350",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "0f39b39f48cf354c698c0865604eee7fbd82d030cee0073be47ae96fe7dceb25",
+      "restoreSha256": "0f39b39f48cf354c698c0865604eee7fbd82d030cee0073be47ae96fe7dceb25",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A351:Z420",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "9bfc66382ac1f94c5db6363b22e1f638e892b596a1fc315e8f5665bce9e13a96",
+      "restoreSha256": "9bfc66382ac1f94c5db6363b22e1f638e892b596a1fc315e8f5665bce9e13a96",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A421:Z490",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "797034b4438d9c2deac8aa1992e69dee4f5d411b165acbc496b4562c3a455dbb",
+      "restoreSha256": "797034b4438d9c2deac8aa1992e69dee4f5d411b165acbc496b4562c3a455dbb",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A491:Z560",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "dffdb58391543771eeacf801778a98110e90068b208a6113225bf352cf2b6dac",
+      "restoreSha256": "dffdb58391543771eeacf801778a98110e90068b208a6113225bf352cf2b6dac",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A561:Z630",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "d79046944df4db5c3f3e4132a232c96c49fe81e05a404a09db7a303ad14fb113",
+      "restoreSha256": "d79046944df4db5c3f3e4132a232c96c49fe81e05a404a09db7a303ad14fb113",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A631:Z700",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "e0f3dd8d17d475c85853572983dae7761fa73d4bb20e404a78ff894df1aae8ef",
+      "restoreSha256": "e0f3dd8d17d475c85853572983dae7761fa73d4bb20e404a78ff894df1aae8ef",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A701:Z770",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "5dcd002186e0026854880d385e38f16dfba36f75558457b0ec32945a0a19c3dc",
+      "restoreSha256": "5dcd002186e0026854880d385e38f16dfba36f75558457b0ec32945a0a19c3dc",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A771:Z840",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "34b8bc6a9afeaf57711b995b47f99b703479de2d8024c5bd1c2771533cba9eee",
+      "restoreSha256": "34b8bc6a9afeaf57711b995b47f99b703479de2d8024c5bd1c2771533cba9eee",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A841:Z910",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "5370aeb64edbf592b1cc76990a6c45fd4a260e32f709d90dfc7a119f26e6857f",
+      "restoreSha256": "5370aeb64edbf592b1cc76990a6c45fd4a260e32f709d90dfc7a119f26e6857f",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A911:Z980",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "3de1b1628e294fd403da113788890999b44d3593e21be21b3c6c996d0e0d70c4",
+      "restoreSha256": "3de1b1628e294fd403da113788890999b44d3593e21be21b3c6c996d0e0d70c4",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A981:Z1050",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "f3582b14893efcec7699980889e29c3c6a2fd807939ab30a341da60cc31c6a5b",
+      "restoreSha256": "f3582b14893efcec7699980889e29c3c6a2fd807939ab30a341da60cc31c6a5b",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A1051:Z1120",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "6fc81edf2537e6e78fcf8cf6bb67a4328e080a96360f33050b17cc0cb20b3230",
+      "restoreSha256": "6fc81edf2537e6e78fcf8cf6bb67a4328e080a96360f33050b17cc0cb20b3230",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A1121:Z1190",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "1721b79b15f53e61af28e39589c1a190b5bcbe1f5c7625e25f8c33a717198889",
+      "restoreSha256": "1721b79b15f53e61af28e39589c1a190b5bcbe1f5c7625e25f8c33a717198889",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A1191:Z1260",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "22bdd3fc6dd236f9dec0e25ff307f05e4512f8b10d7c78b03aa170e001fa5713",
+      "restoreSha256": "22bdd3fc6dd236f9dec0e25ff307f05e4512f8b10d7c78b03aa170e001fa5713",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A1261:Z1330",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "8eecf8769a964e88808bfe41a253d96219ca624500a5b360fc600d34e04aa7a2",
+      "restoreSha256": "8eecf8769a964e88808bfe41a253d96219ca624500a5b360fc600d34e04aa7a2",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A1331:Z1400",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "3787f66b42a835732417d7e438a90cf27ad9970f7031c2600fbf1fa694fa66fb",
+      "restoreSha256": "3787f66b42a835732417d7e438a90cf27ad9970f7031c2600fbf1fa694fa66fb",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A1401:Z1470",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "8f6cffc3c35a28186441826318673ebfd18c06e0e9a2dce39c2dbf85bd3d2dca",
+      "restoreSha256": "8f6cffc3c35a28186441826318673ebfd18c06e0e9a2dce39c2dbf85bd3d2dca",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A1471:Z1540",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "30f1ec0003e74e67e16c2ad08bfd7d7d5b1407945bc8b603b8bf12ae7e60ad53",
+      "restoreSha256": "30f1ec0003e74e67e16c2ad08bfd7d7d5b1407945bc8b603b8bf12ae7e60ad53",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A1541:Z1610",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "b75bfa491292839a675c2250c9c64e8fb6f33c94f229a6515817407b03b935cc",
+      "restoreSha256": "b75bfa491292839a675c2250c9c64e8fb6f33c94f229a6515817407b03b935cc",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A1611:Z1680",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "7c2a317d973b24ef68b3397364e7e4afa72ed685736482ff58746d23272949e4",
+      "restoreSha256": "7c2a317d973b24ef68b3397364e7e4afa72ed685736482ff58746d23272949e4",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A1681:Z1750",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "464e5c7803e2c94f17686ef3efe49ccb02c70f0b85165dc82265812662fe8d81",
+      "restoreSha256": "464e5c7803e2c94f17686ef3efe49ccb02c70f0b85165dc82265812662fe8d81",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A1751:Z1820",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "316a095a048b01e99ffd9e1f2abb70a9a661caf2ac073a713347f2e595b13e06",
+      "restoreSha256": "316a095a048b01e99ffd9e1f2abb70a9a661caf2ac073a713347f2e595b13e06",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A1821:Z1890",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "35593789f2a597889cb06598725d3673d3031c5566dfdc1c3ca2ae9e00efe785",
+      "restoreSha256": "35593789f2a597889cb06598725d3673d3031c5566dfdc1c3ca2ae9e00efe785",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A1891:Z1960",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "847f5eec20661090f2bc14d7104664128aa33da0f7873f14b04a0e4b0fc3bcf3",
+      "restoreSha256": "847f5eec20661090f2bc14d7104664128aa33da0f7873f14b04a0e4b0fc3bcf3",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A1961:Z2030",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "eb6cade19c6991e04c3eecebd33b30b674d3257daea01b36e2cc69d5678dd874",
+      "restoreSha256": "eb6cade19c6991e04c3eecebd33b30b674d3257daea01b36e2cc69d5678dd874",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A2031:Z2100",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "a5909b48984a72074afdb3768bac602599eb1b5581e1b67f70afba5b9cc1c0d1",
+      "restoreSha256": "a5909b48984a72074afdb3768bac602599eb1b5581e1b67f70afba5b9cc1c0d1",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A2101:Z2170",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "b53fabdd54a8a34163bfa9a9a79abf01a6d53ec7302bcefcd36fc24f0482713d",
+      "restoreSha256": "b53fabdd54a8a34163bfa9a9a79abf01a6d53ec7302bcefcd36fc24f0482713d",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A2171:Z2240",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "b566fd43d839f31d12659360622a9020601c4ab94b9c59a331c24d7711dd5763",
+      "restoreSha256": "b566fd43d839f31d12659360622a9020601c4ab94b9c59a331c24d7711dd5763",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A2241:Z2310",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "dc57be9a06ac9a3eef4aae12867cf0db1cda50bad239840d8c404575b9d8f5f3",
+      "restoreSha256": "dc57be9a06ac9a3eef4aae12867cf0db1cda50bad239840d8c404575b9d8f5f3",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A2311:Z2380",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "6a9f20e756d6c71dc2064ddcd0ecae0ff708f13af8e3a1e326c0745ff2f35979",
+      "restoreSha256": "6a9f20e756d6c71dc2064ddcd0ecae0ff708f13af8e3a1e326c0745ff2f35979",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A2381:Z2450",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "f9af678e80012f206d2e02c2decc492fff9d968aa2fd6e073284ecd5bfc795e1",
+      "restoreSha256": "f9af678e80012f206d2e02c2decc492fff9d968aa2fd6e073284ecd5bfc795e1",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A2451:Z2520",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "3ca48906f1fc8d34773c37d11fb890405a4e9a3eab51ec789888cb9c82ec9bef",
+      "restoreSha256": "3ca48906f1fc8d34773c37d11fb890405a4e9a3eab51ec789888cb9c82ec9bef",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A2521:Z2590",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "9a17725fe072874fad6367a0f71bc35c2b5959c56dfedbcfc9c0c1d95fd35b7e",
+      "restoreSha256": "9a17725fe072874fad6367a0f71bc35c2b5959c56dfedbcfc9c0c1d95fd35b7e",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A2591:Z2660",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "ce10a0b60ab45a0c82fa327f3c49a1a49a493be07fa53cae0cde2a526fda8f1c",
+      "restoreSha256": "ce10a0b60ab45a0c82fa327f3c49a1a49a493be07fa53cae0cde2a526fda8f1c",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A2661:Z2730",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "1aaa59e189dbcc14ba11e0ff8009863961fae15596ed89eabbef6562f667674c",
+      "restoreSha256": "1aaa59e189dbcc14ba11e0ff8009863961fae15596ed89eabbef6562f667674c",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A2731:Z2765",
+      "snapshotRows": 35,
+      "restoreRows": 35,
+      "snapshotSha256": "2ce9bec7523e57665af7da4005e90e974ef2f385acc3f1c642dfda33ed4a317d",
+      "restoreSha256": "2ce9bec7523e57665af7da4005e90e974ef2f385acc3f1c642dfda33ed4a317d",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A2766:Z2800",
+      "snapshotRows": 35,
+      "restoreRows": 35,
+      "snapshotSha256": "ad3b56f7af06c64a415b03c5b49b35e4df5bcb3da8040b7cad7114bea022660c",
+      "restoreSha256": "ad3b56f7af06c64a415b03c5b49b35e4df5bcb3da8040b7cad7114bea022660c",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A2801:Z2870",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "c2dea47fa568b60a5e52c1fab7ef2ec3b78ec91900334e1ed0e2dfb1b60b27d8",
+      "restoreSha256": "c2dea47fa568b60a5e52c1fab7ef2ec3b78ec91900334e1ed0e2dfb1b60b27d8",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A2871:Z2940",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "5d83f3eae0a8f7a3a6ac244d8ff5b38ad58eb32e3f268d330b333fc6c61b41f6",
+      "restoreSha256": "5d83f3eae0a8f7a3a6ac244d8ff5b38ad58eb32e3f268d330b333fc6c61b41f6",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A2941:Z3010",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "f0801b283d511c5273107a7757e3fe09dea38b5c608cff3543ff1b051ed83bb4",
+      "restoreSha256": "f0801b283d511c5273107a7757e3fe09dea38b5c608cff3543ff1b051ed83bb4",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A3011:Z3080",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "c859506ede0a695aae85c6d07b4170accaaf9255356c3382b7b773c3aa381356",
+      "restoreSha256": "c859506ede0a695aae85c6d07b4170accaaf9255356c3382b7b773c3aa381356",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A3081:Z3150",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "666cc6061e422abde42ec7071b3cb39a7711c7100fef9a910673569c5e48898d",
+      "restoreSha256": "666cc6061e422abde42ec7071b3cb39a7711c7100fef9a910673569c5e48898d",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A3151:Z3220",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "00d5bda0dd9ff086aba877c34a6bfc3b4ad3aea30fd3902792a4ddd848af7278",
+      "restoreSha256": "00d5bda0dd9ff086aba877c34a6bfc3b4ad3aea30fd3902792a4ddd848af7278",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A3221:Z3290",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "7d8df08caecc542f33ee36adae197d7260caf5605a04483ed305d29293bf602d",
+      "restoreSha256": "7d8df08caecc542f33ee36adae197d7260caf5605a04483ed305d29293bf602d",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A3291:Z3360",
+      "snapshotRows": 70,
+      "restoreRows": 70,
+      "snapshotSha256": "fe6f412757fb6a223c77565d0c54759da0926f3bfc127d83dbaad836aba1dffc",
+      "restoreSha256": "fe6f412757fb6a223c77565d0c54759da0926f3bfc127d83dbaad836aba1dffc",
+      "equal": true
+    },
+    {
+      "sheet": "V3_SessionEvents",
+      "range": "A3361:Z3407",
+      "snapshotRows": 47,
+      "restoreRows": 47,
+      "snapshotSha256": "013793361e7f547ab358653d6020b30e7834a127ab22ada1da9da9af2d22a231",
+      "restoreSha256": "013793361e7f547ab358653d6020b30e7834a127ab22ada1da9da9af2d22a231",
+      "equal": true
+    },
+    {
+      "sheet": "R1_CaseOwners",
+      "range": "A1:Z1000",
+      "snapshotRows": 2,
+      "restoreRows": 2,
+      "snapshotSha256": "ee655a436c472fa29923dca5623f74e30e2b3d07ad0987f04971b93ae7d8b4dd",
+      "restoreSha256": "ee655a436c472fa29923dca5623f74e30e2b3d07ad0987f04971b93ae7d8b4dd",
+      "equal": true
+    },
+    {
+      "sheet": "R1_Operations",
+      "range": "A1:Z1000",
+      "snapshotRows": 103,
+      "restoreRows": 103,
+      "snapshotSha256": "2c9d915b159b71a99d81d0b87b62a59d3e921763ac8daa73d01d86a62328032f",
+      "restoreSha256": "2c9d915b159b71a99d81d0b87b62a59d3e921763ac8daa73d01d86a62328032f",
+      "equal": true
+    },
+    {
+      "sheet": "R1_DraftOwners",
+      "range": "A1:Z1000",
+      "snapshotRows": 1,
+      "restoreRows": 1,
+      "snapshotSha256": "1fe2cf0e971459f179cd24627dc35d4292f208b980d2fc65c5eb05bc4f6a410c",
+      "restoreSha256": "1fe2cf0e971459f179cd24627dc35d4292f208b980d2fc65c5eb05bc4f6a410c",
+      "equal": true
+    },
+    {
+      "sheet": "R1_DraftEvents",
+      "range": "A1:Z1000",
+      "snapshotRows": 673,
+      "restoreRows": 673,
+      "snapshotSha256": "9e48eea7e6b25d3aa13aeb2f046d7b98e1dd4014f33b0a370a1bc171821a5fb7",
+      "restoreSha256": "9e48eea7e6b25d3aa13aeb2f046d7b98e1dd4014f33b0a370a1bc171821a5fb7",
+      "equal": true
+    }
+  ],
+  "crfRows": 51,
+  "auditRows": 51,
+  "operationRows": 102,
+  "crfRowsVerified": 51,
+  "operationsVerified": 102,
+  "registry901InSnapshot": true,
+  "registry902InSnapshot": false,
+  "runtimeAttached": false,
+  "oldSessionLiveRevocationTested": false,
+  "attachmentFilesRestoreTested": false,
+  "formalPassDelta": 0
+}

@@ -1,0 +1,174 @@
+{
+  "caseId": "JUOG-902",
+  "visit": "30d",
+  "version": 1,
+  "uuid": "dd35bd77-2746-40c0-b896-c5a0a003661e",
+  "performed": "実施しなかった",
+  "plannedDate": "2026-03-10",
+  "actualDate": null,
+  "reportedVisitDate": "2026-04-09",
+  "certifiedAuditUi": "Version 1 / UUID dd35bd77-2746-40c0-b896-c5a0a003661e / 監査一致",
+  "observedStaging": "SAVE_PENDING; same canonical UUID recovered twice after ASSERTION_RECONFIRMATION_REQUIRED; no new send",
+  "bodyAuditLinked": true,
+  "operationSequence": [
+    {
+      "kind": "INTENT",
+      "uuid": "dd35bd77-2746-40c0-b896-c5a0a003661e",
+      "at": "2026-12-06T00:30:07.792Z"
+    },
+    {
+      "kind": "COMMIT",
+      "uuid": "dd35bd77-2746-40c0-b896-c5a0a003661e",
+      "at": "2026-12-06T00:33:14.402Z"
+    }
+  ],
+  "operationDigestsMatch": true,
+  "rangeDiff": [
+    {
+      "range": "CRF_90d!A1:CO35",
+      "previousRowsUnchanged": true,
+      "added": 0,
+      "beforeSha256": "cd457dfc2768a5e4527858342af25de994818e44a24459495372943bd8cb0d3a",
+      "afterSha256": "cd457dfc2768a5e4527858342af25de994818e44a24459495372943bd8cb0d3a"
+    },
+    {
+      "range": "CRF_Followup!A1:DE60",
+      "previousRowsUnchanged": true,
+      "added": 0,
+      "beforeSha256": "dc2bf35c1df465e0ba891818694c3a8ab26d644d47e7accb4572b193e0ad8d8c",
+      "afterSha256": "dc2bf35c1df465e0ba891818694c3a8ab26d644d47e7accb4572b193e0ad8d8c"
+    },
+    {
+      "range": "CRFSubmissionAudit!A1:Z75",
+      "previousRowsUnchanged": true,
+      "added": 1,
+      "beforeSha256": "1a450468ef295a0b6d8a7ee7c3df4429fb198ee9d6fa9030051a280367fcc8ed",
+      "afterSha256": "9434a740f1ef72dd6fbb46a0eb4d3151ce112105d92d7ed87b60a84d9e9b2230"
+    },
+    {
+      "range": "'R1_Operations'!A1:Z120",
+      "previousRowsUnchanged": true,
+      "added": 2,
+      "beforeSha256": "2c9d915b159b71a99d81d0b87b62a59d3e921763ac8daa73d01d86a62328032f",
+      "afterSha256": "271735b5bba8122793ff64b9b51b91f4c6ea75f7029b0555b787730b76a040b9"
+    },
+    {
+      "range": "CRF_30d!A1:FN18",
+      "previousRowsUnchanged": true,
+      "added": 1,
+      "beforeSha256": "0bc21ec0575c6e9daba58d5aa25125f3fac36ea14c910d6dfff2717c79bb7528",
+      "afterSha256": "469189463ab4e146cf1525cb1f1310ff404a467a6c31d4f475f6ceb067be86be"
+    }
+  ],
+  "followupReferences": [
+    {
+      "visit": "90d",
+      "atUtc": "2026-12-06T00:35:26.549Z",
+      "source30dVersion": 1,
+      "scheduledDate": "2026-03-10",
+      "dateReadOnly": true,
+      "actualSurgeryDateShown": false
+    },
+    {
+      "visit": "6m",
+      "atUtc": "2026-12-06T00:38:58.110Z",
+      "source30dVersion": 1,
+      "scheduledDate": "2026-03-10",
+      "evaluationTarget": "2026-09-10",
+      "dateReadOnly": true
+    },
+    {
+      "visit": "9m",
+      "atUtc": "2026-12-06T00:39:08.694Z",
+      "source30dVersion": 1,
+      "scheduledDate": "2026-03-10",
+      "evaluationTarget": "2026-12-10",
+      "dateReadOnly": true
+    },
+    {
+      "visit": "12m",
+      "atUtc": "2026-12-06T00:39:56.310Z",
+      "source30dVersion": 1,
+      "scheduledDate": "2026-03-10",
+      "evaluationTarget": "2027-03-10",
+      "dateReadOnly": true
+    },
+    {
+      "visit": "15m",
+      "atUtc": "2026-12-06T00:39:28.946Z",
+      "source30dVersion": 1,
+      "scheduledDate": "2026-03-10",
+      "evaluationTarget": "2027-06-10",
+      "dateReadOnly": true
+    },
+    {
+      "visit": "18m",
+      "atUtc": "2026-12-06T00:39:47.933Z",
+      "source30dVersion": 1,
+      "scheduledDate": "2026-03-10",
+      "evaluationTarget": "2027-09-10",
+      "dateReadOnly": true
+    },
+    {
+      "visit": "21m",
+      "atUtc": "2026-12-06T00:40:09.431Z",
+      "source30dVersion": 1,
+      "scheduledDate": "2026-03-10",
+      "evaluationTarget": "2027-12-10",
+      "dateReadOnly": true
+    },
+    {
+      "visit": "24m",
+      "atUtc": "2026-12-06T00:41:00.373Z",
+      "source30dVersion": 1,
+      "scheduledDate": "2026-03-10",
+      "evaluationTarget": "2028-03-10",
+      "dateReadOnly": true
+    }
+  ],
+  "formalPassDelta": 0,
+  "execution": {
+    "formalSaveAnd90d": "ordinary Edge manual UI",
+    "scheduledFollowupVisits": "parameterized ordinary Edge UI control; not Playwright",
+    "automatedPriorityPlaywright": {
+      "configured": 9,
+      "authenticatedExecuted": 0,
+      "edgeCdp": "timeout",
+      "chromium": "Google rejected the controlled browser"
+    }
+  },
+  "caseSwitchReadback": {
+    "atUtc": "2026-12-06T00:41:48.144Z",
+    "caseId": "JUOG-901",
+    "prior902ScheduledDateCleared": true,
+    "source30dVersion": 8,
+    "actualSurgeryDate": "2026-01-10"
+  },
+  "postReferenceReadback": [
+    {
+      "range": "CRF_90d!A1:CO35",
+      "unchangedSinceFormalSave": true,
+      "sha256": "cd457dfc2768a5e4527858342af25de994818e44a24459495372943bd8cb0d3a"
+    },
+    {
+      "range": "CRF_Followup!A1:DE60",
+      "unchangedSinceFormalSave": true,
+      "sha256": "dc2bf35c1df465e0ba891818694c3a8ab26d644d47e7accb4572b193e0ad8d8c"
+    },
+    {
+      "range": "CRFSubmissionAudit!A1:Z75",
+      "unchangedSinceFormalSave": true,
+      "sha256": "9434a740f1ef72dd6fbb46a0eb4d3151ce112105d92d7ed87b60a84d9e9b2230"
+    },
+    {
+      "range": "'R1_Operations'!A1:Z120",
+      "unchangedSinceFormalSave": true,
+      "sha256": "271735b5bba8122793ff64b9b51b91f4c6ea75f7029b0555b787730b76a040b9"
+    },
+    {
+      "range": "CRF_30d!A1:FN18",
+      "unchangedSinceFormalSave": true,
+      "sha256": "469189463ab4e146cf1525cb1f1310ff404a467a6c31d4f475f6ceb067be86be"
+    }
+  ]
+}

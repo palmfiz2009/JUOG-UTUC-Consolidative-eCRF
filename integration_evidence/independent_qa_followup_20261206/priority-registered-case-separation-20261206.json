@@ -1,0 +1,48 @@
+{
+  "atUtc": "2026-12-06T00:19:45.956Z",
+  "environment": "TEST01",
+  "cases": [
+    {
+      "id": "JUOG-901",
+      "registry": "ACTIVE",
+      "priorSource30dVersion": 8,
+      "actualSurgeryDate": "2026-01-10"
+    },
+    {
+      "id": "JUOG-902",
+      "registry": "ACTIVE",
+      "ownerRowReadback": true,
+      "source30dAbsentBeforeFormalSave": true
+    }
+  ],
+  "form": "followup shared 6–24m",
+  "switchNotice": "JUOG登録番号が変更されています。『既存情報を取得』をもう一度押してください。",
+  "serverResult": "周術期・30日CRFがまだ保存されていません。手術情報は手入力してください。",
+  "priorReferenceHidden": true,
+  "priorActualDateHidden": true,
+  "followupBlockedWithoutConfirmed30d": true,
+  "formalPassDelta": 0,
+  "reverseSwitch": {
+    "atUtc": "2026-12-06T00:41:48.144Z",
+    "caseId": "JUOG-901",
+    "prior902ScheduledDateCleared": true,
+    "source30dVersion": 8,
+    "actualSurgeryDate": "2026-01-10"
+  },
+  "after902Saved": {
+    "source30dVersion": 1,
+    "plannedDate": "2026-03-10",
+    "observedVisits": [
+      "90d",
+      "6m",
+      "9m",
+      "12m",
+      "15m",
+      "18m",
+      "21m",
+      "24m"
+    ],
+    "actualDateFrom901NotReused": true
+  },
+  "preservedExistingBusinessRows": true
+}
