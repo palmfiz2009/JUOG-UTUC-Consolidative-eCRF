@@ -5,10 +5,12 @@ browser-local patient store, background thread, legacy URL or automatic retry.
 """
 from copy import deepcopy
 from datetime import date, datetime
+from decimal import Decimal
 from fnmatch import fnmatchcase
 import hashlib
 import json
 from pathlib import Path
+import re
 import time
 import uuid
 
@@ -101,6 +103,53 @@ def acknowledge(slot, op, response):
     slot.update(saved=deepcopy(op['data']), revision=r['revision'], status='saved')
     slot.pop('pending', None)
     return True
+
+
+def draft_response_matches(response, query, principal, *, saving=False):
+    """Check audit-event bindings as well as the signed response's generic ACL."""
+    if (response.get('user_id') != principal or response.get('role') != 'facility'
+            or response.get('facility_code') != query['facility_code'] or not _read_ok(response, query)):
+        return False
+    key, version = response['record_key'], response['record_version']
+    seen = set()
+    for section, event in response['sections'].items():
+        op_id = event.get('operation_id')
+        if (event.get('action') != 'SECTION_SAVE' or event.get('key') != key
+                or type(event.get('record_version')) is not int or event['record_version'] != version
+                or event.get('actor') != principal or event.get('section') != section
+                or not isinstance(op_id, str) or not re.fullmatch(r'[-a-zA-Z0-9]{16,80}', op_id)
+                or op_id in seen
+                or event.get('digest') != _draft_event_digest(event['data'])):
+            return False
+        seen.add(op_id)
+    if not saving:
+        return True
+    return (type(response.get('existing')) is bool
+            and response.get('receipt') == response['sections'].get(query['section'])
+            and acknowledge({}, query, response))
+
+
+def _draft_event_digest(data):
+    """Hash using GAS's JSON number spelling and UTF-16 object-key order."""
+    def encode(value):
+        if isinstance(value, dict):
+            keys = sorted(value, key=lambda key: key.encode('utf-16-be', errors='surrogatepass'))
+            return '{' + ','.join(encode(key) + ':' + encode(value[key]) for key in keys) + '}'
+        if isinstance(value, list):
+            return '[' + ','.join(map(encode, value)) + ']'
+        if type(value) in (int, float):
+            number = float(value)
+            if number == 0:
+                return '0'
+            text = repr(number)
+            if 1e-6 <= abs(number) < 1e21:
+                decimal = format(Decimal(text), 'f')
+                return decimal.rstrip('0').rstrip('.') if '.' in decimal else decimal
+            mantissa, exponent = text.split('e')
+            return mantissa.removesuffix('.0') + 'e' + format(int(exponent), '+d')
+        return json.dumps(value, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+
+    return hashlib.sha256(encode(data).encode()).hexdigest()
 
 
 def _identity(st):
@@ -273,7 +322,13 @@ def reconcile_pending_once(st, slot, query, identity):
         if _identity(st) != identity or not _read_ok(result, query):
             return False
         receipt = result['sections'].get(op['section'])
-        return acknowledge(slot, op, dict(result, receipt=receipt))
+        if receipt is None:
+            return False
+        confirmed = acknowledge(slot, op, dict(result, receipt=receipt))
+        if not confirmed:
+            st.session_state.setdefault('_integration_draft_integrity_blocks',set()).add(
+                (query['registration_id'],query['crf_type']))
+        return confirmed
     except Exception:
         return False
 

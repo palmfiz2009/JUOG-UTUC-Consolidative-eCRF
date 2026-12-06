@@ -86,11 +86,13 @@ function juogPr15Entry_(envelope,c){
   return {ok:false,error:'LOCK_TIMEOUT'};
  }
  const acquired=Date.now();
- let verifying=null,verified=null,authorized=null,outcome='TRANSACTION_UNCONFIRMED';
+ const sessionMetrics={reads:0,sheet_ms:0,rows:0,hashed_rows:0,scan_ms:0,guards:0,expiry_kind:null};
+ let verifying=null,verified=null,authorized=null,outcome='TRANSACTION_UNCONFIRMED',route=null,assertionExpires=null;
  try{
   verifying=Date.now();
   const auth=juogV3DecodeBridge_(envelope,c);
   verified=Date.now();
+  assertionExpires=auth.expires*1000;
   let a=auth.request.action,p=auth.request.payload;
   const canonicalRetry=a==='recovery_retry';
   if(!p||typeof p!=='object'||Array.isArray(p))throw Error('REQUEST_INVALID');
@@ -98,9 +100,10 @@ function juogPr15Entry_(envelope,c){
   const staged=p.staged_save===true;
   const allowed=['ui_context','session_revoke','backend_info','validate','get_crf_linkage','save_crf','save_draft','get_draft','delete_draft','read_crf','request_status','recovery_status','recovery_retry','get_sections','save_section'];
   if(!allowed.includes(a))throw Error('ROUTE_DENIED');
+  route=a;
   const ss=pr15WorkbookHandles_(SpreadsheetApp.openById(c.spreadsheetId)),who=juogV3ReadIndividualAcl_(ss,auth.principal.issuer,auth.principal.subject);
   JUOG_PR15_WORKBOOK_={id:c.spreadsheetId,ss};
-  const gate=juogSessionGateB2_(ss,c,auth,who);
+  const gate=juogSessionGateB2_(ss,c,auth,who,sessionMetrics);
   const bind=r=>{
    outcome=r.ok===true?'OK':(['AUTH_EXPIRED','AUTH_INVALID','SESSION_INVALID','SESSION_REVOKED','ACL_DENIED',
     'ACL_CHANGED','LOCK_TIMEOUT','SAVE_PENDING','VERSION_CONFLICT','SUBMISSION_ID_CONFLICT',
@@ -127,7 +130,7 @@ function juogPr15Entry_(envelope,c){
   if(a==='get_sections'||a==='save_section'){
    const dk=[q.registration_id,q.crf_type,q.visit].join('|');
    if(history.some(e=>e.kind==='INTENT'&&e.key===dk&&!history.some(x=>x.uuid===e.uuid&&x.kind==='COMMIT')))throw Error('PENDING_OPERATION');
-   return respond(pr15SectionDraft_(ss,who,q,a,JUOG_PR15_GUARD_));
+   return respond(Object.assign(pr15SectionDraft_(ss,who,q,a,JUOG_PR15_GUARD_),{user_id:who.id}));
   }
   if(a==='request_status'){
    const matches=history.filter(e=>e.uuid===p.submission_id);
@@ -230,6 +233,6 @@ function juogPr15Entry_(envelope,c){
   const released=Date.now();
   pr15GasTrace_({trace,arrived_ms:arrived,waiting_ms:waiting,acquired_ms:acquired,verifying_ms:verifying,
    verified_ms:verified,authorized_ms:authorized,released_ms:released,returned_ms:Date.now(),
-   held_ms:released-acquired,outcome});
+   held_ms:released-acquired,outcome,route,assertion_expires_ms:assertionExpires,session:sessionMetrics});
  }
 }

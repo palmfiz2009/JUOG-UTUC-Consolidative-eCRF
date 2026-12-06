@@ -256,6 +256,17 @@ def _call_locked(st,action,payload=None,timeout=20,required_actor=None):
         if st.session_state.get('_assertion_recheck_required') and action not in {'ui_context','session_revoke'}:
             return {'ok':False,'error':'ASSERTION_RECONFIRMATION_REQUIRED'}
         p=copy.deepcopy(payload or {})
+        blocked_drafts = st.session_state.get('_integration_draft_integrity_blocks', set())
+        target = p.get('payload',{}) if action=='save_crf' else p
+        if action in {'save_crf','recovery_retry','delete_draft'} and (
+            target.get('registration_id'),target.get('crf_type')
+        ) in blocked_drafts:
+            return {'ok':False,'error':'DRAFT_INTEGRITY_MISMATCH'}
+        if action in {'get_sections','save_section'}:
+            principal = st.session_state.get('_integration_bound_principal')
+            if (not isinstance(principal,tuple) or len(principal)!=3
+                    or principal[:2]!=(actor,c['generation']) or p.get('facility_code')!='TEST01'):
+                return {'ok':False,'error':'ACL_RESPONSE_MISMATCH'}
         if action == 'save_section':
             from isolated_privacy import redact_draft_identifiers
             if redact_draft_identifiers(p.get('data', {})) != p.get('data', {}):
@@ -320,12 +331,26 @@ def _call_locked(st,action,payload=None,timeout=20,required_actor=None):
                 st.session_state['_recovery_blocks_new'] = True
 
         if r.get('ok') is True:
+            if action in {'get_sections','save_section'}:
+                from isolated_autosave_ui import draft_response_matches
+                if (r.get('spreadsheet_id')!=SHEET or r.get('script_id')!=SCRIPT
+                        or r.get('integration_stage')!=STAGE or r.get('generation')!=c['generation']
+                        or actor_key(st)!=actor or st.session_state.get('_integration_bound_principal')!=principal
+                        or not draft_response_matches(r,p,principal[2],saving=action=='save_section')):
+                    st.session_state.setdefault('_integration_draft_integrity_blocks',set()).add(
+                        (p.get('registration_id'),p.get('crf_type')))
+                    return {'ok':False,'error':'DRAFT_INTEGRITY_MISMATCH'}
             if (r.get('spreadsheet_id')!=SHEET or r.get('script_id')!=SCRIPT or
                 r.get('integration_stage')!=STAGE or r.get('generation')!=c['generation']):
                 raise PermissionError('RESPONSE_BINDING_MISMATCH')
             if action!='session_revoke' and (r.get('role')!='facility' or r.get('facility_code')!='TEST01'):
                 raise PermissionError('ACL_RESPONSE_MISMATCH')
             if action=='ui_context' and r.get('business_writes_allowed') is True:
+                user_id=r.get('user_id')
+                if isinstance(user_id,str) and user_id.strip() and r.get('facilities')==['TEST01']:
+                    st.session_state['_integration_bound_principal']=(actor,c['generation'],user_id)
+                else:
+                    st.session_state.pop('_integration_bound_principal',None)
                 st.session_state.pop('_assertion_recheck_required',None)
             if action=='validate':
                 versions=r.get('record_versions')

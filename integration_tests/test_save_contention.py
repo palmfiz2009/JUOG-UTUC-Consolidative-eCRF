@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import sys
 import threading
 import unittest
 from types import SimpleNamespace
@@ -23,6 +24,7 @@ class SaveContentionTests(unittest.TestCase):
         self.st.session_state.update(
             _integration_edit_subject='JUOG-999',
             _integration_versions={self.body['record_key']: 0},
+            _integration_bound_principal=('offline-actor','offline','offline-user'),
         )
         self.config = {'url': 'offline', 'generation': 'offline'}
         self.binding = {
@@ -30,6 +32,7 @@ class SaveContentionTests(unittest.TestCase):
             'integration_stage': adapter.STAGE, 'generation': 'offline',
             'role': 'facility', 'facility_code': 'TEST01',
         }
+        self.query = {k: self.body[k] for k in ('registration_id','facility_code','crf_type','visit')}
         for mock in (
             patch.object(adapter, 'context', return_value=(object(), self.config)),
             patch.object(adapter, 'actor_key', return_value='offline-actor'),
@@ -42,7 +45,7 @@ class SaveContentionTests(unittest.TestCase):
         with patch.object(adapter, '_request', side_effect=[
             TimeoutError(), {**self.binding, 'ok': True, 'business_writes_allowed': True}
         ]) as transport:
-            self.assertEqual(adapter.call(self.st, 'save_section')['error'], 'RESULT_UNCONFIRMED')
+            self.assertEqual(adapter.call(self.st, 'save_section', self.query)['error'], 'RESULT_UNCONFIRMED')
             self.assertTrue(adapter.call(self.st, 'ui_context')['ok'])
         self.assertEqual([c.args[0] for c in transport.call_args_list], ['save_section', 'ui_context'])
 
@@ -61,7 +64,7 @@ class SaveContentionTests(unittest.TestCase):
             thread.start()
             try:
                 self.assertTrue(active.wait(5))
-                self.assertEqual(adapter.call(self.st, 'save_section')['error'], 'DRAFT_DEFERRED')
+                self.assertEqual(adapter.call(self.st, 'save_section', self.query)['error'], 'DRAFT_DEFERRED')
                 transport.assert_called_once()
             finally:
                 release.set()
@@ -93,6 +96,53 @@ class SaveContentionTests(unittest.TestCase):
             submitted = c.args[3]
             self.assertEqual(submitted['submission_id'], self.body['submission_id'])
             self.assertNotIn('payload', submitted)
+
+    def test_draft_recovery_integrity_blocks_confirmation_and_following_writes(self):
+        if 'streamlit' not in sys.modules:
+            sys.modules['streamlit'] = SimpleNamespace(fragment=lambda **_: lambda f: f)
+            self.addCleanup(sys.modules.pop,'streamlit',None)
+        from isolated_autosave_ui import canonical, reconcile_pending_once
+
+        op = {**self.query, 'section':'1', 'record_version':0, 'expected_revision':0,
+              'operation_id':'offline-draft-operation', 'data':{}}
+        event = {'action':'SECTION_SAVE','key':self.body['record_key'], 'record_version':0,
+                 'section':'1', 'revision':1, 'operation_id':op['operation_id'],'data':{},
+                 'actor':'offline-user', 'digest':hashlib.sha256(canonical({}).encode()).hexdigest()}
+        response = {**self.binding, 'ok':True, 'audit_verified':True, 'record_version':0,
+                    'record_key':self.body['record_key'], 'user_id':'offline-user'}
+        cases = [
+            ('digest','different'), ('key','different'), ('record_version',2),
+            ('actor','another-user'), ('operation_id','other-offline-operation'),
+        ]
+        fixtures = [{**response,'sections':{'1':{**event,k:v}}} for k,v in cases]
+        fixtures += [
+            {**response,'sections':{'1':event}, 'facility_code':'OTHER'},
+            {**response,'sections':{'1':event}, 'user_id':'another-user'},
+        ]
+        for reply in fixtures:
+            with self.subTest(reply=reply):
+                self.st.session_state.pop('_integration_draft_integrity_blocks',None)
+                slot = {'status':'error', 'pending':op}
+                with patch('isolated_autosave_ui._identity',return_value='offline'), patch.object(
+                    adapter,'_request',return_value=reply
+                ) as transport:
+                    self.assertFalse(reconcile_pending_once(self.st,slot,self.query,'offline'))
+                    self.assertEqual(slot['status'],'error')
+                    self.assertEqual(slot['pending'],op)
+                    for action,payload in (
+                        ('save_crf',{'payload':self.body}),
+                        ('recovery_retry',self.query),
+                        ('delete_draft',self.query),
+                    ):
+                        self.assertEqual(adapter.call(self.st,action,payload)['error'],'DRAFT_INTEGRITY_MISMATCH')
+                    self.assertEqual([c.args[0] for c in transport.call_args_list],['get_sections'])
+        self.st.session_state.pop('_integration_draft_integrity_blocks',None)
+        slot = {'status':'error', 'pending':op}
+        with patch('isolated_autosave_ui._identity',return_value='offline'), patch.object(
+            adapter,'_request',return_value={**response,'sections':{'1':event}}
+        ):
+            self.assertTrue(reconcile_pending_once(self.st,slot,self.query,'offline'))
+            self.assertEqual(slot['status'],'saved')
 
 
 if __name__ == '__main__':
