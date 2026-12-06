@@ -52,11 +52,12 @@ function pr15SectionDraft_(ss,who,q,action,guard){
  // Request-local snapshots under the existing single-writer lock only.
  // Keep both fresh reads and every authorization guard; avoid redundant full
  // sheet scans while the same locked request has made no intervening write.
- const before=table();let current=read(before);
+ const before=table(),current=read(before);
  const response=()=>({ok:true,record_key:key,record_version:version,sections:current.state,audit_verified:true});
  if(action==='get_sections')return response();
  if(!PR15_SECTIONS_[page][q.section]||typeof q.operation_id!=='string'||!/^[-a-zA-Z0-9]{16,80}$/.test(q.operation_id)||!Number.isInteger(q.expected_revision)||q.expected_revision<0||q.record_version!==version)throw Error('DRAFT_CONFLICT');
  pr15ValidateSectionData_(page,q);
+ if(Object.keys(q.data).some(k=>!PR15_SECTIONS_[page][q.section].keys.includes(k)))throw Error('DRAFT_DATA_INVALID');
  const digest=pr15Hash_(pr15Canonical_(q.data)),same=current.events.filter(e=>e.operation_id===q.operation_id);
  if(same.length){
   const e=same[0];
@@ -66,8 +67,14 @@ function pr15SectionDraft_(ss,who,q,action,guard){
  }
  if((current.state[q.section]?.revision||0)!==q.expected_revision)throw Error('DRAFT_CONFLICT');
  const event={action:'SECTION_SAVE',key,section:q.section,actor:who.id,record_version:version,revision:q.expected_revision+1,operation_id:q.operation_id,digest,data:q.data,at:new Date().toISOString()};
- const json=JSON.stringify(event);guard();const count=before.rows.length;
- before.sh.appendRow([json,pr15Hash_(json)]);SpreadsheetApp.flush();
- const after=table();if(after.rows.length!==count+1||after.rows[count].event_json!==json||after.rows[count].digest!==pr15Hash_(json))throw Error('DRAFT_WRITE_UNCONFIRMED');
- guard();current=read(after);return Object.assign(response(),{receipt:current.state[q.section],existing:false});
+ const json=JSON.stringify(event),rowDigest=pr15Hash_(json);guard();const count=before.rows.length;
+ before.sh.appendRow([json,rowDigest]);SpreadsheetApp.flush();
+ const after=table();
+ if(after.rows.length!==count+1||after.rows[count].event_json!==json||after.rows[count].digest!==rowDigest)throw Error('DRAFT_WRITE_UNCONFIRMED');
+ // Every historical row was validated before the append. Re-read the live
+ // prefix and require byte equality rather than hashing it a second time.
+ if(before.rows.some((r,i)=>r.event_json!==after.rows[i].event_json||r.digest!==after.rows[i].digest))throw Error('DRAFT_STORE_INVALID');
+ current.state[q.section]=event;
+ // The entry point's respond() still runs the final ACL/session/owner guard.
+ return Object.assign(response(),{receipt:event,existing:false});
 }
