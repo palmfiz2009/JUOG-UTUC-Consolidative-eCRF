@@ -181,7 +181,68 @@ def _reconcile_save(st, body, expected, actor, timeout, allow_canonical_retry=Tr
     return verified
 
 
-def call(st,action,payload=None,timeout=20):
+def _draft_scope(query):
+    return tuple(query.get(key) for key in ('registration_id', 'crf_type', 'visit'))
+
+
+def draft_writes_blocked(state, query):
+    scope = _draft_scope(query)
+    blocks = state.get('_integration_draft_integrity_blocks', {})
+    if isinstance(blocks, set):
+        # Preserve any legacy block if previously populated in this process.
+        return scope[:2] in blocks
+    if scope[1:] == ('followup', 'followup'):
+        # The legacy draft row is shared across follow-up visits.
+        return any(key[:2] == scope[:2] for key in blocks)
+    return scope in blocks or (*scope[:2], None) in blocks
+
+
+def _block_draft(state, query, principal, operation):
+    blocks = state.setdefault('_integration_draft_integrity_blocks', {})
+    if isinstance(blocks, set):
+        blocks = {(case, kind, None): {None: None} for case, kind in blocks}
+        state['_integration_draft_integrity_blocks'] = blocks
+    proofs = blocks.setdefault(_draft_scope(query), {})
+    operation_id = operation['operation_id'] if operation else None
+    proofs.setdefault(operation_id, (principal, copy.deepcopy(operation)))
+
+
+def _clear_verified_draft_block(state, query, principal, operation):
+    blocks = state.get('_integration_draft_integrity_blocks', {})
+    if not isinstance(blocks, dict):
+        return
+    scope = _draft_scope(query)
+    proofs = blocks.get(scope, {})
+    operation_id = operation['operation_id']
+    if proofs.get(operation_id) == (principal, operation):
+        del proofs[operation_id]
+        if not proofs:
+            del blocks[scope]
+
+
+def _recheck_draft_blocks(state, query, principal, response):
+    from isolated_autosave_ui import classify_draft_read
+    blocks = state.get('_integration_draft_integrity_blocks', {})
+    if not isinstance(blocks, dict):
+        return True
+    confirmed = []
+    for proof in list(blocks.get(_draft_scope(query), {}).values()):
+        if proof is None:
+            continue
+        bound_principal, operation = proof
+        if operation is None or bound_principal != principal:
+            continue
+        outcome = classify_draft_read(response, operation)
+        if outcome == 'integrity_mismatch':
+            return False
+        if outcome == 'confirmed':
+            confirmed.append(operation)
+    for operation in confirmed:
+        _clear_verified_draft_block(state, query, principal, operation)
+    return True
+
+
+def call(st,action,payload=None,timeout=20,*,draft_operation=None):
     if action not in ROUTES:return {'ok':False,'error':'ROUTE_DENIED'}
     try:
         actor = actor_key(st)
@@ -223,7 +284,8 @@ def call(st,action,payload=None,timeout=20):
         _lock_holders[lock] = {'route': action, 'owner': owner}
     try:
         _timing(action,'lock_acquired',waiting)
-        return _call_locked(st, action, payload, timeout, required_actor=actor)
+        options = {'draft_operation': draft_operation} if draft_operation is not None else {}
+        return _call_locked(st, action, payload, timeout, required_actor=actor, **options)
     finally:
         with _actor_locks_guard:
             if prior is None:
@@ -236,7 +298,7 @@ def call(st,action,payload=None,timeout=20):
                              held_ms=round((time.monotonic()-started)*1000))
         _timing(action,'call_complete',started)
 
-def _call_locked(st,action,payload=None,timeout=20,required_actor=None):
+def _call_locked(st,action,payload=None,timeout=20,required_actor=None,*,draft_operation=None):
     if action not in ROUTES:return {'ok':False,'error':'ROUTE_DENIED'}
     try:
         native,c=context(st)
@@ -256,17 +318,22 @@ def _call_locked(st,action,payload=None,timeout=20,required_actor=None):
         if st.session_state.get('_assertion_recheck_required') and action not in {'ui_context','session_revoke'}:
             return {'ok':False,'error':'ASSERTION_RECONFIRMATION_REQUIRED'}
         p=copy.deepcopy(payload or {})
-        blocked_drafts = st.session_state.get('_integration_draft_integrity_blocks', set())
         target = p.get('payload',{}) if action=='save_crf' else p
-        if action in {'save_crf','recovery_retry','delete_draft'} and (
-            target.get('registration_id'),target.get('crf_type')
-        ) in blocked_drafts:
+        if action in {'save_crf','recovery_retry','save_draft','delete_draft','save_section'} and draft_writes_blocked(st.session_state, target):
             return {'ok':False,'error':'DRAFT_INTEGRITY_MISMATCH'}
         if action in {'get_sections','save_section'}:
             principal = st.session_state.get('_integration_bound_principal')
             if (not isinstance(principal,tuple) or len(principal)!=3
                     or principal[:2]!=(actor,c['generation']) or p.get('facility_code')!='TEST01'):
                 return {'ok':False,'error':'ACL_RESPONSE_MISMATCH'}
+            if action == 'save_section':
+                draft_operation = p if isinstance(p.get('operation_id'), str) else None
+            elif draft_operation is not None:
+                draft_operation = copy.deepcopy(draft_operation)
+                if (any(draft_operation.get(k) != p.get(k) for k in
+                        ('registration_id', 'facility_code', 'crf_type', 'visit'))
+                        or not isinstance(draft_operation.get('operation_id'), str)):
+                    return {'ok':False,'error':'REQUEST_INVALID'}
         if action == 'save_section':
             from isolated_privacy import redact_draft_identifiers
             if redact_draft_identifiers(p.get('data', {})) != p.get('data', {}):
@@ -332,13 +399,25 @@ def _call_locked(st,action,payload=None,timeout=20,required_actor=None):
 
         if r.get('ok') is True:
             if action in {'get_sections','save_section'}:
-                from isolated_autosave_ui import draft_response_matches
+                from isolated_autosave_ui import classify_draft_read, draft_response_error
                 if (r.get('spreadsheet_id')!=SHEET or r.get('script_id')!=SCRIPT
-                        or r.get('integration_stage')!=STAGE or r.get('generation')!=c['generation']
-                        or actor_key(st)!=actor or st.session_state.get('_integration_bound_principal')!=principal
-                        or not draft_response_matches(r,p,principal[2],saving=action=='save_section')):
-                    st.session_state.setdefault('_integration_draft_integrity_blocks',set()).add(
-                        (p.get('registration_id'),p.get('crf_type')))
+                        or r.get('integration_stage')!=STAGE or r.get('generation')!=c['generation']):
+                    failure = 'backend_binding'
+                elif actor_key(st)!=actor or st.session_state.get('_integration_bound_principal')!=principal:
+                    failure = 'principal_binding'
+                else:
+                    failure = draft_response_error(r,p,principal[2],saving=action=='save_section')
+                if not failure and action == 'get_sections' and draft_operation is not None:
+                    outcome = classify_draft_read(r, draft_operation)
+                    if outcome == 'integrity_mismatch':
+                        failure = 'operation_binding'
+                    r = {**r, 'draft_reconciliation': outcome}
+                if failure:
+                    _block_draft(st.session_state, p, principal, draft_operation)
+                    _lock_diagnostic('draft_integrity_block', route=action, reason=failure)
+                    return {'ok':False,'error':'DRAFT_INTEGRITY_MISMATCH'}
+                if action == 'get_sections' and not _recheck_draft_blocks(st.session_state, p, principal, r):
+                    _lock_diagnostic('draft_integrity_block', route=action, reason='operation_binding')
                     return {'ok':False,'error':'DRAFT_INTEGRITY_MISMATCH'}
             if (r.get('spreadsheet_id')!=SHEET or r.get('script_id')!=SCRIPT or
                 r.get('integration_stage')!=STAGE or r.get('generation')!=c['generation']):
@@ -359,6 +438,10 @@ def _call_locked(st,action,payload=None,timeout=20,required_actor=None):
                 # Preserve observed versions until explicit subject validation is repeated.
                 observed=st.session_state.setdefault('_integration_versions',{})
                 for key,value in versions.items():observed.setdefault(key,value)
+        elif action in {'get_sections','save_section'} and r.get('error')=='DRAFT_STORE_INVALID':
+            _block_draft(st.session_state, p, principal, draft_operation)
+            _lock_diagnostic('draft_integrity_block', route=action, reason='draft_store')
+            return {'ok':False,'error':'DRAFT_INTEGRITY_MISMATCH'}
         elif r.get('error')=='AUTH_EXPIRED' and action!='session_revoke':
             # Validate the native OIDC and unchanged 60-minute B2 deadline now.
             # If those expired, do not offer connection-only recovery.

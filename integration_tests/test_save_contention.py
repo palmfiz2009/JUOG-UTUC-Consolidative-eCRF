@@ -112,7 +112,7 @@ class SaveContentionTests(unittest.TestCase):
                     'record_key':self.body['record_key'], 'user_id':'offline-user'}
         cases = [
             ('digest','different'), ('key','different'), ('record_version',2),
-            ('actor','another-user'), ('operation_id','other-offline-operation'),
+            ('actor','another-user'), ('revision',2),
         ]
         fixtures = [{**response,'sections':{'1':{**event,k:v}}} for k,v in cases]
         fixtures += [
@@ -136,13 +136,68 @@ class SaveContentionTests(unittest.TestCase):
                     ):
                         self.assertEqual(adapter.call(self.st,action,payload)['error'],'DRAFT_INTEGRITY_MISMATCH')
                     self.assertEqual([c.args[0] for c in transport.call_args_list],['get_sections'])
-        self.st.session_state.pop('_integration_draft_integrity_blocks',None)
-        slot = {'status':'error', 'pending':op}
+        self.assertTrue(adapter.draft_writes_blocked(self.st.session_state,self.query))
+        with patch.object(adapter,'_request',return_value={**response,'sections':{}}):
+            self.assertTrue(adapter.call(self.st,'get_sections',self.query)['ok'])
+            self.assertTrue(adapter.draft_writes_blocked(self.st.session_state,self.query))
         with patch('isolated_autosave_ui._identity',return_value='offline'), patch.object(
             adapter,'_request',return_value={**response,'sections':{'1':event}}
         ):
-            self.assertTrue(reconcile_pending_once(self.st,slot,self.query,'offline'))
+            self.assertTrue(reconcile_pending_once(self.st,slot,self.query,'offline',manual=True))
             self.assertEqual(slot['status'],'saved')
+            self.assertFalse(adapter.draft_writes_blocked(self.st.session_state,self.query))
+
+    def test_missing_stale_and_concurrent_draft_snapshots_get_separate_outcomes(self):
+        if 'streamlit' not in sys.modules:
+            sys.modules['streamlit'] = SimpleNamespace(fragment=lambda **_: lambda f: f)
+            self.addCleanup(sys.modules.pop,'streamlit',None)
+        from isolated_autosave_ui import prepare, reconcile_pending_once
+
+        op = {**self.query, 'section':'1', 'record_version':3, 'expected_revision':2,
+              'operation_id':'offline-draft-operation', 'data':{}}
+        event = {'action':'SECTION_SAVE','key':self.body['record_key'], 'record_version':3,
+                 'section':'1','operation_id':'previous-operation-id','data':{},
+                 'actor':'offline-user','digest':hashlib.sha256(b'{}').hexdigest()}
+        reply = {**self.binding,'ok':True,'audit_verified':True,'record_version':3,
+                 'record_key':self.body['record_key'],'user_id':'offline-user'}
+        scenarios = [
+            (TimeoutError(), None, 'error'),
+            ({**reply,'sections':{'1':{**event,'revision':2}}}, 'unobserved', 'error'),
+            ({**reply,'sections':{'1':{**event,'revision':1}}}, 'stale', 'error'),
+            ({**reply,'sections':{'1':{**event,'revision':3}}}, 'conflict', 'conflict'),
+            ({**reply,'record_version':4,'sections':{}}, 'conflict', 'conflict'),
+            ({**reply,'record_version':2,'sections':{}}, 'stale', 'error'),
+        ]
+        for result, outcome, status in scenarios:
+            with self.subTest(outcome=outcome):
+                slot = {'status':'error','pending':op}
+                with patch('isolated_autosave_ui._identity',return_value='offline'), patch.object(
+                    adapter,'_request',side_effect=[result,result]
+                ):
+                    read = adapter.call(self.st,'get_sections',self.query,draft_operation=op)
+                    self.assertEqual(read.get('draft_reconciliation'),outcome)
+                    self.assertFalse(reconcile_pending_once(self.st,slot,self.query,'offline'))
+                self.assertEqual(slot['status'],status)
+                self.assertEqual(slot['pending'],op)
+                self.assertFalse(adapter.draft_writes_blocked(self.st.session_state,self.query))
+                if status == 'conflict':
+                    self.assertIsNone(prepare(slot,self.query,'1',3,0,force=True))
+
+    def test_block_is_scoped_to_followup_visit_and_principal(self):
+        target = {**self.query, 'crf_type':'followup','visit':'6m'}
+        other = {**target,'visit':'9m'}
+        operation = {**target,'operation_id':'offline-draft-operation'}
+        principal = self.st.session_state['_integration_bound_principal']
+        adapter._block_draft(self.st.session_state,target,principal,operation)
+        with patch.object(adapter,'_request',return_value={**self.binding,'ok':True}) as transport:
+            self.assertEqual(adapter.call(self.st,'delete_draft',{**target,'visit':'followup'})['error'],
+                             'DRAFT_INTEGRITY_MISMATCH')
+            self.assertEqual(adapter.call(self.st,'recovery_retry',target)['error'],'DRAFT_INTEGRITY_MISMATCH')
+            self.assertTrue(adapter.call(self.st,'recovery_retry',other)['ok'])
+            transport.assert_called_once()
+        adapter._clear_verified_draft_block(self.st.session_state,target,(*principal[:2],'other'),operation)
+        adapter._clear_verified_draft_block(self.st.session_state,other,principal,operation)
+        self.assertTrue(adapter.draft_writes_blocked(self.st.session_state,target))
 
 
 if __name__ == '__main__':

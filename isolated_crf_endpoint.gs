@@ -23,11 +23,15 @@ function pr15WorkbookHandles_(raw){
   }
  };
 }
-function pr15Rows_(ss,name,required){
+function pr15Rows_(ss,name,required,match){
  const sh=ss.getSheetByName(name);if(!sh)throw Error('SCHEMA_MISSING');
  const rows=sh.getDataRange().getValues(),h=rows[0]||[];
  if(new Set(h).size!==h.length||required.some(k=>!h.includes(k)))throw Error('SCHEMA_INVALID');
- return {sh,rows:rows.slice(1).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]])))};
+ const data=rows.slice(1);
+ const index=match?h.indexOf(match.column):-1;
+ if(match&&index<0)throw Error('SCHEMA_INVALID');
+ return {sh,rows:(match?data.filter(r=>r[index]===match.value):data)
+  .map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]])))};
 }
 function pr15Pair_(p,draft){
  return p.crf_type==='perioperative_30d'&&p.visit==='30d'||p.crf_type==='day90'&&p.visit==='90d'||
@@ -35,7 +39,8 @@ function pr15Pair_(p,draft){
 }
 function pr15Records_(ss,id){
  let rows=[];
- for(const name of ['CRF_30d','CRF_90d','CRF_Followup'])rows=rows.concat(pr15Rows_(ss,name,['submission_id','record_key','record_version','registration_id','facility_code','payload_json']).rows.filter(r=>r.registration_id===id));
+ for(const name of ['CRF_30d','CRF_90d','CRF_Followup'])rows=rows.concat(pr15Rows_(ss,name,
+  ['submission_id','record_key','record_version','registration_id','facility_code','payload_json'],{column:'registration_id',value:id}).rows);
  const versions={};
  for(const [t,vs] of [['perioperative_30d',['30d']],['day90',['90d']],['followup',['6m','9m','12m','15m','18m','21m','24m']]])for(const v of vs)versions[[id,t,v].join('|')]=0;
  for(const key of Object.keys(versions)){
@@ -50,9 +55,10 @@ function pr15Owner_(ss,who,p){
  if(typeof p.registration_id!=='string'||!/^JUOG-\d{3,4}$/.test(p.registration_id))throw Error('SUBJECT_FORBIDDEN');
  if(p.facility_code&&p.facility_code!=='TEST01')throw Error('SUBJECT_FORBIDDEN');
  if(['actor','actor_auth','user_id','role','token'].some(k=>k in p))throw Error('ACTOR_OVERRIDE_DENIED');
- const owners=pr15Rows_(ss,'R1_CaseOwners',['registration_id','facility_code','user_id','enabled']).rows.filter(r=>r.registration_id===p.registration_id);
+ const match={column:'registration_id',value:p.registration_id};
+ const owners=pr15Rows_(ss,'R1_CaseOwners',['registration_id','facility_code','user_id','enabled'],match).rows;
  if(owners.length!==1||owners[0].user_id!==who.id||owners[0].facility_code!=='TEST01'||![true,'TRUE'].includes(owners[0].enabled))throw Error('SUBJECT_FORBIDDEN');
- const reg=pr15Rows_(ss,'Registry',['registration_id','facility_code','status']).rows.filter(r=>r.registration_id===p.registration_id);
+ const reg=pr15Rows_(ss,'Registry',['registration_id','facility_code','status'],match).rows;
  if(reg.length!==1||reg[0].facility_code!=='TEST01'||reg[0].status!=='ACTIVE')throw Error('SUBJECT_FORBIDDEN');
 }
 function pr15Journal_(ss,guard){
@@ -68,6 +74,10 @@ function pr15Journal_(ss,guard){
 function pr15GasTrace_(fields){
  try{console.log(JSON.stringify(Object.assign({event:'isolated_gas_timing'},fields)));}catch(_){}
 }
+function pr15HasPending_(history,key){
+ const committed=new Set(history.filter(e=>e.kind==='COMMIT').map(e=>e.uuid));
+ return history.some(e=>e.kind==='INTENT'&&e.key===key&&!committed.has(e.uuid));
+}
 function juogPr15Entry_(envelope,c){
  const arrived=Date.now();
  if(!c||c.enabled!==true||c.stage!==PR15_STAGE_||c.scriptId!==PR15_SCRIPT_||c.spreadsheetId!==PR15_SHEET_||
@@ -80,12 +90,7 @@ function juogPr15Entry_(envelope,c){
  // Busy requests return without touching storage; retry requires a fresh signature.
  const assertion=envelope&&envelope.identity_assertion;
  const trace=typeof assertion==='string'&&assertion.length<=8192?pr15Hash_(assertion).slice(0,24):null;
- const lock=LockService.getScriptLock(),waiting=Date.now();
- if(!lock.tryLock(1000)){
-  pr15GasTrace_({trace,arrived_ms:arrived,waiting_ms:waiting,returned_ms:Date.now(),outcome:'LOCK_TIMEOUT'});
-  return {ok:false,error:'LOCK_TIMEOUT'};
- }
- const acquired=Date.now();
+ let lock=null,waiting=null,acquired=null;
  const sessionMetrics={reads:0,sheet_ms:0,rows:0,hashed_rows:0,scan_ms:0,guards:0,expiry_kind:null};
  let verifying=null,verified=null,authorized=null,outcome='TRANSACTION_UNCONFIRMED',route=null,assertionExpires=null;
  try{
@@ -101,6 +106,12 @@ function juogPr15Entry_(envelope,c){
   const allowed=['ui_context','session_revoke','backend_info','validate','get_crf_linkage','save_crf','save_draft','get_draft','delete_draft','read_crf','request_status','recovery_status','recovery_retry','get_sections','save_section'];
   if(!allowed.includes(a))throw Error('ROUTE_DENIED');
   route=a;
+  lock=LockService.getScriptLock();waiting=Date.now();
+  if(!lock.tryLock(1000)){outcome='LOCK_TIMEOUT';return {ok:false,error:outcome};}
+  acquired=Date.now();
+  // The signature and request hash were verified without holding the writer
+  // lock. Recheck the same deadline after waiting, before touching any ledger.
+  if(Date.now()>=assertionExpires)throw Error('AUTH_EXPIRED');
   const ss=pr15WorkbookHandles_(SpreadsheetApp.openById(c.spreadsheetId)),who=juogV3ReadIndividualAcl_(ss,auth.principal.issuer,auth.principal.subject);
   JUOG_PR15_WORKBOOK_={id:c.spreadsheetId,ss};
   const gate=juogSessionGateB2_(ss,c,auth,who,sessionMetrics);
@@ -126,11 +137,12 @@ function juogPr15Entry_(envelope,c){
    if(q.facility_code!=='TEST01')throw Error('SUBJECT_FORBIDDEN');
    if(q.reporter_email!=='fictional@example.invalid')throw Error('FICTIONAL_CONTACT_REQUIRED');
   }
-  const journal=pr15Journal_(ss,JUOG_PR15_GUARD_),history=journal.read();
+  const journal=pr15Journal_(ss,JUOG_PR15_GUARD_),journalStarted=Date.now(),history=journal.read();
+  sessionMetrics.operation_read_ms=Date.now()-journalStarted;
   if(a==='get_sections'||a==='save_section'){
    const dk=[q.registration_id,q.crf_type,q.visit].join('|');
-   if(history.some(e=>e.kind==='INTENT'&&e.key===dk&&!history.some(x=>x.uuid===e.uuid&&x.kind==='COMMIT')))throw Error('PENDING_OPERATION');
-   return respond(Object.assign(pr15SectionDraft_(ss,who,q,a,JUOG_PR15_GUARD_),{user_id:who.id}));
+   if(pr15HasPending_(history,dk))throw Error('PENDING_OPERATION');
+   return respond(Object.assign(pr15SectionDraft_(ss,who,q,a,JUOG_PR15_GUARD_,sessionMetrics),{user_id:who.id}));
   }
   if(a==='request_status'){
    const matches=history.filter(e=>e.uuid===p.submission_id);
@@ -207,7 +219,7 @@ function juogPr15Entry_(envelope,c){
   if(commits.length&&records.rows.filter(r=>r.submission_id===uuid&&r.record_key===key&&r.payload_json===JSON.stringify(q)).length!==1)throw Error('COMMITTED_RECORD_MISSING');
   if(!intents.length){
    if(records.rows.some(r=>r.submission_id===uuid))throw Error('UNTRACKED_SUBMISSION');
-   if(history.some(e=>e.kind==='INTENT'&&e.key===key&&!history.some(x=>x.uuid===e.uuid&&x.kind==='COMMIT')))throw Error('PENDING_OPERATION');
+   if(pr15HasPending_(history,key))throw Error('PENDING_OPERATION');
    if(records.versions[key]!==p.expected_record_version)throw Error('VERSION_CONFLICT');
    if(q.submission_kind==='初回報告'&&p.expected_record_version!==0||q.submission_kind==='訂正報告'&&(p.expected_record_version===0||!String(q.correction_reason||'').trim()))throw Error('VERSION_KIND_INVALID');
    const validation=validateCrfHardStops_(q,validateSubject_(q));if(!validation.ok)return respond(validation);
@@ -229,10 +241,12 @@ function juogPr15Entry_(envelope,c){
   outcome=safe.concat(['UNTRACKED_DRAFT','DRAFT_WRITE_UNCONFIRMED','DRAFT_AUDIT_UNCONFIRMED','COMMITTED_RECORD_MISSING','FICTIONAL_CONTACT_REQUIRED','RECOVERY_RECONCILIATION_REQUIRED','DRAFT_STORE_INVALID','DRAFT_CONFLICT','DRAFT_DATA_INVALID']).includes(e.message)?e.message:'TRANSACTION_UNCONFIRMED';
   return {ok:false,error:outcome};
  }finally{
-  JUOG_PR15_GUARD_=null;JUOG_PR15_WORKBOOK_=null;lock.releaseLock();
+  if(acquired!==null){
+   JUOG_PR15_GUARD_=null;JUOG_PR15_WORKBOOK_=null;lock.releaseLock();
+  }
   const released=Date.now();
   pr15GasTrace_({trace,arrived_ms:arrived,waiting_ms:waiting,acquired_ms:acquired,verifying_ms:verifying,
    verified_ms:verified,authorized_ms:authorized,released_ms:released,returned_ms:Date.now(),
-   held_ms:released-acquired,outcome,route,assertion_expires_ms:assertionExpires,session:sessionMetrics});
+   held_ms:acquired===null?null:released-acquired,outcome,route,assertion_expires_ms:assertionExpires,session:sessionMetrics});
  }
 }

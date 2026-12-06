@@ -380,5 +380,18 @@ test('busy lock leaves no writes or consumed jti and allows fresh retry',f=>{
  f.lock(false);assert.equal(f.call('ui_context').ok,true);
  f.advance(15000);assert.equal(f.x.juogPr15Entry_(e,f.c).error,'AUTH_EXPIRED');
 });
+test('assertion expiring during lock acquisition leaves every ledger untouched',f=>{
+ const before=copy(f.tables.V3_SessionEvents.rows),e=f.envelope('ui_context',{});
+ let released=false;
+ f.advance(14700);
+ f.x.LockService.getScriptLock=()=>({
+  tryLock:()=>{f.advance(400);return true;},
+  releaseLock:()=>{released=true;},
+ });
+ assert.equal(f.x.juogPr15Entry_(e,f.c).error,'AUTH_EXPIRED');
+ assert(released);
+ assert.equal(f.metrics.opens,0);
+ assert.deepEqual(f.tables.V3_SessionEvents.rows,before);
+});
 console.log('ALL '+tests.length+' GROUPS PASSED');
 fs.writeFileSync(path.join(root,'integration_evidence/endpoint_results.json'),JSON.stringify({mode:'OFFLINE_IN_MEMORY_REAL_SOURCE',test_groups:tests.length,tests,formal_uat_pass_delta:0,independent_qa_assessed_by_this_run:false},null,2)+'\n');

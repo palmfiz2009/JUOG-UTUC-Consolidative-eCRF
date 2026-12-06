@@ -68,6 +68,8 @@ def observe_section(state, section, data, now):
 
 
 def prepare(slot, query, section, version, now, force=False):
+    if slot.get('status') == 'conflict':
+        return None
     if slot.get('pending'):
         if not force and slot.get('status') != 'deferred':
             return None
@@ -105,28 +107,60 @@ def acknowledge(slot, op, response):
     return True
 
 
-def draft_response_matches(response, query, principal, *, saving=False):
-    """Check audit-event bindings as well as the signed response's generic ACL."""
-    if (response.get('user_id') != principal or response.get('role') != 'facility'
-            or response.get('facility_code') != query['facility_code'] or not _read_ok(response, query)):
-        return False
+def draft_response_error(response, query, principal, *, saving=False):
+    """Return a fixed diagnostic code without exposing receipt data."""
+    if response.get('user_id') != principal or response.get('role') != 'facility':
+        return 'principal_binding'
+    if response.get('facility_code') != query['facility_code']:
+        return 'facility_binding'
+    if response.get('record_key') != '|'.join((query['registration_id'], query['crf_type'], query['visit'])):
+        return 'record_key'
+    if not _read_ok(response, query):
+        return 'snapshot_schema'
     key, version = response['record_key'], response['record_version']
     seen = set()
     for section, event in response['sections'].items():
         op_id = event.get('operation_id')
-        if (event.get('action') != 'SECTION_SAVE' or event.get('key') != key
-                or type(event.get('record_version')) is not int or event['record_version'] != version
-                or event.get('actor') != principal or event.get('section') != section
-                or not isinstance(op_id, str) or not re.fullmatch(r'[-a-zA-Z0-9]{16,80}', op_id)
-                or op_id in seen
-                or event.get('digest') != _draft_event_digest(event['data'])):
-            return False
+        if event.get('action') != 'SECTION_SAVE' or event.get('section') != section:
+            return 'event_binding'
+        if event.get('key') != key:
+            return 'record_key'
+        if type(event.get('record_version')) is not int or event['record_version'] != version:
+            return 'record_version'
+        if event.get('actor') != principal:
+            return 'principal_binding'
+        if not isinstance(op_id, str) or not re.fullmatch(r'[-a-zA-Z0-9]{16,80}', op_id) or op_id in seen:
+            return 'operation_id'
+        try:
+            if event.get('digest') != _draft_event_digest(event['data']):
+                return 'event_hash'
+        except (ValueError, TypeError, OverflowError):
+            return 'event_hash'
         seen.add(op_id)
-    if not saving:
-        return True
-    return (type(response.get('existing')) is bool
-            and response.get('receipt') == response['sections'].get(query['section'])
-            and acknowledge({}, query, response))
+    if saving and (type(response.get('existing')) is not bool
+                   or response.get('receipt') != response['sections'].get(query['section'])
+                   or not acknowledge({}, query, response)):
+        return 'operation_binding'
+    return None
+
+
+def draft_response_matches(response, query, principal, *, saving=False):
+    return draft_response_error(response, query, principal, saving=saving) is None
+
+
+def classify_draft_read(response, op):
+    """Compare an already authenticated, validated snapshot with a local operation."""
+    sections = response['sections']
+    receipt = sections.get(op['section'])
+    if any(e['operation_id'] == op['operation_id'] for e in sections.values()):
+        return ('confirmed' if acknowledge({}, op, dict(response, receipt=receipt))
+                else 'integrity_mismatch')
+    if response['record_version'] != op['record_version']:
+        return 'conflict' if response['record_version'] > op['record_version'] else 'stale'
+    revision = receipt['revision'] if receipt else 0
+    if revision != op['expected_revision']:
+        return 'conflict' if revision > op['expected_revision'] else 'stale'
+    return 'unobserved'
 
 
 def _draft_event_digest(data):
@@ -297,7 +331,7 @@ def _loaded(identity, query, result, *, prime_missing=False):
                        for k, e in result['sections'].items()})
 
 
-def reconcile_pending_once(st, slot, query, identity):
+def reconcile_pending_once(st, slot, query, identity, *, manual=False):
     """One authenticated read per uncertain operation; never replay a write.
 
     A full-page rerun can interrupt the draft response after the server append.
@@ -307,7 +341,7 @@ def reconcile_pending_once(st, slot, query, identity):
     op = slot.get('pending')
     if (slot.get('status') != 'error' or not isinstance(op, dict)
             or not op.get('operation_id')
-            or slot.get('reconcile_attempted') == op['operation_id']):
+            or (not manual and slot.get('reconcile_attempted') == op['operation_id'])):
         return False
     if any(st.session_state.get(k) for k in (
             'auth_connect_halted', '_connection_unconfirmed', '_assertion_recheck_required')):
@@ -318,17 +352,15 @@ def reconcile_pending_once(st, slot, query, identity):
             return False
         # Set before I/O: interrupted reads must not poll the service indefinitely.
         slot['reconcile_attempted'] = op['operation_id']
-        result = call(st, 'get_sections', query)
+        result = call(st, 'get_sections', query, draft_operation=op)
         if _identity(st) != identity or not _read_ok(result, query):
             return False
-        receipt = result['sections'].get(op['section'])
-        if receipt is None:
+        outcome = result.get('draft_reconciliation')
+        if outcome == 'conflict':
+            slot['status'] = 'conflict'
+        if outcome != 'confirmed':
             return False
-        confirmed = acknowledge(slot, op, dict(result, receipt=receipt))
-        if not confirmed:
-            st.session_state.setdefault('_integration_draft_integrity_blocks',set()).add(
-                (query['registration_id'],query['crf_type']))
-        return confirmed
+        return acknowledge(slot, op, dict(result, receipt=result['sections'][op['section']]))
     except Exception:
         return False
 
@@ -395,9 +427,17 @@ def section_feedback(page, section):
             preserve(st.session_state)
             st.rerun()
         dirty = canonical(slot.get('saved')) != canonical(slot.get('observed'))
+    if slot.get('status') == 'conflict':
+        st.warning('別の更新が確定しています。上部の再開操作で保存済み下書きを確認してください。')
+        return
     if slot.get('status') == 'error':
         st.error('保存できませんでした。保存結果は未確定です。競合時は下書きを再開し、事務局に照合を依頼してください。')
         retry = st.button('同じ操作IDで再確認', key=f'_retry_{page}_{section}')
+        from isolated_crf_adapter import draft_writes_blocked
+        if draft_writes_blocked(st.session_state, query):
+            if retry and reconcile_pending_once(st, slot, query, identity, manual=True):
+                st.success('同じ操作IDと保存内容を台帳で確認しました。')
+            return
     op = prepare(slot, query, section, state['version'], _clock(), force=retry)
     if op:
         overlay = st.empty()
@@ -413,6 +453,10 @@ def section_feedback(page, section):
                 return
             from isolated_uat_faults import apply_once
             result = apply_once(st, op, identity, result)
+            if result.get('error') == 'DRAFT_CONFLICT':
+                # GAS also uses this code for UUID reuse with changed content.
+                # Classify via the verified read on the next fragment tick.
+                slot['reconcile_attempted'] = None
             ok = acknowledge(slot, op, result)
         except Exception:
             slot['status'] = 'error'

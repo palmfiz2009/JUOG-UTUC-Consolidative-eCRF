@@ -21,24 +21,28 @@ function pr15ValidateSectionData_(page,q){
   if(k==='fu_visit_month'&&v.value!==q.visit.replace('m','ヶ月')+(q.visit==='24m'?'（終了）':''))throw Error('DRAFT_DATA_INVALID');
  }
 }
-function pr15SectionDraft_(ss,who,q,action,guard){
+function pr15SectionDraft_(ss,who,q,action,guard,metrics){
  const page={perioperative_30d:'peri',day90:'d90',followup:'fu'}[q.crf_type];
  if(!page||!pr15Pair_(q,false))throw Error('VISIT_INVALID');
  const allowed=['registration_id','facility_code','crf_type','visit'];
  if(action==='save_section')allowed.push('section','data','operation_id','expected_revision','record_version');
  if(Object.keys(q).some(k=>!allowed.includes(k)))throw Error('REQUEST_INVALID');
  const key=[q.registration_id,q.crf_type,q.visit].join('|');
+ const recordReadStarted=Date.now();
  const version=pr15Records_(ss,q.registration_id).versions[key];
+ if(metrics)metrics.draft_version_read_ms=Date.now()-recordReadStarted;
  const table=()=>pr15Rows_(ss,'R1_DraftEvents',['event_json','digest']);
  function read(snapshot){
-  const state={},events=[],ids=new Set();
+  const state={},events=new Map(),hashes=new Map();
   for(const row of snapshot.rows){
    if(row.digest!==pr15Hash_(row.event_json))throw Error('DRAFT_STORE_INVALID');
    const e=JSON.parse(row.event_json);
    if(e.action!=='SECTION_SAVE')continue;
-   if(!e.key||!e.actor||!Number.isInteger(e.record_version)||!Number.isInteger(e.revision)||!e.operation_id||!e.data||e.digest!==pr15Hash_(pr15Canonical_(e.data)))throw Error('DRAFT_STORE_INVALID');
-   if(ids.has(e.operation_id))throw Error('DRAFT_STORE_INVALID');ids.add(e.operation_id);
-   events.push(e);
+   if(!e.key||!e.actor||!Number.isInteger(e.record_version)||!Number.isInteger(e.revision)||!e.operation_id||!e.data||events.has(e.operation_id))throw Error('DRAFT_STORE_INVALID');
+   const canonical=pr15Canonical_(e.data);
+   if(!hashes.has(canonical))hashes.set(canonical,pr15Hash_(canonical));
+   if(e.digest!==hashes.get(canonical))throw Error('DRAFT_STORE_INVALID');
+   events.set(e.operation_id,e);
    if(e.key!==key)continue;
    if(e.actor!==who.id)throw Error('SUBJECT_FORBIDDEN');
    try{pr15ValidateSectionData_(page,Object.assign({},q,{section:e.section,data:e.data}));}catch(_){throw Error('DRAFT_STORE_INVALID');}
@@ -52,15 +56,19 @@ function pr15SectionDraft_(ss,who,q,action,guard){
  // Request-local snapshots under the existing single-writer lock only.
  // Keep both fresh reads and every authorization guard; avoid redundant full
  // sheet scans while the same locked request has made no intervening write.
- const before=table(),current=read(before);
+ const readStarted=Date.now(),before=table(),readComplete=Date.now(),current=read(before);
+ if(metrics){
+  metrics.draft_rows=before.rows.length;
+  metrics.draft_ledger_read_ms=readComplete-readStarted;
+  metrics.draft_ledger_verify_ms=Date.now()-readComplete;
+ }
  const response=()=>({ok:true,record_key:key,record_version:version,sections:current.state,audit_verified:true});
  if(action==='get_sections')return response();
  if(!PR15_SECTIONS_[page][q.section]||typeof q.operation_id!=='string'||!/^[-a-zA-Z0-9]{16,80}$/.test(q.operation_id)||!Number.isInteger(q.expected_revision)||q.expected_revision<0||q.record_version!==version)throw Error('DRAFT_CONFLICT');
  pr15ValidateSectionData_(page,q);
  if(Object.keys(q.data).some(k=>!PR15_SECTIONS_[page][q.section].keys.includes(k)))throw Error('DRAFT_DATA_INVALID');
- const digest=pr15Hash_(pr15Canonical_(q.data)),same=current.events.filter(e=>e.operation_id===q.operation_id);
- if(same.length){
-  const e=same[0];
+ const digest=pr15Hash_(pr15Canonical_(q.data)),e=current.events.get(q.operation_id);
+ if(e){
   if(e.actor!==who.id||e.key!==key||e.section!==q.section||e.digest!==digest||e.record_version!==version||e.revision!==q.expected_revision+1)throw Error('DRAFT_CONFLICT');
   if(current.state[q.section]?.operation_id!==q.operation_id)throw Error('DRAFT_CONFLICT');
   return Object.assign(response(),{receipt:e,existing:true});
@@ -68,12 +76,16 @@ function pr15SectionDraft_(ss,who,q,action,guard){
  if((current.state[q.section]?.revision||0)!==q.expected_revision)throw Error('DRAFT_CONFLICT');
  const event={action:'SECTION_SAVE',key,section:q.section,actor:who.id,record_version:version,revision:q.expected_revision+1,operation_id:q.operation_id,digest,data:q.data,at:new Date().toISOString()};
  const json=JSON.stringify(event),rowDigest=pr15Hash_(json);guard();const count=before.rows.length;
+ const appendStarted=Date.now();
  before.sh.appendRow([json,rowDigest]);SpreadsheetApp.flush();
+ if(metrics)metrics.draft_append_ms=Date.now()-appendStarted;
+ const readbackStarted=Date.now();
  const after=table();
  if(after.rows.length!==count+1||after.rows[count].event_json!==json||after.rows[count].digest!==rowDigest)throw Error('DRAFT_WRITE_UNCONFIRMED');
  // Every historical row was validated before the append. Re-read the live
  // prefix and require byte equality rather than hashing it a second time.
  if(before.rows.some((r,i)=>r.event_json!==after.rows[i].event_json||r.digest!==after.rows[i].digest))throw Error('DRAFT_STORE_INVALID');
+ if(metrics)metrics.draft_readback_ms=Date.now()-readbackStarted;
  current.state[q.section]=event;
  // The entry point's respond() still runs the final ACL/session/owner guard.
  return Object.assign(response(),{receipt:event,existing:false});
