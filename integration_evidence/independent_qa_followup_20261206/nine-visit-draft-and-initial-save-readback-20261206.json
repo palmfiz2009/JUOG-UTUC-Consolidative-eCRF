@@ -1,0 +1,394 @@
+{
+  "atUtc": "2026-12-06T01:22:04.932Z",
+  "scope": "TEST01, JUOG-901, independent readback",
+  "recordCounts": {
+    "body": 52,
+    "audit": 52,
+    "operations": 104,
+    "draftEventsChecked": 693
+  },
+  "checkedDraftRanges": "A1:B1000, Read-only range responses; trailing empty blocks",
+  "recordOperationsHashAndSequenceOK": true,
+  "allDraftEventHashesMatch": true,
+  "visits": [
+    {
+      "visit": "30d",
+      "version": 8,
+      "versions": 8,
+      "versionsContinuous": true,
+      "allUuidUnique": true,
+      "allBodyAuditIntentCommitDigestsMatch": true,
+      "initial": {
+        "version": 1,
+        "versionOneCount": 1,
+        "matchingAuditCount": 1,
+        "pairedIntentCommit": true
+      },
+      "draftJournal": {
+        "verifiedRecordHashes": true,
+        "events": 148,
+        "byRecordVersion": {
+          "0": 31,
+          "1": 26,
+          "2": 18,
+          "3": 9,
+          "4": 13,
+          "5": 9,
+          "7": 36,
+          "8": 6
+        },
+        "oldVersionEvents": 142,
+        "currentVersionEvents": 6
+      }
+    },
+    {
+      "visit": "90d",
+      "version": 5,
+      "versions": 5,
+      "versionsContinuous": true,
+      "allUuidUnique": true,
+      "allBodyAuditIntentCommitDigestsMatch": true,
+      "initial": {
+        "version": 1,
+        "versionOneCount": 1,
+        "matchingAuditCount": 1,
+        "pairedIntentCommit": true
+      },
+      "draftJournal": {
+        "verifiedRecordHashes": true,
+        "events": 74,
+        "byRecordVersion": {
+          "0": 15,
+          "1": 16,
+          "2": 11,
+          "3": 6,
+          "4": 19,
+          "5": 7
+        },
+        "oldVersionEvents": 67,
+        "currentVersionEvents": 7
+      }
+    },
+    {
+      "visit": "6m",
+      "version": 7,
+      "versions": 7,
+      "versionsContinuous": true,
+      "allUuidUnique": true,
+      "allBodyAuditIntentCommitDigestsMatch": true,
+      "initial": {
+        "version": 1,
+        "versionOneCount": 1,
+        "matchingAuditCount": 1,
+        "pairedIntentCommit": true
+      },
+      "draftJournal": {
+        "verifiedRecordHashes": true,
+        "events": 85,
+        "byRecordVersion": {
+          "0": 10,
+          "1": 13,
+          "2": 13,
+          "3": 7,
+          "4": 15,
+          "5": 7,
+          "6": 20
+        },
+        "oldVersionEvents": 85,
+        "currentVersionEvents": 0
+      }
+    },
+    {
+      "visit": "9m",
+      "version": 7,
+      "versions": 7,
+      "versionsContinuous": true,
+      "allUuidUnique": true,
+      "allBodyAuditIntentCommitDigestsMatch": true,
+      "initial": {
+        "version": 1,
+        "versionOneCount": 1,
+        "matchingAuditCount": 1,
+        "pairedIntentCommit": true
+      },
+      "draftJournal": {
+        "verifiedRecordHashes": true,
+        "events": 83,
+        "byRecordVersion": {
+          "0": 10,
+          "1": 16,
+          "2": 7,
+          "3": 17,
+          "4": 7,
+          "5": 7,
+          "6": 19
+        },
+        "oldVersionEvents": 83,
+        "currentVersionEvents": 0
+      }
+    },
+    {
+      "visit": "12m",
+      "version": 4,
+      "versions": 4,
+      "versionsContinuous": true,
+      "allUuidUnique": true,
+      "allBodyAuditIntentCommitDigestsMatch": true,
+      "initial": {
+        "version": 1,
+        "versionOneCount": 1,
+        "matchingAuditCount": 1,
+        "pairedIntentCommit": true
+      },
+      "draftJournal": {
+        "verifiedRecordHashes": true,
+        "events": 51,
+        "byRecordVersion": {
+          "0": 7,
+          "1": 17,
+          "2": 8,
+          "3": 19
+        },
+        "oldVersionEvents": 51,
+        "currentVersionEvents": 0
+      }
+    },
+    {
+      "visit": "15m",
+      "version": 4,
+      "versions": 4,
+      "versionsContinuous": true,
+      "allUuidUnique": true,
+      "allBodyAuditIntentCommitDigestsMatch": true,
+      "initial": {
+        "version": 1,
+        "versionOneCount": 1,
+        "matchingAuditCount": 1,
+        "pairedIntentCommit": true
+      },
+      "draftJournal": {
+        "verifiedRecordHashes": true,
+        "events": 46,
+        "byRecordVersion": {
+          "0": 12,
+          "1": 15,
+          "3": 19
+        },
+        "oldVersionEvents": 46,
+        "currentVersionEvents": 0
+      }
+    },
+    {
+      "visit": "18m",
+      "version": 6,
+      "versions": 6,
+      "versionsContinuous": true,
+      "allUuidUnique": true,
+      "allBodyAuditIntentCommitDigestsMatch": true,
+      "initial": {
+        "version": 1,
+        "versionOneCount": 1,
+        "matchingAuditCount": 1,
+        "pairedIntentCommit": true
+      },
+      "draftJournal": {
+        "verifiedRecordHashes": true,
+        "events": 67,
+        "byRecordVersion": {
+          "0": 10,
+          "1": 17,
+          "3": 14,
+          "4": 17,
+          "5": 9
+        },
+        "oldVersionEvents": 67,
+        "currentVersionEvents": 0
+      }
+    },
+    {
+      "visit": "21m",
+      "version": 5,
+      "versions": 5,
+      "versionsContinuous": true,
+      "allUuidUnique": true,
+      "allBodyAuditIntentCommitDigestsMatch": true,
+      "initial": {
+        "version": 1,
+        "versionOneCount": 1,
+        "matchingAuditCount": 1,
+        "pairedIntentCommit": true
+      },
+      "draftJournal": {
+        "verifiedRecordHashes": true,
+        "events": 63,
+        "byRecordVersion": {
+          "0": 14,
+          "1": 15,
+          "3": 18,
+          "4": 16
+        },
+        "oldVersionEvents": 63,
+        "currentVersionEvents": 0
+      }
+    },
+    {
+      "visit": "24m",
+      "version": 5,
+      "versions": 5,
+      "versionsContinuous": true,
+      "allUuidUnique": true,
+      "allBodyAuditIntentCommitDigestsMatch": true,
+      "initial": {
+        "version": 1,
+        "versionOneCount": 1,
+        "matchingAuditCount": 1,
+        "pairedIntentCommit": true
+      },
+      "draftJournal": {
+        "verifiedRecordHashes": true,
+        "events": 44,
+        "byRecordVersion": {
+          "0": 17,
+          "1": 1,
+          "2": 7,
+          "3": 1,
+          "4": 18
+        },
+        "oldVersionEvents": 44,
+        "currentVersionEvents": 0
+      }
+    }
+  ],
+  "limits": [
+    "A register readback does not start a replay or prove altered-payload rejection.",
+    "Draft-version inventories are not browser restore assertions or separate actor/facility rejection evidence.",
+    "Version 1 bodies and their audit are corroborated; draft post-processing is a distinct acceptance condition."
+  ],
+  "formal": {
+    "PASS": 41,
+    "BLOCKED": 33,
+    "delta": 0
+  },
+  "browserDraftReadbacks": [
+    {
+      "visit": "30d",
+      "atUtc": "2026-12-06T01:24:21.464Z",
+      "currentVersionChecked": 8,
+      "outcome": "own-draft-restored",
+      "olderDraftEventsRetained": 142,
+      "readback": "WBC left blank",
+      "actorFacilityNegativeAndFalseZeroRoundtripTestedThisRun": false
+    },
+    {
+      "visit": "90d",
+      "atUtc": "2026-12-06T01:26:01.932Z",
+      "currentVersionChecked": 5,
+      "outcome": "own-draft-restored",
+      "olderDraftEventsRetained": 67,
+      "readback": "reference to 30-day Version 8",
+      "actorFacilityNegativeAndFalseZeroRoundtripTestedThisRun": false
+    },
+    {
+      "visit": "6m",
+      "atUtc": "2026-12-06T01:27:40.450Z",
+      "currentVersionChecked": 7,
+      "outcome": "no-current-version-draft-shown",
+      "olderDraftEventsRetained": 85,
+      "readback": "reference to 30-day Version 8",
+      "actorFacilityNegativeAndFalseZeroRoundtripTestedThisRun": false
+    },
+    {
+      "visit": "9m",
+      "atUtc": "2026-12-06T01:28:43.148Z",
+      "currentVersionChecked": 7,
+      "outcome": "no-current-version-draft-shown",
+      "olderDraftEventsRetained": 83,
+      "readback": "reference to 30-day Version 8",
+      "actorFacilityNegativeAndFalseZeroRoundtripTestedThisRun": false
+    },
+    {
+      "visit": "12m",
+      "atUtc": "2026-12-06T01:29:52.493Z",
+      "currentVersionChecked": 4,
+      "outcome": "no-current-version-draft-shown",
+      "olderDraftEventsRetained": 51,
+      "readback": "reference to 30-day Version 8",
+      "actorFacilityNegativeAndFalseZeroRoundtripTestedThisRun": false
+    },
+    {
+      "visit": "15m",
+      "atUtc": "2026-12-06T01:31:04.409Z",
+      "currentVersionChecked": 4,
+      "outcome": "no-current-version-draft-shown",
+      "olderDraftEventsRetained": 46,
+      "readback": "reference to 30-day Version 8",
+      "actorFacilityNegativeAndFalseZeroRoundtripTestedThisRun": false
+    },
+    {
+      "visit": "18m",
+      "atUtc": "2026-12-06T01:31:54.178Z",
+      "currentVersionChecked": 6,
+      "outcome": "no-current-version-draft-shown",
+      "olderDraftEventsRetained": 67,
+      "readback": "reference to 30-day Version 8",
+      "actorFacilityNegativeAndFalseZeroRoundtripTestedThisRun": false
+    },
+    {
+      "visit": "21m",
+      "atUtc": "2026-12-06T01:33:16.677Z",
+      "currentVersionChecked": 5,
+      "outcome": "no-current-version-draft-shown",
+      "olderDraftEventsRetained": 63,
+      "readback": "reference to 30-day Version 8",
+      "actorFacilityNegativeAndFalseZeroRoundtripTestedThisRun": false
+    },
+    {
+      "visit": "24m",
+      "atUtc": "2026-12-06T01:34:42.580Z",
+      "currentVersionChecked": 5,
+      "outcome": "no-current-version-draft-shown",
+      "olderDraftEventsRetained": 44,
+      "readback": "reference to 30-day Version 8",
+      "actorFacilityNegativeAndFalseZeroRoundtripTestedThisRun": false
+    }
+  ],
+  "postReadback": [
+    {
+      "range": "CRF_90d!A1:CO35",
+      "beforeHash": "cd457dfc2768a5e4527858342af25de994818e44a24459495372943bd8cb0d3a",
+      "afterHash": "cd457dfc2768a5e4527858342af25de994818e44a24459495372943bd8cb0d3a",
+      "unchanged": true
+    },
+    {
+      "range": "CRF_Followup!A1:DE60",
+      "beforeHash": "dc2bf35c1df465e0ba891818694c3a8ab26d644d47e7accb4572b193e0ad8d8c",
+      "afterHash": "dc2bf35c1df465e0ba891818694c3a8ab26d644d47e7accb4572b193e0ad8d8c",
+      "unchanged": true
+    },
+    {
+      "range": "CRFSubmissionAudit!A1:Z75",
+      "beforeHash": "9434a740f1ef72dd6fbb46a0eb4d3151ce112105d92d7ed87b60a84d9e9b2230",
+      "afterHash": "9434a740f1ef72dd6fbb46a0eb4d3151ce112105d92d7ed87b60a84d9e9b2230",
+      "unchanged": true
+    },
+    {
+      "range": "'R1_Operations'!A1:Z120",
+      "beforeHash": "271735b5bba8122793ff64b9b51b91f4c6ea75f7029b0555b787730b76a040b9",
+      "afterHash": "271735b5bba8122793ff64b9b51b91f4c6ea75f7029b0555b787730b76a040b9",
+      "unchanged": true
+    },
+    {
+      "range": "CRF_30d!A1:FN18",
+      "beforeHash": "469189463ab4e146cf1525cb1f1310ff404a467a6c31d4f475f6ceb067be86be",
+      "afterHash": "469189463ab4e146cf1525cb1f1310ff404a467a6c31d4f475f6ceb067be86be",
+      "unchanged": true
+    }
+  ],
+  "execution": {
+    "playwrightExistingEdge": "default profile loopback descriptor unavailable; no priority Playwright scenarios entered",
+    "draftUI": "ordinary Edge browser UI",
+    "readback": "separate Sheets connector",
+    "signedAlteredRequest": "approved dedicated isolated signer unavailable in this environment",
+    "restoreRuntime": "protected restore workbook is available; no restored application endpoint was provided or verified"
+  }
+}
