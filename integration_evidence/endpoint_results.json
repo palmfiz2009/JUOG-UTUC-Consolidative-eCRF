@@ -1,6 +1,6 @@
 {
   "mode": "OFFLINE_IN_MEMORY_REAL_SOURCE",
-  "test_groups": 60,
+  "test_groups": 61,
   "tests": [
     "request-local sheet handles retain fresh cells and miss checks",
     "full save resolves each sheet once but authorization reads stay live",
@@ -57,6 +57,7 @@
     "pending recovery scans CRFs once and observes changes on the next request",
     "recovery retry reuses only prewrite record snapshots and preserves postwrite checks",
     "staged save requires fresh authenticated intent, body/audit and commit phases",
+    "normal staged save verifies one commit, deletes the existing draft and audits deletion",
     "staged intent cannot continue after owner ACL or session revocation",
     "section save uses two fresh scans and detects tampering on next request",
     "section postwrite snapshot verifies full prefix",

@@ -35,7 +35,7 @@ class ResumeBarrierTests(unittest.TestCase):
         }
         tree = ast.parse(pathlib.Path(__file__).with_name('isolated_autosave_ui.py').read_text())
         functions = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ('_clear', 'resume_panel')]
-        self.ns = {'_identity': lambda st: 'actor', 'TYPES': {'fu': 'followup'}, 'VISITS': ['12m'], '_read_ok': lambda r, q: True, '_loaded': lambda i, q, r: {'query': q, 'version': r['record_version']}}
+        self.ns = {'_identity': lambda st: 'actor', 'TYPES': {'fu': 'followup'}, 'VISITS': ['12m'], '_read_ok': lambda r, q: True, '_loaded': lambda i, q, r, *, prime_missing=False: {'query': q, 'version': r['record_version']}}
         exec(compile(ast.Module(body=functions, type_ignores=[]), '<resume>', 'exec'), self.ns)
 
     def run_panel(self):

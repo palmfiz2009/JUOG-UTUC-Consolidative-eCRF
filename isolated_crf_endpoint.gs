@@ -65,7 +65,11 @@ function pr15Journal_(ss,guard){
  function append(e){guard();const before=table(),old=decode(before),seq=old.length+1,json=JSON.stringify(e);before.sh.appendRow([seq,json,pr15Hash_(json)]);SpreadsheetApp.flush();const after=read();if(after.length!==seq||JSON.stringify(after[seq-1])!==json)throw Error('OPERATION_WRITE_UNCONFIRMED');guard();}
  return {read,append};
 }
+function pr15GasTrace_(fields){
+ try{console.log(JSON.stringify(Object.assign({event:'isolated_gas_timing'},fields)));}catch(_){}
+}
 function juogPr15Entry_(envelope,c){
+ const arrived=Date.now();
  if(!c||c.enabled!==true||c.stage!==PR15_STAGE_||c.scriptId!==PR15_SCRIPT_||c.spreadsheetId!==PR15_SHEET_||
   ScriptApp.getScriptId()!==PR15_SCRIPT_||c.notificationsDisabled!==true||c.sessionPolicy!=='isolated_gas_session_b2'||
   c.sessionStoreApproved!==true||c.bridgeIssuer!=='JUOG_PR15_FIXTURE'||c.audience!=='JUOG_PR15_GAS'||c.oidcIssuer!=='https://accounts.google.com'||
@@ -74,9 +78,21 @@ function juogPr15Entry_(envelope,c){
   PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID')!==PR15_SHEET_)return {ok:false,error:'INTEGRATION_NOT_APPROVED'};
  // Do not queue a 15-second assertion behind a 30-second writer wait.
  // Busy requests return without touching storage; retry requires a fresh signature.
- const lock=LockService.getScriptLock();if(!lock.tryLock(1000))return {ok:false,error:'LOCK_TIMEOUT'};
+ const assertion=envelope&&envelope.identity_assertion;
+ const trace=typeof assertion==='string'&&assertion.length<=8192?pr15Hash_(assertion).slice(0,24):null;
+ const lock=LockService.getScriptLock(),waiting=Date.now();
+ if(!lock.tryLock(1000)){
+  pr15GasTrace_({trace,arrived_ms:arrived,waiting_ms:waiting,returned_ms:Date.now(),outcome:'LOCK_TIMEOUT'});
+  return {ok:false,error:'LOCK_TIMEOUT'};
+ }
+ const acquired=Date.now();
+ let verifying=null,verified=null,authorized=null,outcome='TRANSACTION_UNCONFIRMED';
  try{
-  const auth=juogV3DecodeBridge_(envelope,c);let a=auth.request.action,p=auth.request.payload;
+  verifying=Date.now();
+  const auth=juogV3DecodeBridge_(envelope,c);
+  verified=Date.now();
+  let a=auth.request.action,p=auth.request.payload;
+  const canonicalRetry=a==='recovery_retry';
   if(!p||typeof p!=='object'||Array.isArray(p))throw Error('REQUEST_INVALID');
   if('staged_save' in p && (typeof p.staged_save!=='boolean'||!['save_crf','recovery_retry'].includes(a)))throw Error('REQUEST_INVALID');
   const staged=p.staged_save===true;
@@ -85,9 +101,15 @@ function juogPr15Entry_(envelope,c){
   const ss=pr15WorkbookHandles_(SpreadsheetApp.openById(c.spreadsheetId)),who=juogV3ReadIndividualAcl_(ss,auth.principal.issuer,auth.principal.subject);
   JUOG_PR15_WORKBOOK_={id:c.spreadsheetId,ss};
   const gate=juogSessionGateB2_(ss,c,auth,who);
-  const bind=r=>Object.assign(r,{spreadsheet_id:c.spreadsheetId,script_id:c.scriptId,integration_stage:PR15_STAGE_,generation:c.sessionStoreGeneration,role:who&&who.role,facility_code:'TEST01'});
+  const bind=r=>{
+   outcome=r.ok===true?'OK':(['AUTH_EXPIRED','AUTH_INVALID','SESSION_INVALID','SESSION_REVOKED','ACL_DENIED',
+    'ACL_CHANGED','LOCK_TIMEOUT','SAVE_PENDING','VERSION_CONFLICT','SUBMISSION_ID_CONFLICT',
+    'DRAFT_CONFLICT','TRANSACTION_UNCONFIRMED','PENDING_OPERATION'].includes(r.error)?r.error:'REJECTED');
+   return Object.assign(r,{spreadsheet_id:c.spreadsheetId,script_id:c.scriptId,integration_stage:PR15_STAGE_,generation:c.sessionStoreGeneration,role:who&&who.role,facility_code:'TEST01'});
+  };
   if(gate.response)return bind(gate.response);
   if(!who||!who.enabled||who.role!=='facility'||JSON.stringify(who.facilities)!=='["TEST01"]')throw Error('ACL_DENIED');
+  authorized=Date.now();
   JUOG_PR15_GUARD_=gate.guard;
   const respond=r=>{JUOG_PR15_GUARD_();return bind(r);};
   if(a==='ui_context'||a==='backend_info'){
@@ -143,7 +165,6 @@ function juogPr15Entry_(envelope,c){
   if(a!=='save_crf'){
    if(!pr15Pair_(q,true))throw Error('VISIT_INVALID');
    // Bind draft to original principal even after a case assignment is transferred.
-   pr15Rows_(ss,'CRF_Drafts',CRF_DRAFT_HEADERS);
    if(containsDirectIdentifier_(q))throw Error('DIRECT_IDENTIFIER_NOT_ALLOWED');
    const key=[q.registration_id,q.crf_type,q.visit].join('|');
    const owners=pr15Rows_(ss,'R1_DraftOwners',['draft_key','user_id']);
@@ -199,9 +220,16 @@ function juogPr15Entry_(envelope,c){
   if(result.record_version!==p.expected_record_version+1||result.audit_verified!==true)throw Error('RECEIPT_MISMATCH');
   if(staged&&!commits.length&&!records.rows.some(r=>r.submission_id===uuid))return respond({ok:false,error:'SAVE_PENDING'});
   if(!commits.length)journal.append({kind:'COMMIT',uuid,key,digest,actor:who.id,facility:'TEST01',expected:p.expected_record_version,at:new Date().toISOString(),receipt:result});
-  return respond(result);
+  return respond(canonicalRetry?Object.assign({},result,{canonical_intent_digest:digest}):result);
  }catch(e){
   const safe=['AUTH_REQUIRED','AUTH_INVALID','AUTH_EXPIRED','REQUEST_SIGNATURE_MISMATCH','SESSION_REQUIRED','SESSION_INVALID','SESSION_REVOKED','ASSERTION_REPLAY','SESSION_STORE_UNAVAILABLE','SESSION_STORE_INVALID','SESSION_STORE_FULL','ACL_DENIED','ACL_CHANGED','SUBJECT_FORBIDDEN','ACTOR_OVERRIDE_DENIED','ROUTE_DENIED','REQUEST_INVALID','VISIT_INVALID','SUBMISSION_METADATA_INVALID','PAYLOAD_INVALID','DIRECT_IDENTIFIER_NOT_ALLOWED','SUBMISSION_ID_CONFLICT','VERSION_CONFLICT','VERSION_KIND_INVALID','PENDING_OPERATION','UNTRACKED_SUBMISSION','SCHEMA_MISSING','SCHEMA_INVALID','VERSION_STORE_INVALID','OPERATION_STORE_INVALID','OPERATION_WRITE_UNCONFIRMED','RECEIPT_MISMATCH'];
-  return {ok:false,error:safe.concat(['UNTRACKED_DRAFT','DRAFT_WRITE_UNCONFIRMED','DRAFT_AUDIT_UNCONFIRMED','COMMITTED_RECORD_MISSING','FICTIONAL_CONTACT_REQUIRED','RECOVERY_RECONCILIATION_REQUIRED','DRAFT_STORE_INVALID','DRAFT_CONFLICT','DRAFT_DATA_INVALID']).includes(e.message)?e.message:'TRANSACTION_UNCONFIRMED'};
- }finally{JUOG_PR15_GUARD_=null;JUOG_PR15_WORKBOOK_=null;lock.releaseLock();}
+  outcome=safe.concat(['UNTRACKED_DRAFT','DRAFT_WRITE_UNCONFIRMED','DRAFT_AUDIT_UNCONFIRMED','COMMITTED_RECORD_MISSING','FICTIONAL_CONTACT_REQUIRED','RECOVERY_RECONCILIATION_REQUIRED','DRAFT_STORE_INVALID','DRAFT_CONFLICT','DRAFT_DATA_INVALID']).includes(e.message)?e.message:'TRANSACTION_UNCONFIRMED';
+  return {ok:false,error:outcome};
+ }finally{
+  JUOG_PR15_GUARD_=null;JUOG_PR15_WORKBOOK_=null;lock.releaseLock();
+  const released=Date.now();
+  pr15GasTrace_({trace,arrived_ms:arrived,waiting_ms:waiting,acquired_ms:acquired,verifying_ms:verifying,
+   verified_ms:verified,authorized_ms:authorized,released_ms:released,returned_ms:Date.now(),
+   held_ms:released-acquired,outcome});
+ }
 }

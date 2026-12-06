@@ -67,7 +67,10 @@ def observe_section(state, section, data, now):
 
 def prepare(slot, query, section, version, now, force=False):
     if slot.get('pending'):
-        return deepcopy(slot['pending']) if force else None
+        if not force and slot.get('status') != 'deferred':
+            return None
+        slot['status'] = 'error'
+        return deepcopy(slot['pending'])
     if canonical(slot.get('saved')) == canonical(slot.get('observed')):
         return None
     if not force and now - slot['changed_at'] < WAIT:
@@ -348,6 +351,11 @@ def section_feedback(page, section):
         message.info('保存中…')
         try:
             result = call(st, 'save_section', op)
+            if result.get('error') == 'DRAFT_DEFERRED':
+                if not retry:
+                    slot['status'] = 'deferred'
+                message.info('他の保存・認証確認が完了してから、この操作IDで仮保存します。')
+                return
             from isolated_uat_faults import apply_once
             result = apply_once(st, op, identity, result)
             ok = acknowledge(slot, op, result)

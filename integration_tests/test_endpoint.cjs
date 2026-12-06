@@ -319,8 +319,26 @@ test('staged save requires fresh authenticated intent, body/audit and commit pha
  assert.equal(f.x.juogPr15Entry_(second,f.c).error,'ASSERTION_REPLAY');
  f.advance(16000);
  const result=f.call('recovery_retry',q);assert.equal(result.ok,true);assert.equal(result.record_version,1);assert.equal(result.audit_verified,true);
+ assert.equal(result.canonical_intent_digest,hash(JSON.stringify(p)));
  assert.equal(f.tables.CRF_30d.rows.length,2);assert.equal(f.tables.CRFSubmissionAudit.rows.length,2);assert.equal(f.tables.R1_Operations.rows.length,3);
  assert.equal(f.call('recovery_retry',q).ok,false);assert.equal(f.tables.CRF_30d.rows.length,2);
+});
+test('normal staged save verifies one commit, deletes the existing draft and audits deletion',f=>{
+ const p=f.payload(),q={registration_id:p.registration_id,facility_code:'TEST01',crf_type:p.crf_type,visit:p.visit};
+ assert.equal(f.call('save_draft',{...q,reporter_email:'fictional@example.invalid',draft_state:{zero:0}}).ok,true);
+ assert.equal(f.call('save_crf',{payload:p,expected_record_version:0,staged_save:true}).error,'SAVE_PENDING');
+ const continuation={...q,submission_id:p.submission_id,staged_save:true};
+ assert.equal(f.call('recovery_retry',continuation).error,'SAVE_PENDING');
+ const receipt=f.call('recovery_retry',continuation);
+ assert.equal(receipt.canonical_intent_digest,hash(JSON.stringify(p)));
+ assert.equal(receipt.audit_verified,true);
+ assert.equal(f.tables.CRFSubmissionAudit.rows.length,2);
+ assert.equal(f.tables.R1_Operations.rows.length,3);
+ const removed=f.call('delete_draft',q);
+ assert.equal(removed.ok,true);assert.equal(removed.deleted,true);
+ assert.equal(f.call('get_draft',{...q,reporter_email:'fictional@example.invalid'}).source_found,false);
+ const events=f.tables.R1_DraftEvents.rows.slice(1).map(r=>JSON.parse(r[0]));
+ assert.equal(events.filter(e=>e.action==='delete_draft').length,1);
 });
 test('staged intent cannot continue after owner ACL or session revocation',f=>{
  const p=f.payload(),q={registration_id:p.registration_id,facility_code:'TEST01',crf_type:p.crf_type,visit:p.visit,submission_id:p.submission_id,staged_save:true};

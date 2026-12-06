@@ -90,11 +90,28 @@ def _lock_diagnostic(phase, **fields):
     except Exception:
         pass
 
-def _request(action, url, envelope, timeout):
+def _request(action, url, native, payload, timeout):
     started=time.monotonic()
+    envelope=signed_request(native,action,payload)
+    signed_ms=time.time_ns()//1_000_000
+    trace=hashlib.sha256(envelope['identity_assertion'].encode()).hexdigest()[:24]
+    outcome='TRANSPORT_UNCONFIRMED'
     try:
-        return transport(url,envelope,timeout)
+        response=transport(url,envelope,timeout)
+        error=response.get('error')
+        outcome='OK' if response.get('ok') is True else (
+            error if error in {'AUTH_EXPIRED','AUTH_INVALID','SESSION_INVALID','SESSION_REVOKED',
+                               'ACL_DENIED','ACL_CHANGED','LOCK_TIMEOUT','SAVE_PENDING',
+                               'VERSION_CONFLICT','SUBMISSION_ID_CONFLICT','DRAFT_CONFLICT',
+                               'TRANSACTION_UNCONFIRMED','PENDING_OPERATION'} else 'REJECTED')
+        return response
     finally:
+        try:
+            print(json.dumps({'event':'isolated_transport_trace','action':action,'trace':trace,
+                              'signed_ms':signed_ms,'returned_ms':time.time_ns()//1_000_000,
+                              'outcome':outcome}),flush=True)
+        except Exception:
+            pass
         _timing(action,'transport',started)
 
 def transport(url,envelope,timeout):
@@ -124,6 +141,15 @@ def _reconcile_save(st, body, expected, actor, timeout, allow_canonical_retry=Tr
         # rechecks owner, ACL, session, digest and version under the write lock.
         # call() obtains fresh native identity and a new signed jti for each step.
         resumed = call(st, 'recovery_retry', {**query, 'submission_id': body['submission_id'], 'staged_save': True}, timeout)
+        # New endpoints can return the verified canonical COMMIT directly.
+        # Older endpoints still use the independent status/receipt checks below.
+        if (resumed.get('ok') is True and resumed.get('canonical_intent_digest') == digest
+                and resumed.get('audit_verified') is True
+                and all(resumed.get(k) == body[k] for k in ('submission_id','record_key','crf_type','visit'))
+                and type(resumed.get('record_version')) is int and resumed['record_version'] == expected + 1
+                and type(resumed.get('existing')) is bool and actor_key(st) == actor):
+            return {**resumed, 'canonical_recovery_performed': True,
+                    'reconciled_after_uncertain_response': recovered_read}
         phase_pending = resumed.get('ok') is False and resumed.get('error') == 'SAVE_PENDING'
         if resumed.get('ok') is not True and not phase_pending:
             return None
@@ -155,23 +181,6 @@ def _reconcile_save(st, body, expected, actor, timeout, allow_canonical_retry=Tr
     return verified
 
 
-def _reconcile_section(st, operation, actor, timeout):
-    from isolated_autosave_ui import _read_ok, acknowledge, canonical
-    query={k:operation[k] for k in ('registration_id','facility_code','crf_type','visit')}
-    result=call(st,'get_sections',query,timeout)
-    if actor_key(st)!=actor or not _read_ok(result,query):
-        return None
-    event=result['sections'].get(operation['section'])
-    if not isinstance(event,dict):
-        return None
-    digest=hashlib.sha256(canonical(operation['data']).encode()).hexdigest()
-    if (event.get('action')!='SECTION_SAVE' or event.get('key')!=result['record_key']
-            or event.get('record_version')!=operation['record_version'] or event.get('digest')!=digest):
-        return None
-    verified=dict(result,receipt=event,reconciled_after_uncertain_response=True)
-    return verified if acknowledge({},operation,verified) else None
-
-
 def call(st,action,payload=None,timeout=20):
     if action not in ROUTES:return {'ok':False,'error':'ROUTE_DENIED'}
     try:
@@ -186,7 +195,12 @@ def call(st,action,payload=None,timeout=20):
     lock = _actor_lock(actor)
     span = uuid.uuid4().hex
     waiting=time.monotonic()
-    if not lock.acquire(timeout=timeout):
+    acquired = lock.acquire(blocking=False) if action == 'save_section' else lock.acquire(timeout=timeout)
+    if not acquired and action == 'save_section':
+        # A fragment must not queue a write behind a formal save or ACL check.
+        _timing(action,'draft_deferred',waiting)
+        return {'ok':False,'error':'DRAFT_DEFERRED'}
+    if not acquired:
         _timing(action,'lock_timeout',waiting)
         with _actor_locks_guard:
             active = _lock_holders.get(lock)
@@ -272,9 +286,10 @@ def _call_locked(st,action,payload=None,timeout=20,required_actor=None):
                 if type(expected) is not int or expected<0:raise PermissionError('INVALID_VERSION')
                 p['expected_record_version']=expected
                 pending[uuid]={'actor':actor,'digest':digest,'expected':expected}
-        envelope=signed_request(native,action,p)
         try:
-            r=_request(action,c['url'],envelope,timeout)
+            r=_request(action,c['url'],native,p,timeout)
+        except PermissionError:
+            raise
         except Exception:
             if action not in {'save_crf','save_section'}:
                 raise
@@ -285,13 +300,11 @@ def _call_locked(st,action,payload=None,timeout=20,required_actor=None):
             refreshed, fresh_config = context(st)
             if actor_key(st) != actor or fresh_config != c:
                 raise PermissionError('ACTOR_CHANGED')
-            r = _request(action,c['url'], signed_request(refreshed, action, p), timeout)
+            r = _request(action,c['url'], refreshed, p, timeout)
             if r.get('ok') is True and action in {'recovery_status','request_status'}:
                 r = {**r, 'read_retried_after_auth_expiry': True}
-        if action == 'save_section' and r.get('error') in {'AUTH_EXPIRED','RESULT_UNCONFIRMED'}:
-            confirmed = _reconcile_section(st, p, actor, timeout)
-            if confirmed is not None:
-                r = confirmed
+        # The autosave UI retains the original operation and reconciles on a
+        # later tick. That read must not extend this write's actor lock.
         if action == 'save_crf' and r.get('error') in {'SAVE_PENDING','AUTH_EXPIRED','RESULT_UNCONFIRMED'}:
             # SAVE_PENDING is the expected reply to an intentional staging
             # boundary. Expiry or a lost reply starts outcome recovery instead.
