@@ -1,0 +1,241 @@
+{
+  "atUtc": "2026-12-06T02:14:26.636Z",
+  "environment": "TEST01",
+  "run": "Playwright attached to ordinary Edge with local user-approved CDP and existing authenticated session",
+  "scenarios": [
+    {
+      "id": "30d-priority-902-nonoperative-save",
+      "state": "OBSERVED",
+      "began": "2026-12-06T01:54:30.124Z",
+      "ended": "2026-12-06T01:55:20.326Z",
+      "disposition": "ONE_NEW_AUDIT_VERIFIED_UI_RECEIPT",
+      "error": null,
+      "scheduledVersion": null,
+      "scheduledDate": null,
+      "diagnostic": null
+    },
+    {
+      "id": "90d-priority-registered-isolation-and-reference",
+      "state": "OBSERVED",
+      "began": "2026-12-06T01:55:20.328Z",
+      "ended": "2026-12-06T01:57:51.519Z",
+      "disposition": "OBSERVED_MATCH",
+      "error": null,
+      "scheduledVersion": 1,
+      "scheduledDate": "2026-03-10",
+      "diagnostic": {
+        "expected": {
+          "branch": "scheduled",
+          "date": "2026-03-10",
+          "version": 1
+        },
+        "dateMatches": true,
+        "versionMatches": true,
+        "soleDateField": true,
+        "evaluation": null,
+        "evaluationMatches": true
+      }
+    },
+    {
+      "id": "6m-priority-registered-isolation-and-reference",
+      "state": "OBSERVED",
+      "began": "2026-12-06T01:57:51.521Z",
+      "ended": "2026-12-06T01:59:54.754Z",
+      "disposition": "OBSERVED_MATCH",
+      "error": null,
+      "scheduledVersion": 1,
+      "scheduledDate": "2026-03-10",
+      "diagnostic": {
+        "expected": {
+          "branch": "scheduled",
+          "date": "2026-03-10",
+          "version": 1
+        },
+        "dateMatches": true,
+        "versionMatches": true,
+        "soleDateField": true,
+        "evaluation": "2026-09-10",
+        "evaluationMatches": true
+      }
+    },
+    {
+      "id": "9m-priority-registered-isolation-and-reference",
+      "state": "OBSERVED",
+      "began": "2026-12-06T01:59:54.756Z",
+      "ended": "2026-12-06T02:02:04.237Z",
+      "disposition": "OBSERVED_MATCH",
+      "error": null,
+      "scheduledVersion": 1,
+      "scheduledDate": "2026-03-10",
+      "diagnostic": {
+        "expected": {
+          "branch": "scheduled",
+          "date": "2026-03-10",
+          "version": 1
+        },
+        "dateMatches": true,
+        "versionMatches": true,
+        "soleDateField": true,
+        "evaluation": "2026-12-10",
+        "evaluationMatches": true
+      }
+    },
+    {
+      "id": "12m-priority-registered-isolation-and-reference",
+      "state": "OBSERVED",
+      "began": "2026-12-06T02:02:04.240Z",
+      "ended": "2026-12-06T02:04:26.956Z",
+      "disposition": "OBSERVED_MATCH",
+      "error": null,
+      "scheduledVersion": 1,
+      "scheduledDate": "2026-03-10",
+      "diagnostic": {
+        "expected": {
+          "branch": "scheduled",
+          "date": "2026-03-10",
+          "version": 1
+        },
+        "dateMatches": true,
+        "versionMatches": true,
+        "soleDateField": true,
+        "evaluation": "2027-03-10",
+        "evaluationMatches": true
+      }
+    },
+    {
+      "id": "15m-priority-registered-isolation-and-reference",
+      "state": "OBSERVED",
+      "began": "2026-12-06T02:04:26.958Z",
+      "ended": "2026-12-06T02:06:37.728Z",
+      "disposition": "OBSERVED_MATCH",
+      "error": null,
+      "scheduledVersion": 1,
+      "scheduledDate": "2026-03-10",
+      "diagnostic": {
+        "expected": {
+          "branch": "scheduled",
+          "date": "2026-03-10",
+          "version": 1
+        },
+        "dateMatches": true,
+        "versionMatches": true,
+        "soleDateField": true,
+        "evaluation": "2027-06-10",
+        "evaluationMatches": true
+      }
+    },
+    {
+      "id": "18m-priority-registered-isolation-and-reference",
+      "state": "OBSERVED",
+      "began": "2026-12-06T02:06:37.730Z",
+      "ended": "2026-12-06T02:09:01.862Z",
+      "disposition": "OBSERVED_MATCH",
+      "error": null,
+      "scheduledVersion": 1,
+      "scheduledDate": "2026-03-10",
+      "diagnostic": {
+        "expected": {
+          "branch": "scheduled",
+          "date": "2026-03-10",
+          "version": 1
+        },
+        "dateMatches": true,
+        "versionMatches": true,
+        "soleDateField": true,
+        "evaluation": "2027-09-10",
+        "evaluationMatches": true
+      }
+    },
+    {
+      "id": "21m-priority-registered-isolation-and-reference",
+      "state": "OBSERVED",
+      "began": "2026-12-06T02:09:01.864Z",
+      "ended": "2026-12-06T02:11:14.527Z",
+      "disposition": "OBSERVED_MATCH",
+      "error": null,
+      "scheduledVersion": 1,
+      "scheduledDate": "2026-03-10",
+      "diagnostic": {
+        "expected": {
+          "branch": "scheduled",
+          "date": "2026-03-10",
+          "version": 1
+        },
+        "dateMatches": true,
+        "versionMatches": true,
+        "soleDateField": true,
+        "evaluation": "2027-12-10",
+        "evaluationMatches": true
+      }
+    },
+    {
+      "id": "24m-priority-registered-isolation-and-reference",
+      "state": "OBSERVED",
+      "began": "2026-12-06T02:11:14.530Z",
+      "ended": "2026-12-06T02:14:05.507Z",
+      "disposition": "OBSERVED_MATCH",
+      "error": null,
+      "scheduledVersion": 1,
+      "scheduledDate": "2026-03-10",
+      "diagnostic": {
+        "expected": {
+          "branch": "scheduled",
+          "date": "2026-03-10",
+          "version": 1
+        },
+        "dateMatches": true,
+        "versionMatches": true,
+        "soleDateField": true,
+        "evaluation": "2028-03-10",
+        "evaluationMatches": true
+      }
+    }
+  ],
+  "counts": {
+    "executed": 9,
+    "observed": 9
+  },
+  "formalRanges": [
+    {
+      "range": "CRF_90d!A1:CO35",
+      "beforeSha256": "cd457dfc2768a5e4527858342af25de994818e44a24459495372943bd8cb0d3a",
+      "afterSha256": "cd457dfc2768a5e4527858342af25de994818e44a24459495372943bd8cb0d3a",
+      "unchanged": true
+    },
+    {
+      "range": "CRF_Followup!A1:DE60",
+      "beforeSha256": "dc2bf35c1df465e0ba891818694c3a8ab26d644d47e7accb4572b193e0ad8d8c",
+      "afterSha256": "dc2bf35c1df465e0ba891818694c3a8ab26d644d47e7accb4572b193e0ad8d8c",
+      "unchanged": true
+    },
+    {
+      "range": "CRFSubmissionAudit!A1:Z75",
+      "beforeSha256": "9434a740f1ef72dd6fbb46a0eb4d3151ce112105d92d7ed87b60a84d9e9b2230",
+      "afterSha256": "9434a740f1ef72dd6fbb46a0eb4d3151ce112105d92d7ed87b60a84d9e9b2230",
+      "unchanged": true
+    },
+    {
+      "range": "'R1_Operations'!A1:Z120",
+      "beforeSha256": "271735b5bba8122793ff64b9b51b91f4c6ea75f7029b0555b787730b76a040b9",
+      "afterSha256": "271735b5bba8122793ff64b9b51b91f4c6ea75f7029b0555b787730b76a040b9",
+      "unchanged": true
+    },
+    {
+      "range": "CRF_30d!A1:FN18",
+      "beforeSha256": "469189463ab4e146cf1525cb1f1310ff404a467a6c31d4f475f6ceb067be86be",
+      "afterSha256": "469189463ab4e146cf1525cb1f1310ff404a467a6c31d4f475f6ceb067be86be",
+      "unchanged": true
+    }
+  ],
+  "initialSaveBatch": {
+    "submitted": 0,
+    "new30dFixtureRegistered": true,
+    "otherFixture": "JUOG-902",
+    "connectionApprovalTimedOut": true
+  },
+  "formal": {
+    "PASS": 41,
+    "BLOCKED": 33,
+    "delta": 0
+  }
+}
