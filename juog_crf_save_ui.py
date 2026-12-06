@@ -211,10 +211,13 @@ def submit_crf_with_feedback(
     mail_status = "disabled"
     st.info("隔離UAT中：通知メールは送信しません。正式保存の証拠は中央台帳・監査記録で確認してください。")
 
+    draft_deleted = None
     try:
         with st.spinner("仮保存データを整理しています…", show_time=True):
             draft_result = delete_crf_draft(registration_id, crf_type, draft_visit)
         draft_delete_failed = not bool(draft_result.get("ok"))
+        if not draft_delete_failed and type(draft_result.get("deleted")) is bool:
+            draft_deleted = draft_result["deleted"]
     except Exception:
         draft_delete_failed = True
 
@@ -233,11 +236,16 @@ def submit_crf_with_feedback(
         f"保存しました：{display_name}CRF／{registration_id}／"
         f"Version {result.get('record_version') or '未確認'}"
     )
-    if result.get("canonical_recovery_performed") is True:
+    if result.get("save_completion_path") == "staged_continuation":
+        st.info("段階保存が完了しました。同じ送信IDの正式記録と監査を照合しました。")
+    elif result.get("save_completion_path") == "uncertain_recovery" or result.get("canonical_recovery_performed") is True:
         st.info("通信・署名応答を照合し、元の送信IDで復旧して保存を確認しました。重複Versionは追加していません。")
     if mail_status == "failed":
         st.warning("中央台帳は保存済みですが、通知メール送信は失敗しました。再申請はしないでください。")
     if draft_delete_failed:
         st.info("確定データは保存済みですが、仮保存の削除は未確認です。")
+    elif draft_deleted is not None:
+        status = "削除済み" if draft_deleted else "対象行なし"
+        st.info(f"仮保存の整理応答：OK（{status}）")
     return True
 

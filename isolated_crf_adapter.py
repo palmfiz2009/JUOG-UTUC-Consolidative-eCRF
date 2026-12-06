@@ -113,6 +113,7 @@ def _reconcile_save(st, body, expected, actor, timeout, allow_canonical_retry=Tr
     status = call(st, 'recovery_status', query, timeout)
     if not _valid_recovery(status, query):
         return None
+    recovered_read = status.get('read_retried_after_auth_expiry') is True
     recovery = status['recovery']
     digest = hashlib.sha256(json.dumps(body, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
     matches = [x for x in recovery['operations'] if x['uuid'] == body['submission_id']]
@@ -131,6 +132,8 @@ def _reconcile_save(st, body, expected, actor, timeout, allow_canonical_retry=Tr
                                    phases_remaining=phases_remaining-1)
         if verified is not None:
             verified['canonical_recovery_performed'] = True
+            if recovered_read:
+                verified['reconciled_after_uncertain_response'] = True
         return verified
     if (recovery['state'] != 'SAVED' or len(matches) != 1
             or matches[0].get('digest') != digest or matches[0].get('version') != expected + 1
@@ -147,7 +150,8 @@ def _reconcile_save(st, body, expected, actor, timeout, allow_canonical_retry=Tr
         return None
     verified = copy.deepcopy(receipt)
     verified.update({k: result[k] for k in ('spreadsheet_id', 'script_id', 'integration_stage', 'generation', 'role', 'facility_code')})
-    verified['reconciled_after_uncertain_response'] = True
+    if recovered_read or result.get('read_retried_after_auth_expiry') is True:
+        verified['reconciled_after_uncertain_response'] = True
     return verified
 
 
@@ -282,15 +286,22 @@ def _call_locked(st,action,payload=None,timeout=20,required_actor=None):
             if actor_key(st) != actor or fresh_config != c:
                 raise PermissionError('ACTOR_CHANGED')
             r = _request(action,c['url'], signed_request(refreshed, action, p), timeout)
+            if r.get('ok') is True and action in {'recovery_status','request_status'}:
+                r = {**r, 'read_retried_after_auth_expiry': True}
         if action == 'save_section' and r.get('error') in {'AUTH_EXPIRED','RESULT_UNCONFIRMED'}:
             confirmed = _reconcile_section(st, p, actor, timeout)
             if confirmed is not None:
                 r = confirmed
         if action == 'save_crf' and r.get('error') in {'SAVE_PENDING','AUTH_EXPIRED','RESULT_UNCONFIRMED'}:
-            # The original assertion may expire after COMMIT. Do not bypass its
-            # checks or reuse it: independently read with fresh OIDC/B2 signatures.
+            # SAVE_PENDING is the expected reply to an intentional staging
+            # boundary. Expiry or a lost reply starts outcome recovery instead.
+            trigger = r['error']
             confirmed = _reconcile_save(st, p['payload'], p['expected_record_version'], actor, timeout)
             if confirmed is not None:
+                recovered = trigger != 'SAVE_PENDING' or confirmed.get('reconciled_after_uncertain_response') is True
+                confirmed['save_completion_path'] = 'uncertain_recovery' if recovered else 'staged_continuation'
+                if recovered:
+                    confirmed['reconciled_after_uncertain_response'] = True
                 r = confirmed
             else:
                 st.session_state['_recovery_blocks_new'] = True
