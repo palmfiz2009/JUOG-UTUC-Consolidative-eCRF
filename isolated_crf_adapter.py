@@ -131,7 +131,12 @@ def _gas_timing(action, trace, timing):
                        'session_preappend_ms session_append_ms session_readback_ms session_hash_ms session_head_ms acl_checks acl_ms '
                        'owner_checks owner_ms operation_reads operation_sheet_ms operation_hash_rows '
                        'operation_verify_ms operation_hash_ms draft_version_read_ms draft_rows draft_ledger_read_ms '
-                       'draft_ledger_verify_ms draft_ledger_hash_ms draft_append_ms draft_readback_ms')
+                       'draft_ledger_verify_ms draft_ledger_hash_ms draft_append_ms draft_readback_ms '
+                       'session_active_values_ms session_sheet_dimensions_ms session_archive_values_ms '
+                       'session_reservation_ms session_sheet_write_ms session_flush_ms session_publish_ms '
+                       'owner_registry_acl_values_ms owner_registry_case_values_ms spreadsheet_open_ms '
+                       'operation_read_ms operation_sheet_write_ms operation_flush_ms '
+                       'draft_sheet_write_ms draft_flush_ms')
     if isinstance(session, dict):
         kind = session.get('expiry_kind')
         if kind in ('ASSERTION_DEADLINE', 'SESSION_DEADLINE'):
