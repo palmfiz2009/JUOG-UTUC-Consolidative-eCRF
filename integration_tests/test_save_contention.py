@@ -147,6 +147,35 @@ class SaveContentionTests(unittest.TestCase):
             self.assertEqual(slot['status'],'saved')
             self.assertFalse(adapter.draft_writes_blocked(self.st.session_state,self.query))
 
+    def test_bound_planned_continuations_skip_only_redundant_status_reads(self):
+        digest = hashlib.sha256(json.dumps(
+            self.body, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
+        marker = {**{k:self.body[k] for k in ('submission_id','record_key')},
+                  'record_version':0, 'digest':digest}
+        def pending(phase):
+            return {**self.binding, 'ok':False, 'error':'SAVE_PENDING',
+                    'staged_continuation':{**marker,'phase':phase}}
+
+        receipt = {**self.binding, 'ok': True, 'canonical_intent_digest': digest,
+                   'audit_verified': True, 'record_version': 1, 'existing': True,
+                   **{k: self.body[k] for k in ('submission_id', 'record_key', 'crf_type', 'visit')}}
+        with patch.object(adapter, '_request', side_effect=[
+            pending('intent_recorded'), pending('body_audit_recorded'), receipt
+        ]) as transport:
+            result = adapter.call(self.st, 'save_crf', {'payload': self.body})
+        self.assertEqual(result['save_completion_path'], 'staged_continuation')
+        self.assertEqual([c.args[0] for c in transport.call_args_list],
+                         ['save_crf','recovery_retry','recovery_retry'])
+        self.assertTrue(all(c.args[3]['submission_id']==self.body['submission_id']
+                            for c in transport.call_args_list[1:]))
+        bad = pending('intent_recorded')
+        bad['staged_continuation']['digest']='different'
+        with patch('isolated_recovery_ui._valid_recovery', return_value=False), patch.object(
+            adapter, '_request', side_effect=[bad, {'ok':False}]
+        ) as transport:
+            self.assertFalse(adapter.call(self.st,'save_crf',{'payload':self.body})['ok'])
+        self.assertEqual([c.args[0] for c in transport.call_args_list],['save_crf','recovery_status'])
+
     def test_missing_stale_and_concurrent_draft_snapshots_get_separate_outcomes(self):
         if 'streamlit' not in sys.modules:
             sys.modules['streamlit'] = SimpleNamespace(fragment=lambda **_: lambda f: f)

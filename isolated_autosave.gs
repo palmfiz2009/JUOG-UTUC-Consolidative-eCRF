@@ -34,13 +34,19 @@ function pr15SectionDraft_(ss,who,q,action,guard,metrics){
  const table=()=>pr15Rows_(ss,'R1_DraftEvents',['event_json','digest']);
  function read(snapshot){
   const state={},events=new Map(),hashes=new Map();
+  let hashMs=0;
+  const hashValue=value=>{
+   const start=Date.now(),result=pr15Hash_(value);
+   hashMs+=Date.now()-start;
+   return result;
+  };
   for(const row of snapshot.rows){
-   if(row.digest!==pr15Hash_(row.event_json))throw Error('DRAFT_STORE_INVALID');
+   if(row.digest!==hashValue(row.event_json))throw Error('DRAFT_STORE_INVALID');
    const e=JSON.parse(row.event_json);
    if(e.action!=='SECTION_SAVE')continue;
    if(!e.key||!e.actor||!Number.isInteger(e.record_version)||!Number.isInteger(e.revision)||!e.operation_id||!e.data||events.has(e.operation_id))throw Error('DRAFT_STORE_INVALID');
    const canonical=pr15Canonical_(e.data);
-   if(!hashes.has(canonical))hashes.set(canonical,pr15Hash_(canonical));
+   if(!hashes.has(canonical))hashes.set(canonical,hashValue(canonical));
    if(e.digest!==hashes.get(canonical))throw Error('DRAFT_STORE_INVALID');
    events.set(e.operation_id,e);
    if(e.key!==key)continue;
@@ -51,6 +57,7 @@ function pr15SectionDraft_(ss,who,q,action,guard,metrics){
    if(Object.keys(e.data).some(k=>!PR15_SECTIONS_[page][e.section].keys.includes(k)))throw Error('DRAFT_STORE_INVALID');
    state[e.section]=e;
   }
+  if(metrics)metrics.draft_ledger_hash_ms=hashMs;
   return {state,events};
  }
  // Request-local snapshots under the existing single-writer lock only.
@@ -75,7 +82,7 @@ function pr15SectionDraft_(ss,who,q,action,guard,metrics){
  }
  if((current.state[q.section]?.revision||0)!==q.expected_revision)throw Error('DRAFT_CONFLICT');
  const event={action:'SECTION_SAVE',key,section:q.section,actor:who.id,record_version:version,revision:q.expected_revision+1,operation_id:q.operation_id,digest,data:q.data,at:new Date().toISOString()};
- const json=JSON.stringify(event),rowDigest=pr15Hash_(json);guard();const count=before.rows.length;
+ const json=JSON.stringify(event),rowDigest=pr15Hash_(json);guard('draft_before_append');const count=before.rows.length;
  const appendStarted=Date.now();
  before.sh.appendRow([json,rowDigest]);SpreadsheetApp.flush();
  if(metrics)metrics.draft_append_ms=Date.now()-appendStarted;

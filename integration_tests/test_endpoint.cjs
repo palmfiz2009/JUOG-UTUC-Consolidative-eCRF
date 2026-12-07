@@ -393,5 +393,22 @@ test('assertion expiring during lock acquisition leaves every ledger untouched',
  assert.equal(f.metrics.opens,0);
  assert.deepEqual(f.tables.V3_SessionEvents.rows,before);
 });
+test('expiration after the session append readback cannot touch business ledgers',f=>{
+ assert.equal(f.call('ui_context').ok,true);
+ f.expireOn('V3_SessionEvents');
+ const result=f.call('save_crf',{payload:f.payload(),expected_record_version:0,staged_save:true});
+ assert.equal(result.error,'AUTH_EXPIRED');
+ assert.equal(result.gas_timing.session.expiry_stage,'session_use_after_readback');
+ assert.equal(f.tables.R1_Operations.rows.length,1);
+ assert.equal(f.tables.CRF_30d.rows.length,1);
+});
+test('readmitted request removes the adjacent session full-read while checking ACL live',f=>{
+ assert.equal(f.call('ui_context').ok,true);
+ const result=f.call('ui_context');
+ assert.equal(result.ok,true);
+ assert.equal(result.gas_timing.session.reads,3);
+ assert.equal(result.gas_timing.session.acl_checks,3);
+ assert.equal(result.gas_timing.session.session_appends,1);
+});
 console.log('ALL '+tests.length+' GROUPS PASSED');
 fs.writeFileSync(path.join(root,'integration_evidence/endpoint_results.json'),JSON.stringify({mode:'OFFLINE_IN_MEMORY_REAL_SOURCE',test_groups:tests.length,tests,formal_uat_pass_delta:0,independent_qa_assessed_by_this_run:false},null,2)+'\n');

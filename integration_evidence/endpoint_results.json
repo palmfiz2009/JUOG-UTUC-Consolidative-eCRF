@@ -1,6 +1,6 @@
 {
   "mode": "OFFLINE_IN_MEMORY_REAL_SOURCE",
-  "test_groups": 62,
+  "test_groups": 64,
   "tests": [
     "request-local sheet handles retain fresh cells and miss checks",
     "full save resolves each sheet once but authorization reads stay live",
@@ -63,7 +63,9 @@
     "section postwrite snapshot verifies full prefix",
     "section final guard rejects ACL revoked during append",
     "busy lock leaves no writes or consumed jti and allows fresh retry",
-    "assertion expiring during lock acquisition leaves every ledger untouched"
+    "assertion expiring during lock acquisition leaves every ledger untouched",
+    "expiration after the session append readback cannot touch business ledgers",
+    "readmitted request removes the adjacent session full-read while checking ACL live"
   ],
   "formal_uat_pass_delta": 0,
   "independent_qa_assessed_by_this_run": false

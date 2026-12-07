@@ -104,6 +104,9 @@ def _request(action, url, native, payload, timeout):
                                'ACL_DENIED','ACL_CHANGED','LOCK_TIMEOUT','SAVE_PENDING',
                                'VERSION_CONFLICT','SUBMISSION_ID_CONFLICT','DRAFT_CONFLICT',
                                'TRANSACTION_UNCONFIRMED','PENDING_OPERATION'} else 'REJECTED')
+        timing = response.get('gas_timing')
+        if isinstance(timing, dict) and timing.get('trace') == trace:
+            _gas_timing(action, trace, timing)
         return response
     finally:
         try:
@@ -114,6 +117,47 @@ def _request(action, url, native, payload, timeout):
             pass
         _timing(action,'transport',started)
 
+
+def _gas_timing(action, trace, timing):
+    """Mirror only bounded diagnostic fields; never log response data."""
+    def counters(source, names):
+        if not isinstance(source, dict):
+            return {}
+        return {key: source[key] for key in names.split()
+                if type(source.get(key)) is int and 0 <= source[key] <= 10_000_000}
+
+    session = timing.get('session')
+    details = counters(session, 'reads sheet_ms rows hashed_rows scan_ms guards session_appends '
+                       'session_preappend_ms session_append_ms session_readback_ms session_hash_ms session_head_ms acl_checks acl_ms '
+                       'owner_checks owner_ms operation_reads operation_sheet_ms operation_hash_rows '
+                       'operation_verify_ms operation_hash_ms draft_version_read_ms draft_rows draft_ledger_read_ms '
+                       'draft_ledger_verify_ms draft_ledger_hash_ms draft_append_ms draft_readback_ms')
+    if isinstance(session, dict):
+        kind = session.get('expiry_kind')
+        if kind in ('ASSERTION_DEADLINE', 'SESSION_DEADLINE'):
+            details['expiry_kind'] = kind
+        stage = session.get('expiry_stage')
+        if isinstance(stage, str) and stage in {
+            'signature_verification', 'lock_acquired', 'session_initial_acl',
+            'session_open_before_append', 'session_open_after_readback',
+            'session_use_before_append', 'session_use_after_readback',
+            'session_revoke_before_append', 'session_revoke_after_readback',
+            'initial_owner_check', 'canonical_owner_check', 'context_response',
+        } | {phase + suffix for phase in ('session_admission', 'response', 'draft_before_append',
+             'draft_response', 'intent_before_append', 'intent_after_readback',
+             'commit_before_append', 'commit_after_readback', 'before_crf_processing',
+             'body_audit_response', 'existing_commit_response', 'business_write', 'guard',
+             'crf_body_before_append', 'crf_audit_before_append', 'legacy_draft_before_mutation',
+             'legacy_draft_audit_before_append')
+             for suffix in ('_before_read', '_after_session_read', '_after_acl', '_after_owner')}:
+            details['expiry_stage'] = stage
+    try:
+        print(json.dumps({'event': 'isolated_gas_timing_forwarded', 'action': action, 'trace': trace,
+                          **counters(timing, 'wait_ms signature_ms held_ms total_ms'),
+                          'session': details}), flush=True)
+    except Exception:
+        pass
+
 def transport(url,envelope,timeout):
     req=urllib.request.Request(url,data=json.dumps(envelope).encode(),headers={'Content-Type':'application/json'},method='POST')
     with urllib.request.urlopen(req,timeout=timeout) as response:
@@ -121,19 +165,28 @@ def transport(url,envelope,timeout):
     if not isinstance(result,dict):raise ValueError('INVALID_RESPONSE')
     return result
 
-def _reconcile_save(st, body, expected, actor, timeout, allow_canonical_retry=True, phases_remaining=2):
+def _reconcile_save(st, body, expected, actor, timeout, allow_canonical_retry=True, phases_remaining=2,
+                    planned_reply=None):
     """Finish at most two canonical phases; never treat SAVE_PENDING as success."""
     from isolated_recovery_ui import _valid_recovery
     if actor_key(st) != actor:
         raise PermissionError('ACTOR_CHANGED')
     query = {k: body[k] for k in ('registration_id', 'facility_code', 'crf_type', 'visit')}
-    status = call(st, 'recovery_status', query, timeout)
-    if not _valid_recovery(status, query):
-        return None
-    recovered_read = status.get('read_retried_after_auth_expiry') is True
-    recovery = status['recovery']
     digest = hashlib.sha256(json.dumps(body, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
-    matches = [x for x in recovery['operations'] if x['uuid'] == body['submission_id']]
+    phase = 'intent_recorded' if phases_remaining == 2 else 'body_audit_recorded'
+    if _planned_save_continuation(st, planned_reply, phase, body, expected, digest):
+        # The next server request still verifies durable INTENT, ACL, UUID,
+        # digest, version and audit under lock. Skip only the duplicate GET.
+        recovery = {'state': 'RETRY_ALLOWED'}
+        matches = [{'state': 'RETRY_ALLOWED', 'digest': digest}]
+        recovered_read = False
+    else:
+        status = call(st, 'recovery_status', query, timeout)
+        if not _valid_recovery(status, query):
+            return None
+        recovered_read = status.get('read_retried_after_auth_expiry') is True
+        recovery = status['recovery']
+        matches = [x for x in recovery['operations'] if x['uuid'] == body['submission_id']]
     if (allow_canonical_retry and phases_remaining > 0 and recovery['state'] == 'RETRY_ALLOWED'
             and len(matches) == 1 and matches[0].get('state') == 'RETRY_ALLOWED'
             and matches[0].get('digest') == digest):
@@ -155,7 +208,8 @@ def _reconcile_save(st, body, expected, actor, timeout, allow_canonical_retry=Tr
             return None
         verified = _reconcile_save(st, body, expected, actor, timeout,
                                    allow_canonical_retry=phase_pending,
-                                   phases_remaining=phases_remaining-1)
+                                   phases_remaining=phases_remaining-1,
+                                   planned_reply=resumed if phase_pending and not recovered_read else None)
         if verified is not None:
             verified['canonical_recovery_performed'] = True
             if recovered_read:
@@ -179,6 +233,21 @@ def _reconcile_save(st, body, expected, actor, timeout, allow_canonical_retry=Tr
     if recovered_read or result.get('read_retried_after_auth_expiry') is True:
         verified['reconciled_after_uncertain_response'] = True
     return verified
+
+
+def _planned_save_continuation(st, reply, phase, body, expected, digest):
+    if not isinstance(reply, dict) or reply.get('ok') is not False or reply.get('error') != 'SAVE_PENDING':
+        return False
+    _, config = context(st)
+    marker = reply.get('staged_continuation')
+    return (
+        reply.get('spreadsheet_id') == SHEET and reply.get('script_id') == SCRIPT
+        and reply.get('integration_stage') == STAGE and reply.get('generation') == config['generation']
+        and reply.get('role') == 'facility' and reply.get('facility_code') == body['facility_code']
+        and isinstance(marker, dict) and type(marker.get('record_version')) is int
+        and marker == {'phase': phase, 'submission_id': body['submission_id'],
+                       'record_key': body['record_key'], 'record_version': expected, 'digest': digest}
+    )
 
 
 def _draft_scope(query):
@@ -387,7 +456,8 @@ def _call_locked(st,action,payload=None,timeout=20,required_actor=None,*,draft_o
             # SAVE_PENDING is the expected reply to an intentional staging
             # boundary. Expiry or a lost reply starts outcome recovery instead.
             trigger = r['error']
-            confirmed = _reconcile_save(st, p['payload'], p['expected_record_version'], actor, timeout)
+            confirmed = _reconcile_save(st, p['payload'], p['expected_record_version'], actor, timeout,
+                                        planned_reply=r if trigger == 'SAVE_PENDING' else None)
             if confirmed is not None:
                 recovered = trigger != 'SAVE_PENDING' or confirmed.get('reconciled_after_uncertain_response') is True
                 confirmed['save_completion_path'] = 'uncertain_recovery' if recovered else 'staged_continuation'
