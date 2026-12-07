@@ -172,7 +172,8 @@ def _reconcile_save(st, body, expected, actor, timeout, allow_canonical_retry=Tr
     if actor_key(st) != actor:
         raise PermissionError('ACTOR_CHANGED')
     query = {k: body[k] for k in ('registration_id', 'facility_code', 'crf_type', 'visit')}
-    digest = hashlib.sha256(json.dumps(body, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
+    from isolated_json import gas_json_digest
+    digest = gas_json_digest(body)
     phase = 'intent_recorded' if phases_remaining == 2 else 'body_audit_recorded'
     if _planned_save_continuation(st, planned_reply, phase, body, expected, digest):
         # The next server request still verifies durable INTENT, ACL, UUID,

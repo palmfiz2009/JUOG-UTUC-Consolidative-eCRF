@@ -148,8 +148,12 @@ class SaveContentionTests(unittest.TestCase):
             self.assertFalse(adapter.draft_writes_blocked(self.st.session_state,self.query))
 
     def test_bound_planned_continuations_skip_only_redundant_status_reads(self):
-        digest = hashlib.sha256(json.dumps(
-            self.body, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
+        # Browser CRF parsing uses a float; GAS reads the same JSON number
+        # and writes the canonical payload using integer spelling.
+        self.body['data'] = {'WBC': 5.0, 'measurement': {'9': 0.0, '2': 1e-7}}
+        gas_body = {**self.body, 'data': {'WBC': 5, 'measurement': {'2': 1e-7, '9': 0}}}
+        gas_json = json.dumps(gas_body, ensure_ascii=False, separators=(',', ':')).replace('1e-07','1e-7')
+        digest = hashlib.sha256(gas_json.encode()).hexdigest()
         marker = {**{k:self.body[k] for k in ('submission_id','record_key')},
                   'record_version':0, 'digest':digest}
         def pending(phase):

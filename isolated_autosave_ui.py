@@ -5,7 +5,6 @@ browser-local patient store, background thread, legacy URL or automatic retry.
 """
 from copy import deepcopy
 from datetime import date, datetime
-from decimal import Decimal
 from fnmatch import fnmatchcase
 import hashlib
 import json
@@ -13,6 +12,7 @@ from pathlib import Path
 import re
 import time
 import uuid
+from isolated_json import gas_json_digest
 
 SECTIONS = json.loads(Path(__file__).with_name('autosave_sections.json').read_text())
 TYPES = {'peri': 'perioperative_30d', 'd90': 'day90', 'fu': 'followup'}
@@ -165,25 +165,7 @@ def classify_draft_read(response, op):
 
 def _draft_event_digest(data):
     """Hash using GAS's JSON number spelling and UTF-16 object-key order."""
-    def encode(value):
-        if isinstance(value, dict):
-            keys = sorted(value, key=lambda key: key.encode('utf-16-be', errors='surrogatepass'))
-            return '{' + ','.join(encode(key) + ':' + encode(value[key]) for key in keys) + '}'
-        if isinstance(value, list):
-            return '[' + ','.join(map(encode, value)) + ']'
-        if type(value) in (int, float):
-            number = float(value)
-            if number == 0:
-                return '0'
-            text = repr(number)
-            if 1e-6 <= abs(number) < 1e21:
-                decimal = format(Decimal(text), 'f')
-                return decimal.rstrip('0').rstrip('.') if '.' in decimal else decimal
-            mantissa, exponent = text.split('e')
-            return mantissa.removesuffix('.0') + 'e' + format(int(exponent), '+d')
-        return json.dumps(value, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
-
-    return hashlib.sha256(encode(data).encode()).hexdigest()
+    return gas_json_digest(data, canonical_keys=True)
 
 
 def _identity(st):
