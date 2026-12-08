@@ -391,14 +391,14 @@ def _render_screening_form():
         if vessel_suspicion == "あり":
             with st.container(border=True):
                 st.markdown("**血管手術を専門とする診療科の見解**")
-                st.caption("安全に切除可能であることを事前に確認してください。患者氏名等の直接識別情報は記載しないでください。")
+                st.caption("安全に切除可能であることを事前に確認してください。")
                 vessel_site = st.text_input("浸潤が疑われる血管*", disabled=L, key="reg_vessel_site")
                 vessel_consult_status = st.radio("コンサルト状況*", ["実施済", "未実施"], index=None, horizontal=True, disabled=L, key="reg_vessel_consult_status")
                 if vessel_consult_status == "実施済":
                     vessel_department = st.text_input("コンサルト先の診療科*", disabled=L, key="reg_vessel_department")
                     vessel_consult_date = st.date_input("コンサルト実施日*", value=None, max_value=today_jst(), disabled=L, key="reg_vessel_consult_date")
                     vessel_assessment = st.radio("専門診療科による評価*", VASCULAR_RESULTS, index=None, disabled=L, key="reg_vessel_assessment")
-                    vessel_opinion = st.text_area("専門診療科の見解・補足事項*", disabled=L, key="reg_vessel_opinion", help="切除可能性、血管合併切除・再建の必要性、手術リスク等を記載してください。")
+                    vessel_opinion = st.text_area("専門診療科の見解・補足事項*", disabled=L, key="reg_vessel_opinion", help="切除可能性、血管合併切除・再建の必要性、手術リスクおよび必要時の手術支援体制について記載してください。")
                 else:
                     st.warning("下書き保存は可能です。申請確定前にコンサルト結果を入力してください。")
         unresectable_vessel = st.radio("切除不能/危険な大血管浸潤*", ["なし", "あり"], index=None, horizontal=True, disabled=L, key="reg_unresectable_vessel")
