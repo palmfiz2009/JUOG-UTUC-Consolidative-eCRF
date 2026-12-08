@@ -96,8 +96,11 @@ def _request(action, url, native, payload, timeout):
     signed_ms=time.time_ns()//1_000_000
     trace=hashlib.sha256(envelope['identity_assertion'].encode()).hexdigest()[:24]
     outcome='TRANSPORT_UNCONFIRMED'
+    transport_started = time.monotonic_ns()
+    transport_finished = None
     try:
         response=transport(url,envelope,timeout)
+        transport_finished = time.monotonic_ns()
         error=response.get('error')
         outcome='OK' if response.get('ok') is True else (
             error if error in {'AUTH_EXPIRED','AUTH_INVALID','SESSION_INVALID','SESSION_REVOKED',
@@ -112,6 +115,10 @@ def _request(action, url, native, payload, timeout):
         try:
             print(json.dumps({'event':'isolated_transport_trace','action':action,'trace':trace,
                               'signed_ms':signed_ms,'returned_ms':time.time_ns()//1_000_000,
+                              'transport_elapsed_ms': ((transport_finished - transport_started) // 1_000_000
+                                                       if transport_finished is not None else None),
+                              'response_processing_ms': ((time.monotonic_ns() - transport_finished) // 1_000_000
+                                                         if transport_finished is not None else None),
                               'outcome':outcome}),flush=True)
         except Exception:
             pass
@@ -136,7 +143,11 @@ def _gas_timing(action, trace, timing):
                        'session_reservation_ms session_sheet_write_ms session_flush_ms session_publish_ms '
                        'owner_registry_acl_values_ms owner_registry_case_values_ms spreadsheet_open_ms '
                        'operation_read_ms operation_sheet_write_ms operation_flush_ms '
-                       'draft_sheet_write_ms draft_flush_ms')
+                       'draft_sheet_write_ms draft_flush_ms version_30d_read_ms version_90d_read_ms '
+                       'version_followup_read_ms crf_recovery_reconcile_ms crf_subject_read_ms '
+                       'crf_hard_stop_ms crf_uuid_scope_ms crf_source_read_ms crf_body_headers_ms '
+                       'crf_body_write_ms crf_body_flush_ms crf_body_readback_ms crf_audit_read_ms '
+                       'crf_audit_write_ms crf_audit_flush_ms crf_audit_readback_ms')
     if isinstance(session, dict):
         kind = session.get('expiry_kind')
         if kind in ('ASSERTION_DEADLINE', 'SESSION_DEADLINE'):
@@ -147,7 +158,7 @@ def _gas_timing(action, trace, timing):
             'session_open_before_append', 'session_open_after_readback',
             'session_use_before_append', 'session_use_after_readback',
             'session_revoke_before_append', 'session_revoke_after_readback',
-            'initial_owner_check', 'canonical_owner_check', 'context_response',
+            'initial_owner_check', 'canonical_owner_check', 'canonical_owner_binding', 'context_response',
         } | {phase + suffix for phase in ('session_admission', 'response', 'draft_before_append',
              'draft_response', 'intent_before_append', 'intent_after_readback',
              'commit_before_append', 'commit_after_readback', 'before_crf_processing',
