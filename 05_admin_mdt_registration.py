@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from vascular_consult import render_vascular_summary
+
 import hmac
 import streamlit as st
 
@@ -249,6 +251,7 @@ a2.write(f"**施設RECIST**  {case.get('site_recist','')}")
 a3.write(f"**予定術式**  {case.get('planned_surgery','') or '—'}")
 a3.write(f"**手術予定日**  {case.get('planned_surgery_date','') or '—'}")
 a3.write(f"**状態**  {status_jp.get(case.get('status',''), case.get('status',''))}")
+render_vascular_summary(st, detail_result.get("vascular_assessment") or {})
 
 if case.get("status") == "REGISTERED":
     st.success(f"正式登録済み：{case.get('registration_id','')}")

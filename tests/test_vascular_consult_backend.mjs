@@ -1,0 +1,25 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+const src=fs.readFileSync("05_registry_google_apps_script.gs","utf8");
+const start=src.indexOf("function validateScreeningHardStops_(p)");
+const end=src.indexOf("\nfunction ",start+1);
+assert.ok(start>=0 && end>start);
+const check=new Function("numOrNull_","dateOnly_","Utilities","TIMEZONE",src.slice(start,end)+"\nreturn validateScreeningHardStops_;")(
+  v=>v==null?null:Number(v), v=>v?String(v):"", {formatDate:()=>"2026-12-08"}, "Asia/Tokyo");
+const schema_version="2026-12-08-v2.2.2-vascular";
+const data={vessel_suspicion:"あり",vessel_site:"下大静脈",vessel_consult_status:"実施済",vessel_department:"血管外科",vessel_consult_date:"2026-12-07",vessel_assessment:"安全に切除可能",vessel_opinion:"切除可能",unresectable_vessel:"なし"};
+const run=d=>check({crf_payload:{schema_version,data:d}}).ok;
+assert.equal(run(data),true);
+assert.equal(run({...data,vessel_assessment:"血管合併切除・再建等を条件に安全に切除可能"}),true);
+assert.equal(run({...data,vessel_consult_status:"未実施"}),false);
+assert.equal(run({...data,vessel_assessment:"判断保留"}),false);
+assert.equal(run({...data,vessel_assessment:"切除不能・手術リスクが高い"}),false);
+assert.equal(run({...data,vessel_opinion:" "}),false);
+assert.equal(run({...data,vessel_consult_date:"2026-11-31"}),false);
+assert.equal(run({...data,vessel_consult_date:"2026-12-09"}),false);
+assert.equal(run({...data,unresectable_vessel:"あり"}),false);
+assert.equal(run({vessel_suspicion:"なし"}),true);
+assert.equal(run({...data,vessel_suspicion:"なし"}),false);
+assert.equal(run({}),false);
+assert.equal(check({crf_payload:{data:{}}}).ok,true);
+console.log("13 vascular backend cases passed");
