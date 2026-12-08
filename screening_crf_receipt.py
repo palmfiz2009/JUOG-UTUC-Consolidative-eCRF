@@ -61,6 +61,13 @@ _SECTIONS = (
     )),
     ("6. 術前安全性・適格性確認", (
         ("g3_unrecovered_ae", "Grade 3以上AEの未回復"),
+        ("vessel_suspicion", "画像上の血管浸潤の疑い"),
+        ("vessel_site", "浸潤が疑われる血管"),
+        ("vessel_consult_status", "コンサルト状況"),
+        ("vessel_department", "コンサルト先の診療科"),
+        ("vessel_consult_date", "コンサルト実施日"),
+        ("vessel_assessment", "専門診療科による評価"),
+        ("vessel_opinion", "専門診療科の見解・補足事項"),
         ("unresectable_vessel", "切除困難な大血管浸潤"),
         ("unresectable_organ", "切除困難な他臓器浸潤"),
         ("other_cancer", "他の悪性腫瘍"),
