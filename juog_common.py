@@ -491,7 +491,24 @@ def registry_call(action: str, payload: dict | None = None, timeout: int = 20):
             and info.get("vascular_consult_v1") is True
             and info.get("mdt_test_binding_v1") == "1R1a55w19qfS7XTa6Ran7EnuTNZpFkGoXIFfqesv7zoc"
             and info.get("environment") == "TEST"):
-        return {"ok": False, "error": "TEST_BACKEND_UNVERIFIED"}
+        # Expose only enumerated, non-secret diagnostic labels.
+        if info.get("ok") is not True:
+            code = str(info.get("error") or "")
+            allowed = {"UNAUTHORIZED", "REGISTRY_NOT_CONFIGURED", "SERVER_ERROR",
+                       "INVALID_RESPONSE", "UNKNOWN_ACTION", "TEST_SHEET_BINDING_MISMATCH",
+                       "HTTP_401", "HTTP_403", "HTTP_404", "HTTP_429",
+                       "HTTP_500", "HTTP_502", "HTTP_503", "HTTP_504"}
+            reason = code if code in allowed else "TRANSPORT_OR_RESPONSE_ERROR"
+        elif info.get("backend_version") != "v2.2.9":
+            version = str(info.get("backend_version") or "")
+            reason = "VERSION_MISMATCH_" + (version if version in {"v2.2.7", "v2.2.8", "v2.2.8-candidate", "v2.2.10"} else "OTHER")
+        elif info.get("vascular_consult_v1") is not True:
+            reason = "VASCULAR_FEATURE_MISSING"
+        elif info.get("mdt_test_binding_v1") != "1R1a55w19qfS7XTa6Ran7EnuTNZpFkGoXIFfqesv7zoc":
+            reason = "TEST_BINDING_MARKER_MISSING_OR_MISMATCH"
+        else:
+            reason = "ENVIRONMENT_MISMATCH"
+        return {"ok": False, "error": "TEST_BACKEND_UNVERIFIED / " + reason}
     if action == "backend_info":
         return info
     return _test_registry_transport(action, payload, timeout)
