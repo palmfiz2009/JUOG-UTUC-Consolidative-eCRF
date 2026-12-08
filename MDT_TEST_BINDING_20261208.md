@@ -1,0 +1,3 @@
+# MDT TEST only — PR #22
+
+Source: 8d521ee72aaf9cea0b628599343bab7dd94e3795; previous TEST branch: 589b374e2d4be45efec6ef258157a7bac5c0fd83. This tree is the PR #22 candidate with TEST-only endpoint and ledger binding and no SMTP. Never merge this TEST branch into main. Preserve existing GAS deployment version 1 and existing script properties. Use only the existing MDT TEST project and URL. Do not run setupRegistry or any old UAT helper. No patient data. No changes to PR #15 or production. Before any writes, verify the Streamlit banner and backend binding. A TEST connection error is fail-closed until the GAS new version is deployed. The previous Git branch commit remains in history. Live UAT pending.

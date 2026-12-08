@@ -386,13 +386,8 @@ def _office_email_addresses():
         return fallback
 
 
-def _smtp_send(subject: str, content: str, to_addrs: list[str]):
-    """Validation branch only: never connect to SMTP or send notifications.
-
-    The UAT deployment must not deliver mail to participating institutions.
-    Return an explicit non-success so UI messages do not claim mail delivery.
-    Do not log message bodies, addresses, or credentials.
-    """
+def _smtp_send(subject: str, content: str, to_addrs: list[str], html_content: str | None = None):
+    """Dedicated MDT TEST: no external SMTP communication."""
     return False, "UAT_EMAIL_DISABLED"
 
 
@@ -414,14 +409,16 @@ def send_direct_email(to_addr: str, subject: str, content: str):
     return _smtp_send(subject, content, [addr])
 
 
-def send_email(subject: str, content: str, reporter_email: str | None = None):
+def send_email(subject: str, content: str, reporter_email: str | None = None, *, html_content: str | None = None):
     """Send an office notification, optionally also to the submitting facility."""
     to_addrs = _office_email_addresses()
     if reporter_email:
         addr = reporter_email.strip()
         if addr and addr not in to_addrs:
             to_addrs.append(addr)
-    return _smtp_send(subject, content, to_addrs)
+    if html_content is None:
+        return _smtp_send(subject, content, to_addrs)
+    return _smtp_send(subject, content, to_addrs, html_content=html_content)
 
 
 
@@ -482,6 +479,25 @@ def _juog_actor_auth(action: str, payload: dict, st):
     return actor, None
 
 def registry_call(action: str, payload: dict | None = None, timeout: int = 20):
+    """TEST-only fail-closed binding. No calls to any other GAS endpoint."""
+    import streamlit as st
+    try:
+        if st.secrets["registry"]["url"].strip() != "https://script.google.com/macros/s/AKfycbxx9q3oD0RK_afxcivbu6LrtbwZZ_6ET6bVPEv-k9Gk7E0UNTL6S3ramekXU_IPQOeH/exec":
+            return {"ok": False, "error": "TEST_ENDPOINT_MISMATCH"}
+    except Exception:
+        return {"ok": False, "error": "REGISTRY_NOT_CONFIGURED"}
+    info = _test_registry_transport("backend_info", {}, timeout)
+    if not (info.get("ok") is True and info.get("backend_version") == "v2.2.9"
+            and info.get("vascular_consult_v1") is True
+            and info.get("mdt_test_binding_v1") == "1R1a55w19qfS7XTa6Ran7EnuTNZpFkGoXIFfqesv7zoc"
+            and info.get("environment") == "TEST"):
+        return {"ok": False, "error": "TEST_BACKEND_UNVERIFIED"}
+    if action == "backend_info":
+        return info
+    return _test_registry_transport(action, payload, timeout)
+
+
+def _test_registry_transport(action: str, payload: dict | None = None, timeout: int = 20):
     """Call the central registration service.
 
     Expected Streamlit secrets:
