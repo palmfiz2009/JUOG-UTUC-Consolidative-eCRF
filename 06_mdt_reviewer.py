@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from vascular_consult import render_vascular_summary
+
 import hmac
 import streamlit as st
 
@@ -179,6 +181,7 @@ with st.expander("患者背景・EVP・画像情報を確認", expanded=True):
             st.write(f"施設RECIST：{data.get('site_recist','')}")
             st.write(f"他臓器浸潤：{data.get('unresectable_organ','')}")
             st.write(f"大血管浸潤：{data.get('unresectable_vessel','')}")
+            render_vascular_summary(st, data)
         st.write(f"新病変：{data.get('new_lesion','')}")
         st.write(f"非標的病変増悪：{data.get('nontarget_pd','')}")
         st.write(f"cM1根拠：{data.get('cm1_basis','') or 'N/A'}")

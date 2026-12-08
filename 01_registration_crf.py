@@ -6,6 +6,7 @@ from datetime import date
 import streamlit as st
 
 from screening_crf_receipt import render_receipt_html, render_receipt_text
+from vascular_consult import VASCULAR_RESULTS, vascular_errors, vascular_fields
 
 from juog_common import (
     FACILITY_NAMES,
@@ -383,6 +384,23 @@ def _render_screening_form():
     x1, x2 = st.columns(2)
     with x1:
         g3_unrecovered = st.radio("EVP関連 Grade 3以上の未回復有害事象*", ["なし", "あり"], index=None, horizontal=True, disabled=L, key="reg_g3_unrecovered")
+        vessel_suspicion = st.radio("画像上の血管浸潤の疑い*", ["なし", "あり"], index=None, horizontal=True, disabled=L, key="reg_vessel_suspicion")
+        vessel_site = vessel_department = vessel_opinion = ""
+        vessel_consult_status = vessel_assessment = None
+        vessel_consult_date = None
+        if vessel_suspicion == "あり":
+            with st.container(border=True):
+                st.markdown("**血管手術を専門とする診療科の見解**")
+                st.caption("安全に切除可能であることを事前に確認してください。患者氏名等の直接識別情報は記載しないでください。")
+                vessel_site = st.text_input("浸潤が疑われる血管*", disabled=L, key="reg_vessel_site")
+                vessel_consult_status = st.radio("コンサルト状況*", ["実施済", "未実施"], index=None, horizontal=True, disabled=L, key="reg_vessel_consult_status")
+                if vessel_consult_status == "実施済":
+                    vessel_department = st.text_input("コンサルト先の診療科*", disabled=L, key="reg_vessel_department")
+                    vessel_consult_date = st.date_input("コンサルト実施日*", value=None, max_value=today_jst(), disabled=L, key="reg_vessel_consult_date")
+                    vessel_assessment = st.radio("専門診療科による評価*", VASCULAR_RESULTS, index=None, disabled=L, key="reg_vessel_assessment")
+                    vessel_opinion = st.text_area("専門診療科の見解・補足事項*", disabled=L, key="reg_vessel_opinion", help="切除可能性、血管合併切除・再建の必要性、手術リスク等を記載してください。")
+                else:
+                    st.warning("下書き保存は可能です。申請確定前にコンサルト結果を入力してください。")
         unresectable_vessel = st.radio("切除不能/危険な大血管浸潤*", ["なし", "あり"], index=None, horizontal=True, disabled=L, key="reg_unresectable_vessel")
         unresectable_organ = st.radio("切除不能/危険な他臓器直接浸潤*", ["なし", "あり"], index=None, horizontal=True, disabled=L, key="reg_unresectable_organ")
         other_cancer = st.radio("活動性重複がん*", ["なし", "ありだが計画書上の許容例", "あり（不適）"], index=None, disabled=L, key="reg_other_cancer")
@@ -403,6 +421,10 @@ def _render_screening_form():
                 st.error("4週未満です。手術予定時期を再確認してください。")
             else:
                 st.error("12週を超えています。計画書の規定外です。")
+
+    vascular_data = vascular_fields(vessel_suspicion, vessel_site, vessel_consult_status,
+                                    vessel_department, date_str(vessel_consult_date),
+                                    vessel_assessment, vessel_opinion)
 
     # -------------------- Validation --------------------
     def collect_validation():
@@ -552,6 +574,7 @@ def _render_screening_form():
         for val, label in [(g3_unrecovered, "Grade 3以上未回復AE"), (unresectable_vessel, "大血管浸潤"), (unresectable_organ, "他臓器浸潤"), (other_cancer, "活動性重複がん"), (other_unsuitable, "その他不適当")]:
             if val is None: missing.append(label)
         if g3_unrecovered == "あり": reasons.append("EVP関連Grade 3以上の有害事象が未回復")
+        errors.extend(vascular_errors(vascular_data, today_jst()))
         if unresectable_vessel == "あり": reasons.append("切除不能/危険な大血管浸潤")
         if unresectable_organ == "あり": reasons.append("切除不能/危険な他臓器直接浸潤")
         if other_cancer == "あり（不適）": reasons.append("活動性重複がん")
@@ -642,6 +665,7 @@ def _render_screening_form():
             "cm1_local_therapy": cm1_local_tx,
             "cm1_local_therapy_other": text(st.session_state.get("reg_cm1_other", "")),
             "g3_unrecovered_ae": g3_unrecovered,
+            **vascular_data,
             "unresectable_vessel": unresectable_vessel,
             "unresectable_organ": unresectable_organ,
             "other_cancer": other_cancer,
@@ -751,7 +775,7 @@ def _render_screening_form():
             data = build_data(parsed_labs)
             submission_id = str(uuid.uuid4())
             screening_payload = {
-                "schema_version": "2026-09-14-v2.2.2",
+                "schema_version": "2026-12-08-v2.2.2-vascular",
                 "study_code": "JUOG_UTUC_Consolidative",
                 "crf_type": "mdt_screening",
                 "record_key": f"{facility_code}|{text(local_subject_code)}|mdt_screening",

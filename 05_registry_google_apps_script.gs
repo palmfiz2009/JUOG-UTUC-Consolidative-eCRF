@@ -447,7 +447,15 @@ function listReviewCases_(p) {
 function getScreening_(p) {
   const found = findScreening_(p.screening_id);
   if (!found) return {ok: false, error: 'SCREENING_NOT_FOUND'};
-  return {ok: true, screening: screeningObject_(found.row, found.idx, true), stats: getStats_()};
+  // Admin-only endpoint: expose only vascular consultation fields, not the full CRF.
+  const full = getScreeningCrf_(p);
+  const data = full.ok && full.payload ? (full.payload.data || {}) : {};
+  const vascular = {};
+  ['vessel_suspicion','vessel_site','vessel_consult_status','vessel_department',
+   'vessel_consult_date','vessel_assessment','vessel_opinion'].forEach(k => {
+    if (Object.prototype.hasOwnProperty.call(data, k)) vascular[k] = data[k];
+  });
+  return {ok: true, screening: screeningObject_(found.row, found.idx, true), stats: getStats_(), vascular_assessment: vascular};
 }
 
 function getScreeningCrf_(p) {
@@ -726,6 +734,24 @@ function dateOnly_(v) {
 function validateScreeningHardStops_(p) {
   const data = (p.crf_payload && p.crf_payload.data) || {};
   const errors = [];
+  // Legacy snapshots and frozen UUID retries remain valid; new snapshots require consultation.
+  const schema = String(p.crf_payload.schema_version || '');
+  if (schema === '2026-12-08-v2.2.2-vascular' || Object.prototype.hasOwnProperty.call(data, 'vessel_suspicion')) {
+    const suspicion = data.vessel_suspicion;
+    if (['なし','あり'].indexOf(suspicion) < 0) errors.push('画像上の血管浸潤の疑いを選択してください');
+    const fields = ['vessel_site','vessel_consult_status','vessel_department','vessel_consult_date','vessel_assessment','vessel_opinion'];
+    if (suspicion === 'あり') {
+      fields.forEach(k => { if (typeof data[k] !== 'string' || !data[k].trim()) errors.push('血管浸潤コンサルト情報不足: '+k); });
+      if (data.vessel_consult_status !== '実施済') errors.push('専門診療科へのコンサルトが必要です');
+      if (['安全に切除可能','血管合併切除・再建等を条件に安全に切除可能'].indexOf(data.vessel_assessment) < 0) errors.push('安全に切除可能であることの確認が必要です');
+      const d = String(data.vessel_consult_date || '');
+      const dt = /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d+'T00:00:00Z') : null;
+      if (!dt || isNaN(dt.getTime()) || dt.toISOString().slice(0,10) !== d || d > Utilities.formatDate(new Date(),TIMEZONE,'yyyy-MM-dd')) errors.push('コンサルト実施日が不正です');
+      if (data.unresectable_vessel !== 'なし') errors.push('既存の大血管浸潤除外基準を再確認してください');
+    } else if (suspicion === 'なし' && fields.some(k => String(data[k] || '').trim())) {
+      errors.push('血管浸潤の疑いなしの場合、コンサルト情報は空欄にしてください');
+    }
+  }
   const h = numOrNull_(data.height_cm), w = numOrNull_(data.weight_kg);
   if (h !== null && (h < 80 || h > 250)) errors.push('身長は80〜250 cmの範囲で入力してください（桁・単位を確認してください）');
   if (w !== null && (w < 20 || w >= 300)) errors.push('体重は20〜300 kg未満の範囲で入力してください（桁・単位を確認してください）');
