@@ -1359,7 +1359,7 @@ function saveCrf_(p) {
   if(!lock.tryLock(30000))return {ok:false,error:'LOCK_TIMEOUT'};
   try { return saveCrf_UnderLock_(p); } finally {lock.releaseLock();}
 }
-function saveCrf_UnderLock_(p) {
+function saveCrf_UnderLock_(p, measure = (_, run) => run(), lockedCrfRows, lockedSubject) {
   const payload = p.payload;
   if (!payload || typeof payload !== 'object') return {ok: false, error: 'MISSING_PAYLOAD'};
   if (containsDirectIdentifier_(payload)) return {ok:false, error:'DIRECT_IDENTIFIER_NOT_ALLOWED'};
@@ -1367,56 +1367,69 @@ function saveCrf_UnderLock_(p) {
   const sheetName = crfSheetForType_(crfType);
   if (!sheetName) return {ok: false, error: 'UNSUPPORTED_CRF_TYPE'};
 
-  const validation = validateSubject_({registration_id: payload.registration_id, facility_code: payload.facility_code});
+  const validation = lockedSubject ?? measure('crf_subject_read_ms', () => validateSubject_({registration_id: payload.registration_id, facility_code: payload.facility_code}));
   if (!validation.ok) return validation;
 
-  const hardCheck = validateCrfHardStops_(payload, validation);
+  const hardCheck = measure('crf_hard_stop_ms', () => validateCrfHardStops_(payload, validation));
   if (!hardCheck.ok) return hardCheck;
 
 
     // A retry UUID must belong to one CRF row and one type/visit only.
     // Enforce this across all three CRF tabs while holding the same save lock.
-    const uuidScope = verifyCrfUuidScope_(sheetName, payload);
+    const uuidScope = measure('crf_uuid_scope_ms', () => verifyCrfUuidScope_(sheetName, payload, lockedCrfRows));
     if (!uuidScope.ok) return uuidScope;
-    return savePayloadToSheet_(sheetName, payload, true);
+    return savePayloadToSheet_(sheetName, payload, true, uuidScope.target, measure, lockedCrfRows?.get(CRF_AUDIT_SHEET));
 }
 
-function verifyCrfUuidScope_(targetSheetName, payload) {
+function verifyCrfUuidScope_(targetSheetName, payload, lockedCrfRows) {
   const uuid = String(payload.submission_id || '').trim();
   if (!uuid) return {ok:false, error:'MISSING_SUBMISSION_METADATA'};
   const ss = getSpreadsheet_();
   const sheets = [CRF_30D_SHEET, CRF_90D_SHEET, CRF_FOLLOWUP_SHEET];
+  let target;
   for (const name of sheets) {
-    const sh = ss.getSheetByName(name);
+    const snapshot = lockedCrfRows && lockedCrfRows.get(name);
+    const sh = snapshot ? snapshot.sh : ss.getSheetByName(name);
     if (!sh) return {ok:false, error:'CRF_SHEET_NOT_FOUND'};
-    const rows = sh.getDataRange().getValues();
-    const idx = headerIndex_(rows[0] || []);
+    const isTarget = name === targetSheetName;
+    const rows = snapshot ? snapshot.rows : isTarget ? sh.getDataRange().getValues() : null;
+    const width = rows ? 0 : sh.getLastColumn();
+    const headers = rows ? rows[0] : width ? sh.getRange(1, 1, 1, width).getValues()[0] : [];
+    const idx = headerIndex_(headers || []);
     if (idx.submission_id === undefined) return {ok:false, error:'CRF_UUID_SCHEMA_MISSING'};
-    let count = 0;
-    for (let r = 1; r < rows.length; r++) {
-      if (String(rows[r][idx.submission_id] || '').trim() !== uuid) continue;
-      count++;
-      if (name !== targetSheetName) return {ok:false, error:'CRF_UUID_CROSS_TYPE_CONFLICT'};
+    if (!isTarget) {
+      const last = rows ? rows.length : sh.getLastRow();
+      const conflict = rows ? rows.slice(1).some(row => String(row[idx.submission_id] || '').trim() === uuid) :
+        last > 1 && sh.getRange(2, idx.submission_id + 1, last - 1, 1).getValues()
+          .some(row => String(row[0] || '').trim() === uuid);
+      if (conflict) {
+        return {ok:false, error:'CRF_UUID_CROSS_TYPE_CONFLICT'};
+      }
+      continue;
     }
+    const count = rows.slice(1).filter(row => String(row[idx.submission_id] || '').trim() === uuid).length;
     if (count > 1) return {ok:false, error:'CRF_DUPLICATE_UUID'};
+    target = {rows, sh};
   }
-  return {ok:true};
+  return {ok:true, target};
 }
 
-function savePayloadToSheet_(sheetName, payload, enforceVersionRules) {
+function savePayloadToSheet_(sheetName, payload, enforceVersionRules, lockedSnapshot, measure = (_, run) => run(), lockedAudit) {
   // Only for official CRFs: ensure the record key matches the actual study subject.
   if (enforceVersionRules) {
     const expectedKey = [String(payload.registration_id || ''), String(payload.crf_type || ''), String(payload.visit || '')].join('|');
     if (String(payload.record_key || '') !== expectedKey) return {ok:false, error:'RECORD_KEY_MISMATCH'};
   }
   const ss = getSpreadsheet_();
-  const sh = ss.getSheetByName(sheetName);
+  const sh = lockedSnapshot ? lockedSnapshot.sh : ss.getSheetByName(sheetName);
   const submissionId = String(payload.submission_id || '').trim();
   const recordKey = String(payload.record_key || '').trim();
   const kind = String(payload.submission_kind || (sheetName === SCREENING_CRF_SHEET ? '初回報告' : '')).trim();
   if (!submissionId || !recordKey) return {ok: false, error: 'MISSING_SUBMISSION_METADATA'};
 
-  const values = sh.getDataRange().getValues();
+  // The UUID scan and this call share the caller's writer lock with no
+  // intervening write. Post-append body and audit reads remain independent.
+  const values = lockedSnapshot ? lockedSnapshot.rows : sh.getDataRange().getValues();
   const headers = values[0] || [];
   const idx = headerIndex_(headers);
   // A duplicated UUID is data corruption, not a successful idempotent replay.
@@ -1437,7 +1450,7 @@ function savePayloadToSheet_(sheetName, payload, enforceVersionRules) {
       }
       if (enforceVersionRules) {
         const auditCheck = ensureCrfAuditRow_(ss, sheetName, payload,
-          Number(row[idx.record_version] || 1));
+          Number(row[idx.record_version] || 1), measure, lockedAudit);
         if (!auditCheck.ok) return auditCheck;
       }
       return {ok: true, existing: true, record_version: Number(row[idx.record_version] || 1), submission_id: submissionId,
@@ -1448,7 +1461,7 @@ function savePayloadToSheet_(sheetName, payload, enforceVersionRules) {
   }
 
   if (enforceVersionRules) {
-    const sourceCheck = validateDay90SourceLink_(payload);
+    const sourceCheck = measure('crf_source_read_ms', () => validateDay90SourceLink_(payload));
     if (!sourceCheck.ok) return sourceCheck;
     if (kind === '初回報告' && priorCount > 0) return {ok: false, error: 'INITIAL_ALREADY_EXISTS', message: 'この時点の初回報告はすでに保存されています。訂正報告を選択してください。'};
     if (kind === '訂正報告' && priorCount === 0) return {ok: false, error: 'NO_PRIOR_RECORD_FOR_CORRECTION', message: '訂正対象となる既存報告がありません。'};
@@ -1467,18 +1480,28 @@ function savePayloadToSheet_(sheetName, payload, enforceVersionRules) {
     study_code: String(payload.study_code || ''), payload_json: JSON.stringify(payload)
   };
   Object.keys(flat).forEach(k => { if (!Object.prototype.hasOwnProperty.call(rowObj, k)) rowObj[k] = flat[k]; });
-  ensureDynamicHeaders_(sh, Object.keys(rowObj));
-  appendByHeaders_(sh, rowObj);
+  const bodyKeys = Object.keys(rowObj);
+  // The locked CRF read already supplied its header. If nothing needs to be
+  // added, leave the first header read to appendByHeaders_, which still reads
+  // the live header and rejects a missing column before writing anything.
+  measure('crf_body_headers_ms', () => {
+    if (!lockedSnapshot || bodyKeys.some(key => !headers.includes(key))) ensureDynamicHeaders_(sh, bodyKeys);
+  });
+  appendByHeaders_(sh, rowObj, run => measure('crf_body_write_ms', run), enforceVersionRules, 'crf_body_before_append');
 
+  let alreadyFlushed = false;
   if (enforceVersionRules) {
-    const auditCheck = ensureCrfAuditRow_(ss, sheetName, payload, version);
+    const auditCheck = ensureCrfAuditRow_(ss, sheetName, payload, version, measure);
     if (!auditCheck.ok) return auditCheck;
+    // When a new audit row was written, its successful flush covered the
+    // body append too. A pre-existing audit row performs no flush.
+    alreadyFlushed = !auditCheck.existing;
   }
-  SpreadsheetApp.flush();
+  if (!alreadyFlushed) measure('crf_body_flush_ms', () => SpreadsheetApp.flush());
   if (enforceVersionRules) {
     // Verify what this backend actually persisted, not just that append did
     // not throw. On uncertainty, the client retries the same frozen UUID.
-    const saved = sh.getDataRange().getValues();
+    const saved = measure('crf_body_readback_ms', () => sh.getDataRange().getValues());
     const sIdx = headerIndex_(saved[0] || []);
     if (['submission_id','record_version','record_key','payload_json'].some(k => sIdx[k] === undefined)) {
       return {ok:false, error:'CRF_READBACK_SCHEMA_INCOMPLETE'};
@@ -1499,10 +1522,12 @@ function savePayloadToSheet_(sheetName, payload, enforceVersionRules) {
 
 /** Recover a missing audit row after the CRF body was saved but auditing failed.
  * Executed under saveCrf_ ScriptLock; never creates another CRF version. */
-function ensureCrfAuditRow_(ss, sheetName, payload, version) {
+function ensureCrfAuditRow_(ss, sheetName, payload, version, measure = (_, run) => run(), lockedAudit) {
   const sh = ss.getSheetByName(CRF_AUDIT_SHEET);
   if (!sh) return {ok:false, error:'CRF_AUDIT_SHEET_NOT_FOUND'};
-  const rows = sh.getDataRange().getValues();
+  // A repair of an existing body has made no spreadsheet mutation since
+  // reconciliation fetched the audit table inside the same writer lock.
+  const rows = lockedAudit?.rows ?? measure('crf_audit_read_ms', () => sh.getDataRange().getValues());
   if (!rows || rows.length < 1) return {ok:false, error:'CRF_AUDIT_SCHEMA_MISSING'};
   const idx = headerIndex_(rows[0]);
   const necessary = ['submission_id','sheet_name','record_key','record_version',
@@ -1532,10 +1557,10 @@ function ensureCrfAuditRow_(ss, sheetName, payload, version) {
     submission_kind: String(payload.submission_kind || ''),
     registration_id: String(payload.registration_id || ''),
     facility_code: String(payload.facility_code || '')
-  });
-  SpreadsheetApp.flush();
+  }, run => measure('crf_audit_write_ms', run), false, 'crf_audit_before_append', rows[0]);
+  measure('crf_audit_flush_ms', () => SpreadsheetApp.flush());
   // A swallowed/partial append must never be acknowledged as audited.
-  const verified = sh.getDataRange().getValues();
+  const verified = measure('crf_audit_readback_ms', () => sh.getDataRange().getValues());
   const found = verified.slice(1).filter(row =>
     String(row[idx.submission_id] || '') === submissionId);
   if (found.length !== 1 ||
@@ -1583,10 +1608,16 @@ function validateSubject_(p) {
     if (String(row[idx.registration_id]).toUpperCase() === id) {
       if (String(row[idx.status] || 'ACTIVE') === 'VOID') return {ok: false, error: 'VOID_ID'};
       if (facilityCode && String(row[idx.facility_code]) !== facilityCode) return {ok: false, error: 'FACILITY_MISMATCH', message: 'JUOG登録番号と施設が一致しません'};
-      return {ok: true, registration_id: id, facility_code: String(row[idx.facility_code]), facility_name: String(row[idx.facility_name]), registration_date: isoDate_(row[idx.registered_at]), consent_date: String(row[idx.consent_date] || '')};
+      return registryInfo_(id,Object.fromEntries(values[0].map((name,i)=>[name,row[i]])));
     }
   }
   return {ok: false, error: 'ID_NOT_FOUND', message: '中央登録台帳に存在しないJUOG登録番号です'};
+}
+
+function registryInfo_(id,row) {
+  return {ok:true, registration_id:id, facility_code:String(row.facility_code),
+    facility_name:String(row.facility_name), registration_date:isoDate_(row.registered_at),
+    consent_date:String(row.consent_date || '')};
 }
 
 function getBackendInfo_() {
@@ -1783,10 +1814,16 @@ function ensureDynamicHeaders_(sh, headers) {
   }
 }
 
-function appendByHeaders_(sh, obj) {
-  const headers = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
-  if (typeof JUOG_PR15_GUARD_ === 'function') JUOG_PR15_GUARD_();
-  sh.appendRow(headers.map(h => safeCell_(Object.prototype.hasOwnProperty.call(obj, h) ? obj[h] : '')));
+function appendByHeaders_(sh, obj, write = run => run(), requireAllColumns = false, guardStage, lockedHeaders) {
+  // The audit caller already read these headers under the same writer lock.
+  // The live authorization guard and post-append verification still run.
+  const headers = (lockedHeaders ?? sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0]).map(String);
+  if (requireAllColumns && Object.keys(obj).some(key => !headers.includes(key))) {
+    throw Error('CRF_BODY_SCHEMA_CHANGED');
+  }
+  if (typeof JUOG_PR15_GUARD_ === 'function') JUOG_PR15_GUARD_(guardStage);
+  const row = headers.map(h => safeCell_(Object.prototype.hasOwnProperty.call(obj, h) ? obj[h] : ''));
+  write(() => sh.appendRow(row));
 }
 
 function safeCell_(value) {

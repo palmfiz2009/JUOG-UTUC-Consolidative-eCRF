@@ -6,7 +6,7 @@ function pr15Recovery_(ss,journal,who,q,requestSnapshot){
  // between them. Do not retain it across requests or cache ACL/session data.
  const events=(requestSnapshot?requestSnapshot.history:journal.read()).filter(e=>e.key===key),snapshot=requestSnapshot?requestSnapshot.records:pr15Records_(ss,q.registration_id);
  const records=snapshot.rows.filter(r=>r.record_key===key);
- const audits=pr15Rows_(ss,'CRFSubmissionAudit',['submission_id','record_key','record_version','facility_code','registration_id','sheet_name']).rows;
+ const audits=pr15Rows_(ss,'CRFSubmissionAudit',['submission_id','record_key','record_version','facility_code','registration_id','sheet_name'],null,requestSnapshot?.lockedRows).rows;
  const uuids=[...new Set(events.filter(e=>e.actor===who.id).map(e=>e.uuid))],operations=[];
  for(const uuid of uuids){
   const own=events.filter(e=>e.uuid===uuid),intent=own.filter(e=>e.kind==='INTENT'),commit=own.filter(e=>e.kind==='COMMIT');

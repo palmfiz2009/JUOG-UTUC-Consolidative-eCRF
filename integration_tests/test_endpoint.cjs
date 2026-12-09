@@ -10,20 +10,21 @@ function fixture(){
  const props={},tables={},metrics={opens:0,reads:{},lookups:{}};
  class Sheet{
   constructor(name,rows){this.name=name;this.rows=copy(rows);}
-  getDataRange(){metrics.reads[this.name]=(metrics.reads[this.name]||0)+1;return {getValues:()=>copy(this.rows.map(r=>Array.from({length:this.getLastColumn()},(_,i)=>r[i]??'')))}};
+  getDataRange(){metrics.reads[this.name]=(metrics.reads[this.name]||0)+1;return {getValues:()=>{const width=this.getLastColumn();return copy(this.rows.map(r=>Array.from({length:width},(_,i)=>r[i]??'')))}}};
   getLastColumn(){return Math.max(0,...this.rows.map(r=>r.length))}
   getLastRow(){return this.rows.length}
   getRange(r,c,n=1,m=1){return {getValues:()=>Array.from({length:n},(_,i)=>Array.from({length:m},(_,j)=>this.rows[r-1+i]?.[c-1+j]??'')),setValues:values=>{values.forEach((line,i)=>line.forEach((v,j)=>{this.rows[r-1+i]??=[];this.rows[r-1+i][c-1+j]=v;}));},setValue:v=>{this.rows[r-1]??=[];this.rows[r-1][c-1]=v;}}}
   appendRow(r){if(drop!==this.name)this.rows.push(copy(r));if(expireOn===this.name)now+=16000;}
   deleteRow(n){if(drop!==this.name)this.rows.splice(n-1,1)}
   setFrozenRows(){}
+  getProtections(){return [{isWarningOnly:()=>false,canDomainEdit:()=>false,getUnprotectedRanges:()=>[]}]}
  }
  const ss={getId:()=>c.spreadsheetId,getName:()=> 'TEST_OFFLINE',getSheetByName:n=>{metrics.lookups[n]=(metrics.lookups[n]||0)+1;return tables[n]||null},insertSheet:()=>{throw Error('UNEXPECTED_CREATION')}};
  const x={Date:class extends Date{constructor(...a){super(...(a.length?a:[now]))}static now(){return now}},
   ScriptApp:{getScriptId:()=>c.scriptId},
   PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>props[k]=v})},
   LockService:{getScriptLock:()=>({tryLock:ms=>{metrics.lockWait=ms;if(locked){now+=ms;return false;}locked=true;return true},releaseLock:()=>locked=false})},
-  SpreadsheetApp:{openById:id=>{metrics.opens++;assert.equal(id,c.spreadsheetId);return ss},flush:()=>{}},
+  SpreadsheetApp:{ProtectionType:{SHEET:'SHEET'},openById:id=>{metrics.opens++;assert.equal(id,c.spreadsheetId);return ss},flush:()=>{}},
   Utilities:{DigestAlgorithm:{SHA_256:'sha256'},Charset:{UTF_8:'utf8'},computeDigest:(_,s)=>[...crypto.createHash('sha256').update(s).digest()],computeHmacSha256Signature:(s,k)=>[...crypto.createHmac('sha256',k).update(s).digest()],base64DecodeWebSafe:s=>[...Buffer.from(s,'base64url')],base64EncodeWebSafe:b=>Buffer.from(b).toString('base64url'),newBlob:b=>({getDataAsString:()=>Buffer.from(b).toString()}),getUuid:()=>crypto.randomUUID(),formatDate:(d,tz,format)=>format==='yyyy-MM-dd'?new Date(d).toISOString().slice(0,10):new Date(d).toISOString()},
   console};
  const c={enabled:true,stage:'PR15_ISOLATED_CRFS',scriptId:'1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR',spreadsheetId:'1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs',notificationsDisabled:true,sessionPolicy:'isolated_gas_session_b2',sessionStoreApproved:true,sessionStoreGeneration:'OFFLINE_ONLY',bridgeIssuer:'JUOG_PR15_FIXTURE',audience:'JUOG_PR15_GAS',oidcIssuer:'https://accounts.google.com',signingKey:'fictional-offline-key-not-a-credential',qaRef:'OFFLINE_TEST_NOT_APPROVAL',piRef:'OFFLINE_TEST_NOT_APPROVAL',singleWriterRef:'OFFLINE_TEST_NOT_APPROVAL',backupRef:'OFFLINE_TEST_NOT_APPROVAL',b2PolicyRef:'OFFLINE_TEST_NOT_APPROVAL'};
@@ -49,7 +50,7 @@ function fixture(){
  const payload=(type='perioperative_30d',visit='30d',uuid='offline-v1')=>{const p=copy(clinicalFixtures[type]);p.visit=visit;if(type==='followup')p.data.visit_month=visit.replace('m','ヶ月')+(visit==='24m'?'（終了）':'');p.record_key=['JUOG-901',type,visit].join('|');p.submission_id=uuid;return p;};
 
  const save=(p,expected=0)=>call('save_crf',{payload:p,expected_record_version:expected});
- return {x,c,tables,props,metrics,call,save,payload,envelope,row,drop:n=>drop=n,expireOn:n=>expireOn=n,advance:ms=>now+=ms,lock:v=>locked=v};
+ return {x,c,tables,props,metrics,call,save,payload,envelope,row,add,now:()=>now,drop:n=>drop=n,expireOn:n=>expireOn=n,advance:ms=>now+=ms,lock:v=>locked=v};
 }
 const tests=[];function test(name,fn){const f=fixture();fn(f);tests.push(name);console.log('PASS '+name)}
 test('request-local sheet handles retain fresh cells and miss checks',f=>{
@@ -86,6 +87,9 @@ test('header no-op is read-only; changed headers and append recheck after reads'
  vm.runInContext('JUOG_PR15_GUARD_=guardAfterHeaderRead',f.x);
  assert.throws(()=>f.x.appendByHeaders_(sh,{submission_id:'fictional-blocked'}),/SESSION_REVOKED/);
  assert.deepEqual(sh.rows,original);
+ vm.runInContext('JUOG_PR15_GUARD_=null',f.x);
+ assert.throws(()=>f.x.appendByHeaders_(sh,{required_missing_column:'fictional'},undefined,true),/CRF_BODY_SCHEMA_CHANGED/);
+ assert.deepEqual(sh.rows,original);
 });
 test('locked request opens workbook once without retaining handle',f=>{
  assert.equal(f.save(f.payload()).ok,true);assert.equal(f.metrics.opens,1);
@@ -116,10 +120,17 @@ test('live-shaped expiry after audit requires same UUID recovery and keeps Versi
  assert.equal(f.tables.R1_Operations.rows.length,2);
  const original=copy(f.tables.CRF_30d.rows);
  f.expireOn('');assert.equal(f.call('recovery_status',q).recovery.state,'RETRY_ALLOWED');
+ assert.equal(f.call('validate',q).record_versions[p.record_key],0);
+ assert.equal(f.call('read_crf',q).error,'PENDING_OPERATION');
+ assert.equal(f.call('get_crf_linkage',q).error,'PENDING_OPERATION');
+ assert.equal(f.call('delete_draft',q).error,'PENDING_OPERATION');
  const r=f.call('recovery_retry',{...q,submission_id:p.submission_id});
  assert.equal(r.ok,true);assert.equal(r.record_version,1);assert.equal(r.existing,true);
  assert.deepEqual(f.tables.CRF_30d.rows,original);assert.equal(f.tables.CRFSubmissionAudit.rows.length,2);
  assert.equal(f.tables.R1_Operations.rows.length,3);
+ assert.equal(f.call('validate',q).record_versions[p.record_key],1);
+ assert.equal(f.call('read_crf',q).record_version,1);
+ assert.equal(f.call('get_crf_linkage',q).record_version,1);
 });
 test('B2 request-local hash reuse still reads live cells and head',f=>{
  f.call('ui_context');
@@ -294,11 +305,27 @@ test('pending recovery scans CRFs once and observes changes on the next request'
 });
 test('recovery retry reuses only prewrite record snapshots and preserves postwrite checks',f=>{
  const p=f.payload(),q={registration_id:p.registration_id,facility_code:'TEST01',crf_type:p.crf_type,visit:p.visit,submission_id:p.submission_id,staged_save:true};
+ const projected=new Map();
+ for(const name of ['CRF_90d','CRF_Followup']){
+  f.row(name,{submission_id:'different-'+name,registration_id:'JUOG-999'});
+  const sh=f.tables[name], original=sh.getRange.bind(sh), ranges=[];
+  projected.set(name,ranges);
+  sh.getRange=(...args)=>{ranges.push(args);return original(...args);};
+ }
  assert.equal(f.call('save_crf',{payload:p,expected_record_version:0,staged_save:true}).error,'SAVE_PENDING');
+ f.row('CRF_90d',{submission_id:p.submission_id,registration_id:'JUOG-999'});
+ assert.equal(f.call('recovery_retry',q).error,'CRF_UUID_CROSS_TYPE_CONFLICT');
+ assert.equal(f.tables.CRF_30d.rows.length,1);assert.equal(f.tables.CRFSubmissionAudit.rows.length,1);
+ f.tables.CRF_90d.rows.pop();
+ for(const ranges of projected.values())ranges.length=0;
  const before=copy(f.metrics.reads);
  assert.equal(f.call('recovery_retry',q).error,'SAVE_PENDING');
- // One reconciliation baseline plus saveCrf's independent UUID scan remain.
- for(const name of ['CRF_90d','CRF_Followup'])assert.equal(f.metrics.reads[name]-before[name],2);
+ // One fresh baseline per other CRF table, including its global UUID column.
+ for(const [name,ranges] of projected){
+  assert.equal(f.metrics.reads[name]-before[name],1);
+  const column=f.tables[name].rows[0].indexOf('submission_id')+1;
+  assert.ok(!ranges.some(args=>args[0]===2&&args[1]===column&&args[3]===1));
+ }
  assert.equal(f.metrics.reads.R1_Operations-before.R1_Operations,1);
  assert.equal(f.tables.CRF_30d.rows.length,2);assert.equal(f.tables.CRFSubmissionAudit.rows.length,2);
  // New requests must not reuse the previous valid row or acknowledgement.
@@ -318,10 +345,32 @@ test('staged save requires fresh authenticated intent, body/audit and commit pha
  assert.equal(f.tables.CRF_30d.rows.length,2);assert.equal(f.tables.CRFSubmissionAudit.rows.length,2);assert.equal(f.tables.R1_Operations.rows.length,2);
  assert.equal(f.x.juogPr15Entry_(second,f.c).error,'ASSERTION_REPLAY');
  f.advance(16000);
+ const journalReads=f.metrics.reads.R1_Operations;
  const result=f.call('recovery_retry',q);assert.equal(result.ok,true);assert.equal(result.record_version,1);assert.equal(result.audit_verified,true);
+ assert.equal(f.metrics.reads.R1_Operations-journalReads,2); // locked baseline and post-COMMIT readback
+ assert.equal(Object.hasOwn(result.gas_timing.session,'crf_subject_read_ms'),false);
  assert.equal(result.canonical_intent_digest,hash(JSON.stringify(p)));
  assert.equal(f.tables.CRF_30d.rows.length,2);assert.equal(f.tables.CRFSubmissionAudit.rows.length,2);assert.equal(f.tables.R1_Operations.rows.length,3);
  assert.equal(f.call('recovery_retry',q).ok,false);assert.equal(f.tables.CRF_30d.rows.length,2);
+});
+test('expired post-COMMIT guard returns no receipt and fresh signed read resolves the same UUID',f=>{
+ const p=f.payload(),query={registration_id:p.registration_id,facility_code:'TEST01',crf_type:p.crf_type,visit:p.visit};
+ const next={...query,submission_id:p.submission_id,staged_save:true};
+ assert.equal(f.call('save_crf',{payload:p,expected_record_version:0,staged_save:true}).error,'SAVE_PENDING');
+ assert.equal(f.call('recovery_retry',next).error,'SAVE_PENDING');
+ f.expireOn('R1_Operations');
+ const expired=f.call('recovery_retry',next);
+ assert.equal(expired.error,'AUTH_EXPIRED');
+ assert.equal(expired.gas_timing.session.expiry_stage,'commit_after_readback_before_read');
+ assert.equal(Object.hasOwn(expired,'submission_id'),false);
+ assert.equal(f.tables.R1_Operations.rows.length,3);
+ assert.equal(f.tables.CRF_30d.rows.length,2);
+ assert.equal(f.tables.CRFSubmissionAudit.rows.length,2);
+ f.expireOn('');
+ const confirmed=f.call('recovery_status',query);
+ assert.equal(confirmed.recovery.state,'SAVED');
+ assert.equal(confirmed.recovery.operations[0].uuid,p.submission_id);
+ assert.equal(confirmed.recovery.operations[0].audit_verified,true);
 });
 test('normal staged save verifies one commit, deletes the existing draft and audits deletion',f=>{
  const p=f.payload(),q={registration_id:p.registration_id,facility_code:'TEST01',crf_type:p.crf_type,visit:p.visit};
@@ -409,6 +458,308 @@ test('readmitted request removes the adjacent session full-read while checking A
  assert.equal(result.gas_timing.session.reads,3);
  assert.equal(result.gas_timing.session.acl_checks,3);
  assert.equal(result.gas_timing.session.session_appends,1);
+});
+function activateSessionJournal(f,generation='fixture-generation-0001'){
+ const config={...f.c,sessionStoreGeneration:generation,sessionStoreLayout:'segmented_v4'};
+ const names=f.x.juogSessionV4Names_(config);
+ f.add(names.tail,[['session_tail_json'],['[]']]);
+ f.add(names.archive,[['block','previous_sha256','first_ms','last_ms','events_json','sha256']]);
+ f.props.JUOG_PR15_CONFIG=JSON.stringify(f.c);
+ const old=f.x.juogIsolatedSessionArchiveAudit();
+ f.props.JUOG_V4_ROTATION_PLAN=JSON.stringify({from:f.c.sessionStoreGeneration,to:generation,
+  predecessorProofSha256:old.proofSha256,approvalRef:'OFFLINE_FIXTURE'});
+ const result=f.x.juogActivateApprovedIsolatedSessionGeneration();
+ return {config,names,result};
+}
+function v4Request(f,config,actor,action='ui_context',payload={},jti=crypto.randomUUID().replaceAll('-','')){
+ const time=Math.floor(f.now()/1000), token_iat=actor.issued??time;
+ const deadline=token_iat+3600;
+ return f.envelope(action,payload,{sub:actor.subject||'fictional-sub',iat:time,exp:Math.min(time+15,deadline),
+  session:{sid:hash(actor.sid),jti,generation:config.sessionStoreGeneration,token_iat,deadline}});
+}
+function v4ActiveRows(f,config,names,{historical=0,active=0,actors=1}={}){
+ const state=JSON.parse(f.props[names.anchor]),records=[];
+ const at=f.now(),base=at-7200000,live=at-60000,size=128;
+ for(let i=0;i<historical;i++){
+  const sid=hash('old-'+(i%actors)),owner=hash('owner-'+(i%actors));
+  records.push([base+i,'USE',sid,owner,Math.floor((base+i)/1000)+900,hash('hist-'+i).slice(0,32)]);
+ }
+ for(let i=0;i<active;i++){
+  const a=i%actors,sid=hash('viewer-'+a),owner=hash(JSON.stringify([config.oidcIssuer,a?'user-'+a:'fictional-sub']));
+  records.push([live+i,i<actors?'OPEN':'USE',sid,owner,Math.floor(live/1000)+3600,i<actors?'':hash('recent-'+i).slice(0,32)]);
+ }
+ let offset=0;
+ for(;offset+size<=records.length;offset+=size){
+  const entries=records.slice(offset,offset+size),raw=JSON.stringify(entries),first=entries[0][0],last=entries.at(-1)[0];
+  const prior=state.archived,index=++state.blocks;
+  state.archived=f.x.juogSessionV4Digest_(config.sessionStoreGeneration,index,prior,first,last,raw);
+  f.tables[names.archive].appendRow([index,prior,first,last,raw,state.archived]);
+ }
+ const tail=JSON.stringify(records.slice(offset));
+ f.tables[names.tail].rows[1][0]=tail;state.tail=hash(tail);state.last=records.at(-1)?.[0]??0;
+ f.props[names.anchor]=JSON.stringify(state);
+ return {issued:Math.floor(live/1000)};
+}
+
+test('segmented generation keeps original staged operation and denies all old sessions',f=>{
+ const p=f.payload(),q={registration_id:p.registration_id,facility_code:p.facility_code,crf_type:p.crf_type,visit:p.visit};
+ assert.equal(f.call('save_crf',{payload:p,expected_record_version:0,staged_save:true}).error,'SAVE_PENDING');
+ const original=copy(f.tables.R1_Operations.rows),oldEnvelope=f.envelope('ui_context',{});
+ const {config,names,result}=activateSessionJournal(f);
+ assert.equal(f.x.juogPr15Entry_(oldEnvelope,f.c).error,'SESSION_STORE_UNAVAILABLE');
+ assert.equal(f.x.juogPr15Entry_(oldEnvelope,config).error,'SESSION_INVALID');
+ assert.equal(f.x.juogPr15Entry_(v4Request(f,config,{sid:'old-cookie'}),config).error,'SESSION_INVALID');
+ assert.deepEqual(f.tables.R1_Operations.rows,original);
+ assert.equal(result.previousEventCount,2);
+ f.advance(1000);
+ const actor={sid:'fresh-cookie',issued:Math.floor(f.now()/1000)};
+ const call=(action,payload)=>f.x.juogPr15Entry_(v4Request(f,config,actor,action,payload),config);
+ let reply=call('recovery_retry',{...q,submission_id:p.submission_id,staged_save:true});
+ if(!reply.ok)reply=call('recovery_retry',{...q,submission_id:p.submission_id,staged_save:true});
+ assert.equal(reply.ok,true,JSON.stringify(reply));
+ assert.equal(reply.record_version,1);assert.equal(reply.audit_verified,true);
+ const status=call('recovery_status',q).recovery;
+ assert.equal(status.operations[0].uuid,p.submission_id);assert.equal(status.operations[0].version,1);
+ assert.equal(call('recovery_retry',{...q,submission_id:p.submission_id}).error,'RECOVERY_RECONCILIATION_REQUIRED');
+ assert.equal(f.tables.CRF_30d.rows.length,2);assert.equal(f.tables.CRFSubmissionAudit.rows.length,2);
+ assert.equal(f.tables.R1_Operations.rows.length,3);
+ assert.equal(call('delete_draft',q).ok,true);
+ assert.ok(f.x.juogSessionStoreV4_(f.x.getSpreadsheet_(),config).audit().events>0);
+ assert.ok(f.tables[names.tail].rows[1][0].length>2);
+});
+test('active block seal preserves replay, logout and fresh ACL',f=>{
+ const {config,names}=activateSessionJournal(f);f.advance(61000);
+ const {issued}=v4ActiveRows(f,config,names,{active:127});
+ const actor={sid:'viewer-0',issued},make=()=>v4Request(f,config,actor);
+ const replay=make();
+ assert.equal(f.x.juogPr15Entry_(replay,config).ok,true);
+ assert.equal(f.tables[names.archive].rows.length,2);assert.equal(f.tables[names.tail].rows[1][0],'[]');
+ assert.equal(f.x.juogPr15Entry_(replay,config).error,'ASSERTION_REPLAY');
+ f.tables.V3_Users.rows[1][3]=false;
+ assert.equal(f.x.juogPr15Entry_(make(),config).error,'ACL_DENIED');
+ f.tables.V3_Users.rows[1][3]=true;
+ const revoke=v4Request(f,config,actor,'session_revoke');
+ assert.equal(f.x.juogPr15Entry_(revoke,config).revoked,true);
+ assert.equal(f.x.juogPr15Entry_(make(),config).error,'SESSION_REVOKED');
+ const stale=make();f.advance(15000);
+ assert.equal(f.x.juogPr15Entry_(stale,config).error,'AUTH_EXPIRED');
+});
+test('segmented journal fails closed for active edits, gaps, rollback and incomplete seals',f=>{
+ const {config,names}=activateSessionJournal(f);f.advance(61000);
+ const {issued}=v4ActiveRows(f,config,names,{active:127}),actor={sid:'viewer-0',issued};
+ const call=()=>f.x.juogPr15Entry_(v4Request(f,config,actor),config);
+ const active=f.tables[names.tail],old=active.rows[1][0];active.rows[1][0]='[]';
+ assert.equal(call().error,'SESSION_STORE_INVALID');active.rows[1][0]=old;
+ active.rows.push(['unexpected']);
+ assert.equal(call().error,'SESSION_STORE_INVALID');active.rows.pop();
+ active.rows[1].push('unexpected');
+ assert.equal(call().error,'SESSION_STORE_INVALID');active.rows[1].pop();
+ const oldAnchor=f.props[names.anchor];assert.equal(call().ok,true);
+ const archive=f.tables[names.archive],block=archive.rows.pop();
+ assert.equal(call().error,'SESSION_STORE_INVALID');archive.rows.push(block);
+ const saved=block[4];block[4]=saved.replace('"OPEN"','"REVOKE"');
+ assert.equal(call().error,'SESSION_STORE_INVALID');block[4]=saved;
+ const committed=f.props[names.anchor];f.props[names.anchor]=oldAnchor;
+ assert.equal(call().error,'SESSION_STORE_INVALID');f.props[names.anchor]=committed;
+ active.getRange=(r,...args)=>{const rr=Object.getPrototypeOf(active).getRange.call(active,r,...args);
+  return r===2?{...rr,setValue:()=>{}}:rr;};
+ assert.equal(call().error,'SESSION_STORE_INVALID');
+ assert.equal(JSON.parse(f.props[names.anchor]).mode,'pending');
+ assert.equal(call().error,'SESSION_STORE_INVALID');
+ assert.equal(f.tables.R1_Operations.rows.length,1);
+});
+test('archive audit catches cold edits while hot reads use the trusted live-hour boundary',f=>{
+ const {config,names}=activateSessionJournal(f);f.advance(61000);
+ const {issued}=v4ActiveRows(f,config,names,{historical:12032,active:128,actors:4});
+ const store=f.x.juogSessionStoreV4_(f.x.getSpreadsheet_(),config);
+ assert.equal(store.audit().events,12160);
+ f.tables[names.archive].rows[1][4]='[]';
+ assert.equal(store.read().events.length,128);
+ assert.throws(()=>store.audit(),/SESSION_STORE_INVALID/);
+ assert.equal(f.x.juogPr15Entry_(v4Request(f,config,{sid:'viewer-0',issued}),config).ok,true);
+ assert.throws(()=>f.x.juogIsolatedSessionArchiveAudit(),/SESSION_STORE_INVALID/);
+ assert.equal(JSON.parse(f.props[names.anchor]).mode,'audit_hold');
+ assert.equal(f.x.juogPr15Entry_(v4Request(f,config,{sid:'viewer-0',issued}),config).error,'SESSION_STORE_INVALID');
+});
+
+test('segmented-to-segmented rotation keeps an independently verifiable predecessor',f=>{
+ const one=activateSessionJournal(f);f.advance(1000);
+ const actor={sid:'once-used',issued:Math.floor(f.now()/1000)};
+ assert.equal(f.x.juogPr15Entry_(v4Request(f,one.config,actor),one.config).ok,true);
+ const oldTail=copy(f.tables[one.names.tail].rows),oldArchive=copy(f.tables[one.names.archive].rows);
+ Object.assign(f.c,one.config);
+ const two=activateSessionJournal(f,'fixture-generation-0002');
+ f.advance(1000);
+ assert.equal(f.x.juogPr15Entry_(v4Request(f,one.config,actor),one.config).error,'SESSION_STORE_UNAVAILABLE');
+ assert.equal(f.x.juogPr15Entry_(v4Request(f,two.config,actor),two.config).error,'SESSION_INVALID');
+ f.props.JUOG_V4_AUDIT_GENERATION=one.config.sessionStoreGeneration;
+ assert.equal(f.x.juogAuditApprovedIsolatedSessionPredecessor().events,2);
+ assert.deepEqual(f.tables[one.names.tail].rows,oldTail);
+ assert.deepEqual(f.tables[one.names.archive].rows,oldArchive);
+ f.props.JUOG_V4_AUDIT_GENERATION='OFFLINE_ONLY';
+ assert.equal(f.x.juogAuditApprovedIsolatedSessionPredecessor().events,0);
+ f.tables[one.names.tail].rows[1][0]='[]';
+ f.props.JUOG_V4_AUDIT_GENERATION=one.config.sessionStoreGeneration;
+ assert.throws(()=>f.x.juogAuditApprovedIsolatedSessionPredecessor(),/SESSION_STORE_INVALID/);
+ assert.equal(JSON.parse(f.props[two.names.anchor]).mode,'audit_hold');
+});
+test('segmented admission load retains TEST01 ACL isolation and no 10,000-event ceiling',f=>{
+ const facilities=4,actors=24;
+ const {config,names}=activateSessionJournal(f);f.advance(7261000);
+ const report={mode:'OFFLINE_NODE_IN_MEMORY_NO_NETWORK',facilities,actorsPerFacility:actors,
+  historicalEvents:48000,liveEvents:4096,sessionBlockCapacity:128,scenarios:{}};
+ function measure(build,ff,cc,issued){
+  const load=[],outcomes={};
+  const startDigest=ff.x.Utilities.computeDigest;
+  for(let loadIndex=0;loadIndex<facilities*actors;loadIndex++){
+   const person=loadIndex%actors,facility=Math.floor(loadIndex/actors);
+   const sub=facility?'other-'+facility+'-'+person:person?'user-'+person:'fictional-sub';
+   const actor={sid:facility?'other-'+facility+'-'+person:'viewer-'+person,issued,subject:sub};
+   const registration='JUOG-'+(910+person), facilityCode=facility?'OTHER'+facility:'TEST01';
+   if(sub!=='fictional-sub')ff.addAcl(sub,facility);
+   if(!facility){
+    ff.row('Registry',{registration_id:registration,facility_code:'TEST01',facility_name:'FICTIONAL',status:'ACTIVE',consent_date:'2026-01-01'});
+    ff.tables.R1_CaseOwners.appendRow([registration,'TEST01',person?sub:'fictional-user',true]);
+   }
+   // Include equal proportions of admitted drafts, ACL denials and explicit
+   // competing requests. The test lock is deterministic, not wall-clock load.
+   const competing=loadIndex%13===12;
+   if(competing)ff.lock(true);
+   const p=sectionOp('load-fixture-case-'+loadIndex,{registration_id:registration,facility_code:facilityCode,
+    data:{peri_registration_id:{type:'value',value:registration}}});
+   let digests=0;
+   ff.x.Utilities.computeDigest=(...args)=>{digests++;return startDigest(...args);};
+   const t=performance.now();
+   const response=ff.x.juogPr15Entry_(v4Request(ff,cc,actor,'save_section',p),cc);
+   const elapsed=performance.now()-t;
+   ff.lock(false);ff.x.Utilities.computeDigest=startDigest;
+   const code=response.ok?'OK':response.error;
+   outcomes[code]=(outcomes[code]||0)+1;
+   if(facility&&!competing)assert.equal(code,'ACL_DENIED');
+   if(competing)assert.equal(code,'LOCK_TIMEOUT');
+   if(response.ok)load.push({elapsed,digests});
+  }
+  assert.ok(load.length>=1,JSON.stringify(outcomes));
+  const percentile=(key,p)=>{const data=load.map(r=>r[key]).sort((a,b)=>a-b);
+   return Math.round(data[Math.ceil(data.length*p)-1]*1000)/1000;};
+  report.scenarios[build]={outcomes,successfulDrafts:load.length,
+   syntheticNodeMsMedian:percentile('elapsed',0.5),syntheticNodeMsP95:percentile('elapsed',0.95),
+   digestCallsMedian:percentile('digests',0.5),digestCallsP95:percentile('digests',0.95)};
+ }
+ function allow(ff){
+  ff.addAcl=(subject,facility)=>ff.tables.V3_Users.appendRow(
+   [ff.c.oidcIssuer,subject,subject,true,'facility',
+    JSON.stringify([facility?'OTHER'+facility:'TEST01']),'2026-12-01']);
+ }
+ const baseline=fixture();baseline.advance(7261000);allow(baseline);allow(f);
+ const seedBaseline=(history,active)=>{
+  const ss=baseline.x.getSpreadsheet_(),store=baseline.x.juogSessionStoreB2_(ss,baseline.c);
+  const rows=baseline.tables.V3_SessionEvents.rows,ttl=Math.floor(baseline.now()/1000)+3540;
+  let chain=store.read().chain;
+  for(let i=0;i<history+active;i++){
+   const a=i%actors,isActive=i>=history,first=i<history+actors;
+   const owner=hash(JSON.stringify([baseline.c.oidcIssuer,a?'user-'+a:'fictional-sub']));
+   const e={kind:isActive&&first?'OPEN':'USE',sid:hash(isActive?'viewer-'+a:'old-'+a),
+    owner,deadline:ttl,jti:isActive&&first?'':hash('legacy-'+i).slice(0,32)};
+   const raw=JSON.stringify(e),seq=i+1;
+   chain=store.hash(chain+'|'+seq+'|'+raw);rows.push([seq,raw,chain]);
+  }
+  baseline.props['JUOG_B2_HEAD_'+baseline.c.spreadsheetId]=(history+active)+':'+chain;
+ };
+ // Use a single same-size workload for an apples-to-apples call-count contrast.
+ seedBaseline(8800,700);
+ const comparison=fixture(),next=activateSessionJournal(comparison);comparison.advance(7261000);allow(comparison);
+ const alike=v4ActiveRows(comparison,next.config,next.names,{historical:8800,active:700,actors});
+ measure('legacy_9500',baseline,baseline.c,alike.issued);
+ measure('segmented_9500',comparison,next.config,alike.issued);
+ const atScale=v4ActiveRows(f,config,names,{historical:report.historicalEvents,active:report.liveEvents,actors});
+ measure('segmented_52096',f,config,atScale.issued);
+ const store=f.x.juogSessionStoreV4_(f.x.getSpreadsheet_(),config),verified=store.audit();
+ assert.ok(verified.events>52096);
+ report.verifiedAuditEvents=verified.events;
+ report.physicalArchiveRows=f.tables[names.archive].rows.length-1;
+ assert.ok(report.scenarios.segmented_9500.digestCallsMedian<report.scenarios.legacy_9500.digestCallsMedian/10);
+ fs.writeFileSync(path.join(root,'..','v4-session-journal-load.json'),JSON.stringify(report,null,2)+'\n');
+});
+
+test('segmented normal stages finish without status fallback and remove a stored draft',f=>{
+ const {config}=activateSessionJournal(f);f.advance(1000);
+ const actor={sid:'normal-save',issued:Math.floor(f.now()/1000)};
+ const call=(action,payload)=>f.x.juogPr15Entry_(v4Request(f,config,actor,action,payload),config);
+ const p=f.payload(),q={registration_id:p.registration_id,facility_code:p.facility_code,crf_type:p.crf_type,visit:p.visit};
+ assert.equal(call('save_draft',{...q,reporter_email:'fictional@example.invalid',draft_state:{zero:0}}).ok,true);
+ const staged=call('save_crf',{payload:p,expected_record_version:0,staged_save:true});
+ assert.equal(staged.error,'SAVE_PENDING');
+ const continued=call('recovery_retry',{...q,submission_id:p.submission_id,staged_save:true});
+ assert.equal(continued.error,'SAVE_PENDING');
+ const committed=call('recovery_retry',{...q,submission_id:p.submission_id,staged_save:true});
+ assert.equal(committed.audit_verified,true);assert.equal(committed.record_version,1);
+ const removed=call('delete_draft',q);
+ assert.equal(removed.ok,true);assert.equal(removed.deleted,true);
+ assert.equal(call('get_draft',{...q,reporter_email:'fictional@example.invalid'}).source_found,false);
+ assert.equal(JSON.parse(f.tables.R1_DraftEvents.rows.at(-1)[0]).action,'delete_draft');
+ assert.equal(f.tables.CRFSubmissionAudit.rows.length,2);
+ assert.equal(f.tables.R1_Operations.rows.length,3);
+});
+test('protected history checkpoints reduce hashes and reject edited prefixes and bad suffixes',f=>{
+ const target={registration_id:'JUOG-901',facility_code:'TEST01',crf_type:'perioperative_30d',visit:'30d'};
+ const drafts=f.tables.R1_DraftEvents.rows,ops=f.tables.R1_Operations.rows;
+ for(let i=0;i<784;i++){
+  const data={peri_correction_reason:{type:'value',value:'fictional history '+i}};
+  const event={action:'SECTION_SAVE',key:'JUOG-999|perioperative_30d|30d',section:'1',
+   actor:'fictional-user',record_version:0,revision:i+1,operation_id:'fictional-operation-'+i,
+   data,digest:hash(JSON.stringify(data))};
+  const draft=JSON.stringify(event);
+  const intent=JSON.stringify({kind:'INTENT',uuid:'unrelated-'+i,actor:'fictional-user',
+   key:'JUOG-999|perioperative_30d|30d',digest:hash(String(i))});
+  drafts.push([draft,hash(draft)]);
+  ops.push([i+1,intent,hash(intent)]);
+ }
+ let calls=0;
+ const real=f.x.Utilities.computeDigest;
+ f.x.Utilities.computeDigest=(...args)=>{calls++;return real(...args);};
+ assert.equal(f.call('get_sections',target).ok,true);
+ const unsealedCalls=calls;calls=0;
+ assert.equal(f.call('get_sections',target).ok,true);
+ assert.ok(calls<unsealedCalls/3);
+ console.log(JSON.stringify({fixtureRowsPerLedger:784,initialDigestCalls:unsealedCalls,checkpointDigestCalls:calls}));
+ const savedDraft=drafts[1].slice(),editedDraft=JSON.parse(savedDraft[0]);
+ editedDraft.data.peri_correction_reason.value='fictional changed history';
+ editedDraft.digest=hash(JSON.stringify(editedDraft.data));
+ const changed=JSON.stringify(editedDraft);
+ drafts[1]=[changed,hash(changed)];
+ assert.equal(f.call('get_sections',target).error,'DRAFT_STORE_INVALID');
+ drafts[1]=savedDraft;
+ const tail=drafts.at(-1).slice();
+ drafts.at(-1)[1]='wrong-digest';
+ assert.equal(f.call('get_sections',target).error,'DRAFT_STORE_INVALID');
+ drafts[drafts.length-1]=tail;
+ const savedOp=ops[1].slice(),changedOp=JSON.parse(savedOp[1]);
+ changedOp.digest=hash('rewritten');
+ const changedJson=JSON.stringify(changedOp);
+ ops[1]=[savedOp[0],changedJson,hash(changedJson)];
+ assert.equal(f.call('get_sections',target).error,'OPERATION_STORE_INVALID');
+ ops[1]=savedOp;
+ const removed=drafts.splice(765);
+ assert.equal(f.call('get_sections',target).error,'DRAFT_STORE_INVALID');
+ drafts.push(...removed);
+ assert.equal(f.call('get_sections',target).ok,true);
+});
+test('expired assertion cannot initialize a history checkpoint',f=>{
+ const rows=f.tables.R1_Operations.rows;
+ for(let i=1;i<=64;i++){
+  const raw=JSON.stringify({kind:'INTENT',uuid:'pending-other-'+i,actor:'fictional-user',
+   key:'JUOG-999|perioperative_30d|30d',digest:hash(String(i))});
+  rows.push([i,raw,hash(raw)]);
+ }
+ const real=f.x.Utilities.computeDigest;
+ f.x.Utilities.computeDigest=(algorithm,value,...rest)=>{
+  if(value===rows[64][1])f.advance(15000);
+  return real(algorithm,value,...rest);
+ };
+ const target={registration_id:'JUOG-901',facility_code:'TEST01',crf_type:'perioperative_30d',visit:'30d'};
+ assert.equal(f.call('get_sections',target).error,'AUTH_EXPIRED');
+ assert.ok(!Object.keys(f.props).some(key=>key.startsWith('JUOG_HISTORY_V1_')));
 });
 console.log('ALL '+tests.length+' GROUPS PASSED');
 fs.writeFileSync(path.join(root,'integration_evidence/endpoint_results.json'),JSON.stringify({mode:'OFFLINE_IN_MEMORY_REAL_SOURCE',test_groups:tests.length,tests,formal_uat_pass_delta:0,independent_qa_assessed_by_this_run:false},null,2)+'\n');

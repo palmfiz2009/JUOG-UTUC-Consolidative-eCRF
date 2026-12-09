@@ -40,7 +40,15 @@ function fakeFixture(payload=fixture, opts={}) {
     payload_json:JSON.stringify(payload),
   })[k] ?? "")];
   const audit=[auditedFields];
-  const sheet=rows=>({rows,getDataRange:()=>({getValues:()=>rows.map(r=>r.slice())})});
+  const sheet=rows=>({
+    rows,
+    getLastRow:()=>rows.length,
+    getLastColumn:()=>Math.max(0,...rows.map(row=>row.length)),
+    getRange:(r,c,n,m)=>({
+      getValues:()=>Array.from({length:n},(_,i)=>Array.from({length:m},(_,j)=>rows[r+i-1]?.[c+j-1]??"")),
+    }),
+    getDataRange:()=>({getValues:()=>rows.map(r=>r.slice())}),
+  });
   const sheets={
     CRF_30d:sheet(crf),
     CRF_90d:sheet([crfFields]),
