@@ -66,7 +66,16 @@ def signed_request(st, action, payload):
               'oidc_issuer': issuer, 'sub': sub, 'iat': now, 'exp': min(now + 60, session_expiry),
               'request_hash': hashlib.sha256(request.encode('utf-8')).hexdigest()}
     if session_claim is not None:
-        claims.update(v=2, session=session_claim, exp=min(now + 15, session_expiry))
+        ttl = 15
+        if action in {'save_crf', 'recovery_retry'} or (action == 'delete_draft' and isinstance(payload, dict)
+                and {'committed_submission_id', 'committed_version'} <= payload.keys()):
+            if (cfg.get('bridge_issuer') == 'JUOG_PR15_FIXTURE' and cfg.get('audience') == 'JUOG_PR15_GAS'
+                    and type(cfg.get('formal_save_assertion_ttl_seconds')) is int
+                    and cfg['formal_save_assertion_ttl_seconds'] == 60
+                    and isinstance(cfg.get('formal_save_assertion_approval_ref'), str)
+                    and cfg['formal_save_assertion_approval_ref'].strip()):
+                ttl = 60
+        claims.update(v=2, session=session_claim, exp=min(now + ttl, session_expiry))
     encoded = _b64(json.dumps(claims, ensure_ascii=False, separators=(',', ':')).encode('utf-8'))
     signature = _b64(hmac.new(key, encoded.encode('ascii'), hashlib.sha256).digest())
     # Never print/log this envelope or include it in evidence.
