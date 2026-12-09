@@ -66,7 +66,7 @@ function juogSessionStoreB2_(ss,c,metrics) {
  }
  return {read,append,hash};
 }
-function juogSessionGateB2_(ss,c,auth,who,metrics) {
+function juogSessionGateB2_(ss,c,auth,metrics) {
  const a=auth.session,now=()=>Math.floor(Date.now()/1000);
  if(!a||auth.version!==2||c.sessionPolicy!=='isolated_gas_session_b2')throw Error('SESSION_REQUIRED');
  const props=PropertiesService.getScriptProperties();
@@ -75,7 +75,7 @@ function juogSessionGateB2_(ss,c,auth,who,metrics) {
  if(activeGeneration&&c.sessionStoreLayout!=='segmented_v4')throw Error('SESSION_STORE_UNAVAILABLE');
  const store=c.sessionStoreLayout==='segmented_v4'?juogSessionStoreV4_(ss,c,metrics):juogSessionStoreB2_(ss,c,metrics);
  const owner=store.hash(JSON.stringify([auth.principal.issuer,auth.principal.subject]));
- const initial=store.read();
+ const initial=store.read('session_initial');
  if(initial.state&&a.token_iat<initial.state.activatedAt)throw Error('SESSION_INVALID');
  const events=initial.events.filter(e=>e.sid===a.sid);
  if(events.some(e=>e.owner!==owner||e.deadline!==a.deadline))throw Error('SESSION_INVALID');
@@ -83,7 +83,7 @@ function juogSessionGateB2_(ss,c,auth,who,metrics) {
  const revoke=auth.request.action==='session_revoke';
  if(events.some(e=>e.jti===a.jti))throw Error('ASSERTION_REPLAY');
  if(events.some(e=>e.kind==='REVOKE')){
-  if(revoke)return {response:{ok:true,revoked:true},guard:()=>{throw Error('SESSION_REVOKED');}};
+  if(revoke)return {response:{ok:true,revoked:true},guard:()=>{throw Error('SESSION_REVOKED');},who:readAcl()};
   throw Error('SESSION_REVOKED');
  }
  function deadline(stage){
@@ -93,15 +93,19 @@ function juogSessionGateB2_(ss,c,auth,who,metrics) {
    throw Error('AUTH_EXPIRED');
   }
  }
- function checkAcl(){
+ function readAcl(){
   const started=Date.now();
   if(metrics)metrics.acl_checks++;
-  const u=juogV3ReadIndividualAcl_(ss,auth.principal.issuer,auth.principal.subject);
-  if(metrics)metrics.acl_ms+=Date.now()-started;
-  if(!u||!u.enabled||!['facility','admin','recovery_admin','radiology','medical_oncology','urology'].includes(u.role)||u.facilities.length!==1||u.facilities[0]!=='TEST01')throw Error('ACL_DENIED');
-  return u;
+  try{return juogV3ReadIndividualAcl_(ss,auth.principal.issuer,auth.principal.subject);}
+  finally{if(metrics)metrics.acl_ms+=Date.now()-started;}
  }
- if(!revoke)checkAcl();
+ function requireAcl(u){
+  if(!u||!u.enabled||!['facility','admin','recovery_admin','radiology','medical_oncology','urology'].includes(u.role)||u.facilities.length!==1||u.facilities[0]!=='TEST01')throw Error('ACL_DENIED');
+ }
+ // Acquire the admission baseline once, after the initial session scan and
+ // before any session write. Keep the independent post-append ACL read.
+ const who=readAcl();
+ if(!revoke)requireAcl(who);
  deadline('session_initial_acl');
  if(!events.length)store.append({kind:'OPEN',sid:a.sid,owner,deadline:a.deadline,jti:''},deadline,'session_open');
  const after=store.append({kind:revoke?'REVOKE':'USE',sid:a.sid,owner,deadline:a.deadline,jti:a.jti},
@@ -109,18 +113,18 @@ function juogSessionGateB2_(ss,c,auth,who,metrics) {
  function checkGuard(stage,snapshot){
   if(metrics)metrics.guards++;
   deadline(stage+'_before_read');
-  const current=(snapshot||store.read()).events.filter(e=>e.sid===a.sid);
+  const current=(snapshot||store.read(stage)).events.filter(e=>e.sid===a.sid);
   deadline(stage+'_after_session_read');
   if(!current.some(e=>e.kind==='OPEN')||current.some(e=>e.kind==='REVOKE'))throw Error('SESSION_REVOKED');
-  const u=checkAcl();
+  const u=readAcl();requireAcl(u);
   if(!who||u.id!==who.id||u.role!==who.role||JSON.stringify(u.facilities)!==JSON.stringify(who.facilities))throw Error('ACL_CHANGED');
   deadline(stage+'_after_acl');
  }
  const guard=(stage='guard')=>checkGuard(stage);
- if(revoke)return {response:{ok:true,revoked:true},guard};
+ if(revoke)return {response:{ok:true,revoked:true},guard,who};
  // The append's fresh readback is immediately adjacent to this guard under
  // the same lock. Subsequent guards still re-read the whole live chain.
- checkGuard('session_admission',after);return {guard,deadline};
+ checkGuard('session_admission',after);return {guard,deadline,who};
 }
 
 /* Isolated session journal, layout v4. One ScriptLock and one authorized writer.
@@ -252,9 +256,17 @@ function juogSessionStoreV4_(ss,c,metrics,archiveOnly=false){
   if(!state.blocks&&!tail.length&&state.last!==0)throw Error('SESSION_STORE_INVALID');
   return {events:events.reverse(),state,tail};
  }
- function read(){
+ function tracked(stage,run){
+  if(!metrics||!stage)return run();
+  const reads=metrics.reads,sheetMs=metrics.sheet_ms;
+  try{return run();}finally{
+   const stages=metrics.session_read_stages||(metrics.session_read_stages=[]);
+   stages.push({stage,reads:metrics.reads-reads,sheet_ms:metrics.sheet_ms-sheetMs});
+  }
+ }
+ function read(stage){
   if(archiveOnly)throw Error('SESSION_STORE_UNAVAILABLE');
-  return take(Math.floor(Date.now()/1000)*1000-3600000);
+  return tracked(stage,()=>take(Math.floor(Date.now()/1000)*1000-3600000));
  }
  function audit(){
   const {state,tail}=take(0,false);
@@ -262,7 +274,7 @@ function juogSessionStoreV4_(ss,c,metrics,archiveOnly=false){
    archived:state.archived,tail:state.tail,predecessor:state.predecessor};
  }
  function append(e,deadline,stage){
-  const started=Date.now(),old=read(),at=Date.now(),state=old.state;
+  const started=Date.now(),old=read(stage+'_baseline'),at=Date.now(),state=old.state;
   deadline(stage+'_before_validation');
   const event=[at,e.kind,e.sid,e.owner,e.deadline,e.jti];
   juogSessionV4Event_(event);
@@ -296,7 +308,7 @@ function juogSessionStoreV4_(ss,c,metrics,archiveOnly=false){
   // Validate the exact reserved anchor, live lengths, tail, and archive chain
   // once, before publishing. A corrupt readback leaves the reservation closed.
   const readback=Date.now(),cutoff=Math.floor(Date.now()/1000)*1000-3600000;
-  const after=take(cutoff,true,{anchor,next});
+  const after=tracked(stage+'_readback',()=>take(cutoff,true,{anchor,next}));
   const committed=JSON.stringify(next),publishAt=Date.now();
   props.setProperty(names.anchor,committed);
   if(props.getProperty(names.anchor)!==committed)throw Error('SESSION_STORE_INVALID');

@@ -149,6 +149,21 @@ def _gas_timing(action, trace, timing):
                        'crf_body_write_ms crf_body_flush_ms crf_body_readback_ms crf_audit_read_ms '
                        'crf_audit_write_ms crf_audit_flush_ms crf_audit_readback_ms')
     if isinstance(session, dict):
+        stages = session.get('session_read_stages')
+        allowed_read_stages = {
+            'session_initial', 'response', 'draft_before_append', 'draft_response',
+            'intent_before_append', 'intent_after_readback', 'commit_before_append',
+            'commit_after_readback', 'before_crf_processing', 'body_audit_response',
+            'existing_commit_response', 'body_response', 'business_write', 'guard', 'crf_body_before_append',
+            'crf_audit_before_append', 'legacy_draft_before_mutation', 'legacy_draft_audit_before_append',
+        } | {step + suffix for step in ('session_open', 'session_use', 'session_revoke')
+             for suffix in ('_baseline', '_readback')}
+        if isinstance(stages, list):
+            details['session_read_stages'] = [
+                {'stage': entry['stage'], **counters(entry, 'reads sheet_ms')}
+                for entry in stages[:32] if isinstance(entry, dict)
+                and isinstance(entry.get('stage'), str) and entry['stage'] in allowed_read_stages
+            ]
         kind = session.get('expiry_kind')
         if kind in ('ASSERTION_DEADLINE', 'SESSION_DEADLINE'):
             details['expiry_kind'] = kind
@@ -162,7 +177,7 @@ def _gas_timing(action, trace, timing):
         } | {phase + suffix for phase in ('session_admission', 'response', 'draft_before_append',
              'draft_response', 'intent_before_append', 'intent_after_readback',
              'commit_before_append', 'commit_after_readback', 'before_crf_processing',
-             'body_audit_response', 'existing_commit_response', 'business_write', 'guard',
+             'body_response', 'body_audit_response', 'existing_commit_response', 'business_write', 'guard',
              'crf_body_before_append', 'crf_audit_before_append', 'legacy_draft_before_mutation',
              'legacy_draft_audit_before_append')
              for suffix in ('_before_read', '_after_session_read', '_after_acl', '_after_owner')}:
@@ -181,16 +196,18 @@ def transport(url,envelope,timeout):
     if not isinstance(result,dict):raise ValueError('INVALID_RESPONSE')
     return result
 
-def _reconcile_save(st, body, expected, actor, timeout, allow_canonical_retry=True, phases_remaining=2,
-                    planned_reply=None):
-    """Finish at most two canonical phases; never treat SAVE_PENDING as success."""
+_SAVE_PHASES = ('intent_recorded', 'body_recorded', 'body_audit_recorded')
+
+
+def _reconcile_save(st, body, expected, actor, timeout, allow_canonical_retry=True, phases_remaining=3,
+                    planned_reply=None, phase='intent_recorded'):
+    """Follow forward canonical phases with a fresh assertion per request."""
     from isolated_recovery_ui import _valid_recovery
     if actor_key(st) != actor:
         raise PermissionError('ACTOR_CHANGED')
     query = {k: body[k] for k in ('registration_id', 'facility_code', 'crf_type', 'visit')}
     from isolated_json import gas_json_digest
     digest = gas_json_digest(body)
-    phase = 'intent_recorded' if phases_remaining == 2 else 'body_audit_recorded'
     if _planned_save_continuation(st, planned_reply, phase, body, expected, digest):
         # The next server request still verifies durable INTENT, ACL, UUID,
         # digest, version and audit under lock. Skip only the duplicate GET.
@@ -223,10 +240,23 @@ def _reconcile_save(st, body, expected, actor, timeout, allow_canonical_retry=Tr
         phase_pending = resumed.get('ok') is False and resumed.get('error') == 'SAVE_PENDING'
         if resumed.get('ok') is not True and not phase_pending:
             return None
+        next_phase = phase
+        if phase_pending:
+            marker = resumed.get('staged_continuation')
+            candidate = marker.get('phase') if isinstance(marker, dict) else None
+            if 'staged_continuation' not in resumed and phase == 'intent_recorded':
+                # Older endpoints require a fresh verified status read.
+                next_phase = 'body_audit_recorded'
+            elif (candidate not in _SAVE_PHASES[_SAVE_PHASES.index(phase) + 1:]
+                    or not _planned_save_continuation(st, resumed, candidate, body, expected, digest)):
+                return None
+            else:
+                next_phase = candidate
         verified = _reconcile_save(st, body, expected, actor, timeout,
                                    allow_canonical_retry=phase_pending,
                                    phases_remaining=phases_remaining-1,
-                                   planned_reply=resumed if phase_pending and not recovered_read else None)
+                                   planned_reply=resumed if phase_pending and not recovered_read else None,
+                                   phase=next_phase)
         if verified is not None:
             verified['canonical_recovery_performed'] = True
             if recovered_read:

@@ -1359,7 +1359,7 @@ function saveCrf_(p) {
   if(!lock.tryLock(30000))return {ok:false,error:'LOCK_TIMEOUT'};
   try { return saveCrf_UnderLock_(p); } finally {lock.releaseLock();}
 }
-function saveCrf_UnderLock_(p, measure = (_, run) => run(), lockedCrfRows, lockedSubject) {
+function saveCrf_UnderLock_(p, measure = (_, run) => run(), lockedCrfRows, lockedSubject, deferNewBodyAudit) {
   const payload = p.payload;
   if (!payload || typeof payload !== 'object') return {ok: false, error: 'MISSING_PAYLOAD'};
   if (containsDirectIdentifier_(payload)) return {ok:false, error:'DIRECT_IDENTIFIER_NOT_ALLOWED'};
@@ -1378,7 +1378,7 @@ function saveCrf_UnderLock_(p, measure = (_, run) => run(), lockedCrfRows, locke
     // Enforce this across all three CRF tabs while holding the same save lock.
     const uuidScope = measure('crf_uuid_scope_ms', () => verifyCrfUuidScope_(sheetName, payload, lockedCrfRows));
     if (!uuidScope.ok) return uuidScope;
-    return savePayloadToSheet_(sheetName, payload, true, uuidScope.target, measure, lockedCrfRows?.get(CRF_AUDIT_SHEET));
+    return savePayloadToSheet_(sheetName, payload, true, uuidScope.target, measure, lockedCrfRows?.get(CRF_AUDIT_SHEET), deferNewBodyAudit);
 }
 
 function verifyCrfUuidScope_(targetSheetName, payload, lockedCrfRows) {
@@ -1414,7 +1414,7 @@ function verifyCrfUuidScope_(targetSheetName, payload, lockedCrfRows) {
   return {ok:true, target};
 }
 
-function savePayloadToSheet_(sheetName, payload, enforceVersionRules, lockedSnapshot, measure = (_, run) => run(), lockedAudit) {
+function savePayloadToSheet_(sheetName, payload, enforceVersionRules, lockedSnapshot, measure = (_, run) => run(), lockedAudit, deferNewBodyAudit) {
   // Only for official CRFs: ensure the record key matches the actual study subject.
   if (enforceVersionRules) {
     const expectedKey = [String(payload.registration_id || ''), String(payload.crf_type || ''), String(payload.visit || '')].join('|');
@@ -1452,6 +1452,7 @@ function savePayloadToSheet_(sheetName, payload, enforceVersionRules, lockedSnap
         const auditCheck = ensureCrfAuditRow_(ss, sheetName, payload,
           Number(row[idx.record_version] || 1), measure, lockedAudit);
         if (!auditCheck.ok) return auditCheck;
+        if (deferNewBodyAudit && !auditCheck.existing) return {ok:false,error:'STAGED_AUDIT_WRITTEN'};
       }
       return {ok: true, existing: true, record_version: Number(row[idx.record_version] || 1), submission_id: submissionId,
         record_key: recordKey, crf_type: String(payload.crf_type || ''), visit: String(payload.visit || ''),
@@ -1489,8 +1490,9 @@ function savePayloadToSheet_(sheetName, payload, enforceVersionRules, lockedSnap
   });
   appendByHeaders_(sh, rowObj, run => measure('crf_body_write_ms', run), enforceVersionRules, 'crf_body_before_append');
 
+  const auditDeferred = enforceVersionRules && deferNewBodyAudit && deferNewBodyAudit();
   let alreadyFlushed = false;
-  if (enforceVersionRules) {
+  if (enforceVersionRules && !auditDeferred) {
     const auditCheck = ensureCrfAuditRow_(ss, sheetName, payload, version, measure);
     if (!auditCheck.ok) return auditCheck;
     // When a new audit row was written, its successful flush covered the
@@ -1515,6 +1517,7 @@ function savePayloadToSheet_(sheetName, payload, enforceVersionRules, lockedSnap
       return {ok:false, error:'CRF_READBACK_MISMATCH'};
     }
   }
+  if (auditDeferred) return {ok:false,error:'STAGED_BODY_WRITTEN'};
   return {ok: true, existing: false, record_version: version, submission_id: submissionId,
     record_key: recordKey, crf_type: String(payload.crf_type || ''), visit: String(payload.visit || ''),
     spreadsheet_id: ss.getId(), audit_verified: Boolean(enforceVersionRules)};

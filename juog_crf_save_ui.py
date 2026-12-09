@@ -214,7 +214,16 @@ def submit_crf_with_feedback(
     draft_deleted = None
     try:
         with st.spinner("仮保存データを整理しています…", show_time=True):
-            draft_result = delete_crf_draft(registration_id, crf_type, draft_visit)
+            if result.get("section_draft_cleanup_supported") is True:
+                draft_result = delete_crf_draft(registration_id, crf_type, frozen["visit"],
+                    committed_submission_id=frozen["submission_id"], committed_version=result["record_version"])
+                if (draft_result.get("submission_id") != frozen["submission_id"]
+                        or draft_result.get("record_key") != frozen["record_key"]
+                        or draft_result.get("record_version") != result["record_version"]
+                        or draft_result.get("audit_verified") is not True):
+                    draft_result = {"ok": False}
+            else:
+                draft_result = delete_crf_draft(registration_id, crf_type, draft_visit)
         draft_delete_failed = not bool(draft_result.get("ok"))
         if not draft_delete_failed and type(draft_result.get("deleted")) is bool:
             draft_deleted = draft_result["deleted"]

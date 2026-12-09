@@ -288,12 +288,13 @@ test('space-separated explicit identifier labels denied before clinical or draft
  assert.equal(f.tables.R1_DraftEvents.rows.length,1);assert.equal(f.tables.R1_Operations.rows.length,1);
  assert.equal(f.tables.CRF_30d.rows.length,1);assert.equal(f.tables.CRFSubmissionAudit.rows.length,1);
 });
-test('pending recovery scans CRFs once and observes changes on the next request',f=>{
+test('pending recovery scans its CRF once and observes changes on the next request',f=>{
  const p=f.payload();f.expireOn('R1_Operations');assert.equal(f.save(p).error,'AUTH_EXPIRED');f.expireOn('');
  const q={registration_id:p.registration_id,facility_code:'TEST01',crf_type:p.crf_type,visit:p.visit};
  const before=copy(f.metrics.reads),writes=f.tables.R1_Operations.rows.length;
  assert.equal(f.call('recovery_status',q).recovery.state,'RETRY_ALLOWED');
- for(const name of ['CRF_30d','CRF_90d','CRF_Followup'])assert.equal(f.metrics.reads[name]-before[name],1);
+ assert.equal(f.metrics.reads.CRF_30d-before.CRF_30d,1);
+ for(const name of ['CRF_90d','CRF_Followup'])assert.equal(f.metrics.reads[name],before[name]);
  assert.equal(f.metrics.reads.R1_Operations-before.R1_Operations,1);
  assert.equal(f.tables.R1_Operations.rows.length,writes);
  assert.equal(f.tables.CRF_30d.rows.length,1);assert.equal(f.tables.CRFSubmissionAudit.rows.length,1);
@@ -372,6 +373,37 @@ test('expired post-COMMIT guard returns no receipt and fresh signed read resolve
  assert.equal(confirmed.recovery.operations[0].uuid,p.submission_id);
  assert.equal(confirmed.recovery.operations[0].audit_verified,true);
 });
+test('a slow staged body is verified before returning a fresh-assertion audit phase',f=>{
+ const p=f.payload(),q={...sectionQ(),submission_id:p.submission_id,staged_save:true};
+ const initial=f.call('save_crf',{payload:p,expected_record_version:0,staged_save:true});
+ assert.equal(initial.staged_continuation.phase,'intent_recorded');
+ const body=f.tables.CRF_30d,append=body.appendRow.bind(body);
+ body.appendRow=row=>{append(row);f.advance(9500);};
+ const staged=f.call('recovery_retry',q);
+ assert.equal(staged.staged_continuation.phase,'body_recorded');
+ assert.equal(staged.staged_continuation.submission_id,p.submission_id);
+ assert.equal(body.rows.length,2);
+ assert.equal(f.tables.CRFSubmissionAudit.rows.length,1);
+ assert.equal(f.tables.R1_Operations.rows.length,2);
+ assert.equal(f.call('read_crf',sectionQ()).error,'PENDING_OPERATION');
+ assert.equal(f.call('recovery_retry',q).staged_continuation.phase,'body_audit_recorded');
+ assert.equal(f.tables.CRFSubmissionAudit.rows.length,2);
+ assert.equal(f.tables.R1_Operations.rows.length,2);
+ assert.equal(f.call('recovery_retry',q).audit_verified,true);
+ assert.equal(body.rows.length,2);
+ assert.equal(f.tables.R1_Operations.rows.length,3);
+});
+test('scoped read-only recovery and section draft do not read unrelated CRF sheets',f=>{
+ for(const action of ['get_sections','recovery_status','read_crf']){
+  const before=copy(f.metrics.reads);
+  const response=f.call(action,sectionQ());
+  assert.equal(response.ok,true);
+  assert.equal(response.gas_timing.session.acl_checks,3);
+  assert.equal(response.gas_timing.session.owner_checks,2);
+  assert.equal(f.metrics.reads.CRF_90d,before.CRF_90d);
+  assert.equal(f.metrics.reads.CRF_Followup,before.CRF_Followup);
+ }
+});
 test('normal staged save verifies one commit, deletes the existing draft and audits deletion',f=>{
  const p=f.payload(),q={registration_id:p.registration_id,facility_code:'TEST01',crf_type:p.crf_type,visit:p.visit};
  assert.equal(f.call('save_draft',{...q,reporter_email:'fictional@example.invalid',draft_state:{zero:0}}).ok,true);
@@ -388,6 +420,28 @@ test('normal staged save verifies one commit, deletes the existing draft and aud
  assert.equal(f.call('get_draft',{...q,reporter_email:'fictional@example.invalid'}).source_found,false);
  const events=f.tables.R1_DraftEvents.rows.slice(1).map(r=>JSON.parse(r[0]));
  assert.equal(events.filter(e=>e.action==='delete_draft').length,1);
+});
+test('committed cleanup retires only the prior section version and audits once',f=>{
+ const p=f.payload(),q=sectionQ(),s={...q,submission_id:p.submission_id,staged_save:true};
+ const cleanup={...q,committed_submission_id:p.submission_id,committed_version:1};
+ const ledger=f.tables.R1_DraftEvents.rows;
+ assert.equal(f.call('save_section',sectionOp()).ok,true);
+ const original=copy(ledger[1]);
+ assert.equal(f.call('delete_draft',cleanup).error,'RECOVERY_RECONCILIATION_REQUIRED');
+ assert.equal(f.call('save_crf',{payload:p,expected_record_version:0,staged_save:true}).error,'SAVE_PENDING');
+ assert.equal(f.call('recovery_retry',s).error,'SAVE_PENDING');
+ assert.equal(f.call('delete_draft',cleanup).error,'RECOVERY_RECONCILIATION_REQUIRED');
+ assert.equal(f.call('recovery_retry',s).section_draft_cleanup_supported,true);
+ assert.equal(f.call('save_section',sectionOp('new-version-draft-operation',{record_version:1})).ok,true);
+ const result=f.call('delete_draft',cleanup);
+ assert.equal(result.audit_verified,true);
+ assert.equal(result.retired_sections,1);
+ assert.equal(result.submission_id,p.submission_id);
+ assert.equal(f.call('delete_draft',cleanup).existing,true);
+ assert.equal(f.call('delete_draft',{...cleanup,...sectionQ('followup','6m')}).error,'RECOVERY_RECONCILIATION_REQUIRED');
+ assert.equal(f.call('get_sections',q).sections['1'].operation_id,'new-version-draft-operation');
+ assert.deepEqual(ledger[1],original);
+ assert.equal(ledger.filter(r=>r[0].includes('SECTION_RETIRE_AFTER_COMMIT')).length,1);
 });
 test('staged intent cannot continue after owner ACL or session revocation',f=>{
  const p=f.payload(),q={registration_id:p.registration_id,facility_code:'TEST01',crf_type:p.crf_type,visit:p.visit,submission_id:p.submission_id,staged_save:true};
@@ -456,7 +510,7 @@ test('readmitted request removes the adjacent session full-read while checking A
  const result=f.call('ui_context');
  assert.equal(result.ok,true);
  assert.equal(result.gas_timing.session.reads,3);
- assert.equal(result.gas_timing.session.acl_checks,3);
+ assert.equal(result.gas_timing.session.acl_checks,2);
  assert.equal(result.gas_timing.session.session_appends,1);
 });
 function activateSessionJournal(f,generation='fixture-generation-0001'){
@@ -690,6 +744,10 @@ test('segmented normal stages finish without status fallback and remove a stored
  assert.equal(call('save_draft',{...q,reporter_email:'fictional@example.invalid',draft_state:{zero:0}}).ok,true);
  const staged=call('save_crf',{payload:p,expected_record_version:0,staged_save:true});
  assert.equal(staged.error,'SAVE_PENDING');
+ const timings=staged.gas_timing.session;
+ assert.deepEqual(copy(timings.session_read_stages.map(x=>x.stage)),
+  ['session_initial','session_use_baseline','session_use_readback','intent_before_append','intent_after_readback']);
+ assert.equal(timings.session_read_stages.reduce((total,x)=>total+x.reads,0),timings.reads);
  const continued=call('recovery_retry',{...q,submission_id:p.submission_id,staged_save:true});
  assert.equal(continued.error,'SAVE_PENDING');
  const committed=call('recovery_retry',{...q,submission_id:p.submission_id,staged_save:true});

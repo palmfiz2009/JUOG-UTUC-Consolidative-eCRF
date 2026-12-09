@@ -71,13 +71,16 @@ function pr15Pair_(p,draft){
  return p.crf_type==='perioperative_30d'&&p.visit==='30d'||p.crf_type==='day90'&&p.visit==='90d'||
   p.crf_type==='followup'&&(draft?p.visit==='followup':['6m','9m','12m','15m','18m','21m','24m'].includes(p.visit));
 }
-function pr15Records_(ss,id,measure=(_,run)=>run(),lockedRows){
+function pr15Records_(ss,id,measure=(_,run)=>run(),lockedRows,target){
+ const names=[['CRF_30d','version_30d_read_ms'],['CRF_90d','version_90d_read_ms'],['CRF_Followup','version_followup_read_ms']];
+ const targetSheet=target&&crfSheetForType_(target.crf_type);
+ if(target&&!pr15Pair_(target,false))throw Error('VISIT_INVALID');
  let rows=[];
- for(const [name,stage] of [['CRF_30d','version_30d_read_ms'],['CRF_90d','version_90d_read_ms'],
-  ['CRF_Followup','version_followup_read_ms']])rows=rows.concat(measure(stage,()=>pr15Rows_(ss,name,
+ for(const [name,stage] of names.filter(([name])=>!target||name===targetSheet))rows=rows.concat(measure(stage,()=>pr15Rows_(ss,name,
   ['submission_id','record_key','record_version','registration_id','facility_code','payload_json'],{column:'registration_id',value:id},lockedRows).rows));
  const versions={};
- for(const [t,vs] of [['perioperative_30d',['30d']],['day90',['90d']],['followup',['6m','9m','12m','15m','18m','21m','24m']]])for(const v of vs)versions[[id,t,v].join('|')]=0;
+ const scopes=target?[[target.crf_type,[target.visit]]]:[['perioperative_30d',['30d']],['day90',['90d']],['followup',['6m','9m','12m','15m','18m','21m','24m']]];
+ for(const [t,vs] of scopes)for(const v of vs)versions[[id,t,v].join('|')]=0;
  for(const key of Object.keys(versions)){
   const records=rows.filter(r=>r.record_key===key),numbers=records.map(r=>Number(r.record_version)).sort((a,b)=>a-b);
   if(numbers.some((v,i)=>!Number.isInteger(v)||v!==i+1))throw Error('VERSION_STORE_INVALID');
@@ -211,13 +214,10 @@ function juogPr15Entry_(envelope,c){
    sessionMetrics.expiry_kind='ASSERTION_DEADLINE';sessionMetrics.expiry_stage='lock_acquired';throw Error('AUTH_EXPIRED');
   }
   const sheetOpenAt=Date.now();
-  const ss=pr15WorkbookHandles_(SpreadsheetApp.openById(c.spreadsheetId)),aclStarted=Date.now();
-  sessionMetrics.spreadsheet_open_ms=aclStarted-sheetOpenAt;
-  sessionMetrics.acl_checks++;
-  const who=juogV3ReadIndividualAcl_(ss,auth.principal.issuer,auth.principal.subject);
-  sessionMetrics.acl_ms+=Date.now()-aclStarted;
+  const ss=pr15WorkbookHandles_(SpreadsheetApp.openById(c.spreadsheetId));
+  sessionMetrics.spreadsheet_open_ms=Date.now()-sheetOpenAt;
   JUOG_PR15_WORKBOOK_={id:c.spreadsheetId,ss};
-  const gate=juogSessionGateB2_(ss,c,auth,who,sessionMetrics);
+  const gate=juogSessionGateB2_(ss,c,auth,sessionMetrics),who=gate.who;
   const bind=r=>{
    outcome=r.ok===true?'OK':(['AUTH_EXPIRED','AUTH_INVALID','SESSION_INVALID','SESSION_REVOKED','ACL_DENIED',
     'ACL_CHANGED','LOCK_TIMEOUT','SAVE_PENDING','VERSION_CONFLICT','SUBMISSION_ID_CONFLICT',
@@ -250,7 +250,7 @@ function juogPr15Entry_(envelope,c){
    if(q.reporter_email!=='fictional@example.invalid')throw Error('FICTIONAL_CONTACT_REQUIRED');
   }
   const journal=pr15Journal_(ss,JUOG_PR15_GUARD_,sessionMetrics,gate.deadline),journalStarted=Date.now();
-  const historySnapshot=canonicalRetry&&staged?journal.snapshot():null;
+  const historySnapshot=staged?journal.snapshot():null;
   const history=journal.read(historySnapshot);
   sessionMetrics.operation_read_ms=Date.now()-journalStarted;
   const sourceKey=[q.registration_id,'perioperative_30d','30d'].join('|');
@@ -279,7 +279,7 @@ function juogPr15Entry_(envelope,c){
    // version baseline below. Reuse only this locked request's fresh snapshot.
    // Authorization guards and postwrite readbacks remain live and uncached.
    if(a==='recovery_retry')lockedCrfRows=new Map();
-   recoveryRecords=pr15Records_(ss,q.registration_id,measure,lockedCrfRows);
+   recoveryRecords=pr15Records_(ss,q.registration_id,measure,lockedCrfRows,a==='recovery_status'?q:undefined);
    const recovery=measure('crf_recovery_reconcile_ms',()=>pr15Recovery_(ss,journal,who,q,{history,records:recoveryRecords,lockedRows:lockedCrfRows}));
    if(a==='recovery_status')return respond({ok:true,recovery});
    const selected=recovery.operations.filter(x=>x.uuid===p.submission_id);
@@ -296,7 +296,8 @@ function juogPr15Entry_(envelope,c){
    q=JSON.parse(JSON.stringify(canonical));p={payload:q,expected_record_version:original[0].expected,staged_save:staged};a='save_crf';
    gate.deadline('canonical_owner_binding');
   }
-  const records=recoveryRecords||pr15Records_(ss,q.registration_id,measure);
+  const records=recoveryRecords||(a==='validate'||a==='read_crf'||a==='save_crf'?
+   pr15Records_(ss,q.registration_id,measure,undefined,a==='read_crf'?q:undefined):null);
   if(a==='validate'){
    const versions={...records.versions};
    for(const [key,current] of Object.entries(versions)){
@@ -316,6 +317,19 @@ function juogPr15Entry_(envelope,c){
    const key=[q.registration_id,q.crf_type,q.visit].join('|');
    if(pr15HasPending_(history,key))throw Error('PENDING_OPERATION');
    return respond({ok:true,record_key:key,record_version:records.versions[key],records:records.rows.filter(r=>r.record_key===key)});
+  }
+  if(a==='delete_draft'&&('committed_submission_id' in q||'committed_version' in q)){
+   if(!pr15Pair_(q,false)||Object.keys(q).some(k=>!['registration_id','facility_code','crf_type','visit','committed_submission_id','committed_version'].includes(k))||
+    q.facility_code!=='TEST01'||typeof q.committed_submission_id!=='string'||!q.committed_submission_id||
+    !Number.isInteger(q.committed_version)||q.committed_version<1)throw Error('REQUEST_INVALID');
+   const snapshot=pr15Records_(ss,q.registration_id,measure,undefined,q);
+   const verified=pr15Recovery_(ss,journal,who,q,{history,records:snapshot});
+   const matched=verified.operations.filter(e=>e.uuid===q.committed_submission_id&&e.state==='SAVED'&&e.audit_verified===true&&e.version===q.committed_version);
+   const currentVersion=snapshot.versions[verified.record_key];
+   if(verified.state!=='SAVED'||matched.length!==1||currentVersion!==q.committed_version)throw Error('RECOVERY_RECONCILIATION_REQUIRED');
+   const scope={registration_id:q.registration_id,facility_code:q.facility_code,crf_type:q.crf_type,visit:q.visit};
+   return respond(pr15SectionDraft_(ss,who,scope,a,JUOG_PR15_GUARD_,sessionMetrics,gate.deadline,measure,
+    {submissionId:q.committed_submission_id,committedVersion:q.committed_version,currentVersion}),'draft_response');
   }
   if(a!=='save_crf'){
    if(!pr15Pair_(q,true))throw Error('VISIT_INVALID');
@@ -369,7 +383,7 @@ function juogPr15Entry_(envelope,c){
    if(q.submission_kind==='初回報告'&&p.expected_record_version!==0||q.submission_kind==='訂正報告'&&(p.expected_record_version===0||!String(q.correction_reason||'').trim()))throw Error('VERSION_KIND_INVALID');
    const validation=validateCrfHardStops_(q,subject);if(!validation.ok)return respond(validation);
    const linkage=validateDay90SourceLink_(q);if(!linkage.ok)return respond(linkage);
-   journal.append({kind:'INTENT',uuid,key,digest,payload:JSON.parse(JSON.stringify(q)),actor:who.id,facility:'TEST01',expected:p.expected_record_version,at:new Date().toISOString()});
+   journal.append({kind:'INTENT',uuid,key,digest,payload:JSON.parse(JSON.stringify(q)),actor:who.id,facility:'TEST01',expected:p.expected_record_version,at:new Date().toISOString()},historySnapshot);
    // No success receipt until body, audit and COMMIT are independently verified.
    // A fresh signed request must resume the server-held canonical UUID.
    // journal.append just read back the committed bytes and ran the same
@@ -379,12 +393,19 @@ function juogPr15Entry_(envelope,c){
   gate.guard('before_crf_processing');
   // Canonical retries already read all three CRF sheets in this same lock.
   // No CRF mutation intervenes. Keep write guards and readbacks live.
-  const result=saveCrf_UnderLock_({payload:q},measure,lockedCrfRows,subject);
+  // Leave margin for the next mutation's guard, audit I/O and verification.
+  // This is a scheduling threshold only. Every deadline check still applies.
+  const remaining=()=>Math.min(auth.expires,auth.session.deadline)*1000-Date.now();
+  const result=saveCrf_UnderLock_({payload:q},measure,lockedCrfRows,subject,
+   staged&&!commits.length?()=>remaining()<6000:undefined);
+  if(staged&&result.error==='STAGED_BODY_WRITTEN')return respond(pending('body_recorded'),'body_response');
+  if(staged&&result.error==='STAGED_AUDIT_WRITTEN')return respond(pending('body_audit_recorded'),'body_audit_response');
   if(!result.ok)return respond(result);
   if(result.record_version!==p.expected_record_version+1||result.audit_verified!==true)throw Error('RECEIPT_MISMATCH');
   if(staged&&!commits.length&&!records.rows.some(r=>r.submission_id===uuid))
    return respond(pending('body_audit_recorded'),'body_audit_response');
-  const receipt=canonicalRetry?Object.assign({},result,{canonical_intent_digest:digest}):result;
+  const receipt=Object.assign({},result,canonicalRetry?{canonical_intent_digest:digest}:{},
+   staged?{section_draft_cleanup_supported:true}:{});
   if(commits.length)return respond(receipt,'existing_commit_response');
   // A staged canonical retry cannot append an INTENT. Reuse the operation
   // baseline acquired under this same writer lock when only COMMIT remains.

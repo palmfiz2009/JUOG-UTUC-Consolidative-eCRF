@@ -616,15 +616,16 @@ def get_crf_draft(registration_id: str, crf_type: str, visit: str, reporter_emai
     )
 
 
-def delete_crf_draft(registration_id: str, crf_type: str, visit: str, timeout: int = 30):
+def delete_crf_draft(registration_id: str, crf_type: str, visit: str, timeout: int = 30, *,
+                     committed_submission_id: str | None = None, committed_version: int | None = None):
     """Delete a draft after the corresponding CRF has been formally submitted."""
+    scope = {"registration_id": (registration_id or "").strip().upper(), "crf_type": crf_type, "visit": visit}
+    if committed_submission_id is not None or committed_version is not None:
+        scope.update(facility_code="TEST01", committed_submission_id=committed_submission_id,
+                     committed_version=committed_version)
     return registry_call(
         "delete_draft",
-        {
-            "registration_id": (registration_id or "").strip().upper(),
-            "crf_type": crf_type,
-            "visit": visit,
-        },
+        scope,
         timeout=timeout,
     )
 

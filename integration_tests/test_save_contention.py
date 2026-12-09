@@ -172,6 +172,13 @@ class SaveContentionTests(unittest.TestCase):
                          ['save_crf','recovery_retry','recovery_retry'])
         self.assertTrue(all(c.args[3]['submission_id']==self.body['submission_id']
                             for c in transport.call_args_list[1:]))
+        with patch.object(adapter, '_request', side_effect=[pending('intent_recorded'),
+            pending('body_recorded'), pending('body_audit_recorded'), receipt]) as transport:
+            split_result = adapter.call(self.st, 'save_crf', {'payload': self.body})
+        self.assertEqual(split_result['save_completion_path'], 'staged_continuation')
+        self.assertEqual([c.args[0] for c in transport.call_args_list], ['save_crf'] + ['recovery_retry'] * 3)
+        self.assertTrue(all(c.args[3]['submission_id'] == self.body['submission_id']
+                            for c in transport.call_args_list[1:]))
         bad = pending('intent_recorded')
         bad['staged_continuation']['digest']='different'
         with patch('isolated_recovery_ui._valid_recovery', return_value=False), patch.object(

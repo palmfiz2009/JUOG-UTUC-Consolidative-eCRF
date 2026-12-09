@@ -86,6 +86,23 @@ class IsolatedSaveHelperTests(unittest.TestCase):
         self.assertFalse(self.mail_calls)
         self.assertEqual(len(self.calls), 1)
 
+    def test_section_cleanup_binds_commit_and_distinguishes_bad_cleanup_receipt(self):
+        import juog_common
+
+        payload = self.payload()
+        cleanup = {"ok": True, "audit_verified": True, "deleted": True, "record_version": 1,
+                   "record_key": payload["record_key"], "submission_id": payload["submission_id"]}
+        for received_uuid, failed in ((payload["submission_id"], False), ("different-uuid", True)):
+            self.st.session_state.clear()
+            self.responses = [self.receipt(payload, section_draft_cleanup_supported=True)]
+            with patch.object(juog_common, "delete_crf_draft",
+                              return_value={**cleanup, "submission_id": received_uuid}) as delete:
+                self.assertTrue(self.helper.submit_crf_with_feedback(page="peri", registration_id="JUOG-901",
+                                                                     payload=payload, current_visit="30d"))
+                delete.assert_called_once_with("JUOG-901", "perioperative_30d", "30d",
+                                               committed_submission_id=payload["submission_id"], committed_version=1)
+            self.assertIs(self.st.session_state["peri_sent_draft_delete_failed"], failed)
+
     def test_uncertain_result_reuses_frozen_uuid_and_payload(self):
         payload = self.payload()
         self.responses = [{"ok": False, "error": "RESULT_UNCONFIRMED"}, self.receipt(payload, record_version=2)]
