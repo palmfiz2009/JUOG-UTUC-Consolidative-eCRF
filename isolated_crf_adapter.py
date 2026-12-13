@@ -57,13 +57,21 @@ def context(st):
     secret = dict(st.secrets['isolated_crf'])
     if any(secret.get(k)!=c[k] for k in ('url','generation','script_id','spreadsheet_id')):
         raise PermissionError('CONFIG_BINDING_MISMATCH')
+    ttl = c.get('formal_save_assertion_ttl_seconds', 15)
+    configured_ttl = secret.get('formal_save_assertion_ttl_seconds', 15)
+    approval = c.get('formal_save_assertion_approval_ref')
+    if (type(ttl) is not int or ttl not in (15, 60) or type(configured_ttl) is not int or configured_ttl != ttl
+            or ttl == 60 and (not isinstance(approval, str) or not approval.strip()
+                              or secret.get('formal_save_assertion_approval_ref') != approval)):
+        raise PermissionError('CONFIG_BINDING_MISMATCH')
     if st.secrets['registry']['expected_spreadsheet_id'] != SHEET:
         raise PermissionError('CONFIG_BINDING_MISMATCH')
     bridge = dict(oidc_issuer='https://accounts.google.com',oidc_client_id=client,
         signing_key=secret['signing_key'],bridge_issuer='JUOG_PR15_FIXTURE',audience='JUOG_PR15_GAS',
         session_policy='isolated_gas_session_b2',session_environment='JUOG_AUTH04_ISOLATED_TEST01',
         session_store_generation=c['generation'],session_b_safety_review_approved=True,
-        session_b_limited_execution_approved=True)
+        session_b_limited_execution_approved=True,formal_save_assertion_ttl_seconds=ttl,
+        formal_save_assertion_approval_ref=approval)
     return SimpleNamespace(user=st.user,secrets={'juog_identity_bridge':bridge}), c
 
 def actor_key(st):

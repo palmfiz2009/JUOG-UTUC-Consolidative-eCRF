@@ -176,7 +176,7 @@ function juogPr15Entry_(envelope,c){
   !c.sessionStoreGeneration||c.sessionStoreGeneration==='d72bcf33-423d-4c4d-862d-2e2d69bc3edf'||
   ['qaRef','piRef','singleWriterRef','backupRef','b2PolicyRef'].some(k=>typeof c[k]!=='string'||!c[k].trim())||
   PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID')!==PR15_SHEET_)return {ok:false,error:'INTEGRATION_NOT_APPROVED'};
- // Do not queue a 15-second assertion behind a 30-second writer wait.
+ // Keep the writer wait short even when a formal-save assertion has an approved extended budget.
  // Busy requests return without touching storage; retry requires a fresh signature.
  const assertion=envelope&&envelope.identity_assertion;
  const trace=typeof assertion==='string'&&assertion.length<=8192?pr15Hash_(assertion).slice(0,24):null;

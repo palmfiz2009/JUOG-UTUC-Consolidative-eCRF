@@ -19,7 +19,15 @@ function juogV3DecodeBridge_(envelope,config) {
   if(!request||typeof request!=='object'||Array.isArray(request)||Object.keys(request).some(k=>!['action','payload'].includes(k))||typeof request.action!=='string')throw Error('REQUEST_INVALID');
   let session=null;
   if(config.sessionPolicy==='isolated_gas_session_b2'){
-    if(c.v!==2||!c.session||c.session.generation!==config.sessionStoreGeneration||c.exp-c.iat>15||c.iat>now||!c.session||!/^[a-f0-9]{64}$/.test(c.session.sid)||!/^[a-f0-9]{32}$/.test(c.session.jti)||!Number.isInteger(c.session.token_iat)||!Number.isInteger(c.session.deadline)||c.session.token_iat>now||c.session.token_iat<0||c.session.deadline>c.session.token_iat+3600||c.session.deadline<=now||c.exp>c.session.deadline)throw Error('SESSION_INVALID');
+    const payload=request.payload;
+    const formal=request.action==='save_crf'||request.action==='recovery_retry'||
+      (request.action==='delete_draft'&&payload&&typeof payload==='object'&&
+       Object.hasOwn(payload,'committed_submission_id')&&Object.hasOwn(payload,'committed_version'));
+    const extended=formal&&config.stage===PR15_STAGE_&&config.scriptId===PR15_SCRIPT_&&config.spreadsheetId===PR15_SHEET_&&
+      config.formalSaveAssertionTtlSeconds===60&&typeof config.formalSaveAssertionApprovalRef==='string'&&
+      config.formalSaveAssertionApprovalRef.trim();
+    const maxTtl=extended?60:15;
+    if(c.v!==2||!c.session||c.session.generation!==config.sessionStoreGeneration||c.exp-c.iat>maxTtl||c.iat>now||!/^[a-f0-9]{64}$/.test(c.session.sid)||!/^[a-f0-9]{32}$/.test(c.session.jti)||!Number.isInteger(c.session.token_iat)||!Number.isInteger(c.session.deadline)||c.session.token_iat>now||c.session.token_iat<0||c.session.deadline>c.session.token_iat+3600||c.session.deadline<=now||c.exp>c.session.deadline)throw Error('SESSION_INVALID');
     session=c.session;
   }else if(c.v!==1)throw Error('AUTH_INVALID');
   return {request,principal:{issuer:c.oidc_issuer,subject:c.sub},expires:c.exp,version:c.v,session};
