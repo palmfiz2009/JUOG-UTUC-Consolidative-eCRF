@@ -5,6 +5,7 @@ a server-held intent; no new UUID or payload is resent. No legacy token fallback
 deployment, secret defaults or network at import. Business API replies are checked
 against the pinned workbook and authenticated principal on every request.
 """
+import base64
 import copy
 import hashlib
 import json
@@ -79,6 +80,24 @@ def actor_key(st):
     native,c = context(st)
     signed_request(native,'ui_context',{})  # validate expiry/claims even before UI state access
     return hashlib.sha256(json.dumps([st.user.get('iss'),st.user.get('sub'),c['generation']]).encode()).hexdigest()
+
+
+def _log_formal_assertion_probe(native, config):
+    """Measure the issued lifetime without sending a save request or recording claims."""
+    try:
+        envelope = signed_request(native, 'save_crf', {})
+        encoded = envelope['identity_assertion'].split('.', 1)[0]
+        claims = json.loads(base64.urlsafe_b64decode(encoded + '=' * (-len(encoded) % 4)))
+        print(json.dumps({
+            'event': 'isolated_formal_assertion_probe',
+            'issued_ttl_seconds': claims['exp'] - claims['iat'],
+            'configured_ttl_seconds': config.get('formal_save_assertion_ttl_seconds', 15),
+            'session_limited': claims['exp'] == claims['session']['deadline'],
+        }), flush=True)
+    except Exception:
+        # The diagnostic must not affect application access or saving.
+        pass
+
 
 def _timing(action, phase, started):
     # Fixed route/phase and elapsed time only: no payload, URL, actor or secret.
@@ -556,6 +575,9 @@ def _call_locked(st,action,payload=None,timeout=20,required_actor=None,*,draft_o
                 else:
                     st.session_state.pop('_integration_bound_principal',None)
                 st.session_state.pop('_assertion_recheck_required',None)
+                if not st.session_state.get('_formal_assertion_probe_logged'):
+                    st.session_state['_formal_assertion_probe_logged'] = True
+                    _log_formal_assertion_probe(native, c)
             if action=='validate':
                 versions=r.get('record_versions')
                 if not isinstance(versions,dict) or any(type(v) is not int or v<0 for v in versions.values()):
