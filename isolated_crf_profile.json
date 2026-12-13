@@ -10,5 +10,7 @@
   "pi_ref": "https://github.com/palmfiz2009/JUOG-UTUC-Consolidative-eCRF/pull/15#issuecomment-7135220940",
   "single_writer_ref": "https://github.com/palmfiz2009/JUOG-UTUC-Consolidative-eCRF/pull/15#issuecomment-7135667495",
   "backup_ref": "https://docs.google.com/spreadsheets/d/1T39Xuki4k0ifqMnKBxSJ3ItSnP9ZM5jzM1JD66Nc5y4/edit",
-  "b2_policy_ref": "https://github.com/palmfiz2009/JUOG-UTUC-Consolidative-eCRF/pull/15#issuecomment-7135667495"
+  "b2_policy_ref": "https://github.com/palmfiz2009/JUOG-UTUC-Consolidative-eCRF/pull/15#issuecomment-7135667495",
+  "formal_save_assertion_ttl_seconds": 60,
+  "formal_save_assertion_approval_ref": "TEST01-LINE-20261213-e046bac"
 }
