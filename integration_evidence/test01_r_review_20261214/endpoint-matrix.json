@@ -1,0 +1,143 @@
+{
+  "scope": "OFFLINE_IN_MEMORY_REAL_GAS_SOURCE",
+  "consecutiveRequestsAreBrowserDoubleClick": false,
+  "independentQaDecision": false,
+  "formalPassDelta": 0,
+  "visits": [
+    {
+      "visit": "30d",
+      "identicalReplays": 2,
+      "unchangedVersion": 1,
+      "alteredError": "SUBMISSION_ID_CONFLICT",
+      "repeatedSignatureError": "ASSERTION_REPLAY",
+      "unchangedSheets": [
+        "CRF_30d",
+        "CRF_90d",
+        "CRF_Followup",
+        "CRFSubmissionAudit",
+        "R1_Operations"
+      ],
+      "outboundCalls": 0
+    },
+    {
+      "visit": "90d",
+      "identicalReplays": 2,
+      "unchangedVersion": 1,
+      "alteredError": "SUBMISSION_ID_CONFLICT",
+      "repeatedSignatureError": "ASSERTION_REPLAY",
+      "unchangedSheets": [
+        "CRF_30d",
+        "CRF_90d",
+        "CRF_Followup",
+        "CRFSubmissionAudit",
+        "R1_Operations"
+      ],
+      "outboundCalls": 0
+    },
+    {
+      "visit": "6m",
+      "identicalReplays": 2,
+      "unchangedVersion": 1,
+      "alteredError": "SUBMISSION_ID_CONFLICT",
+      "repeatedSignatureError": "ASSERTION_REPLAY",
+      "unchangedSheets": [
+        "CRF_30d",
+        "CRF_90d",
+        "CRF_Followup",
+        "CRFSubmissionAudit",
+        "R1_Operations"
+      ],
+      "outboundCalls": 0
+    },
+    {
+      "visit": "9m",
+      "identicalReplays": 2,
+      "unchangedVersion": 1,
+      "alteredError": "SUBMISSION_ID_CONFLICT",
+      "repeatedSignatureError": "ASSERTION_REPLAY",
+      "unchangedSheets": [
+        "CRF_30d",
+        "CRF_90d",
+        "CRF_Followup",
+        "CRFSubmissionAudit",
+        "R1_Operations"
+      ],
+      "outboundCalls": 0
+    },
+    {
+      "visit": "12m",
+      "identicalReplays": 2,
+      "unchangedVersion": 1,
+      "alteredError": "SUBMISSION_ID_CONFLICT",
+      "repeatedSignatureError": "ASSERTION_REPLAY",
+      "unchangedSheets": [
+        "CRF_30d",
+        "CRF_90d",
+        "CRF_Followup",
+        "CRFSubmissionAudit",
+        "R1_Operations"
+      ],
+      "outboundCalls": 0
+    },
+    {
+      "visit": "15m",
+      "identicalReplays": 2,
+      "unchangedVersion": 1,
+      "alteredError": "SUBMISSION_ID_CONFLICT",
+      "repeatedSignatureError": "ASSERTION_REPLAY",
+      "unchangedSheets": [
+        "CRF_30d",
+        "CRF_90d",
+        "CRF_Followup",
+        "CRFSubmissionAudit",
+        "R1_Operations"
+      ],
+      "outboundCalls": 0
+    },
+    {
+      "visit": "18m",
+      "identicalReplays": 2,
+      "unchangedVersion": 1,
+      "alteredError": "SUBMISSION_ID_CONFLICT",
+      "repeatedSignatureError": "ASSERTION_REPLAY",
+      "unchangedSheets": [
+        "CRF_30d",
+        "CRF_90d",
+        "CRF_Followup",
+        "CRFSubmissionAudit",
+        "R1_Operations"
+      ],
+      "outboundCalls": 0
+    },
+    {
+      "visit": "21m",
+      "identicalReplays": 2,
+      "unchangedVersion": 1,
+      "alteredError": "SUBMISSION_ID_CONFLICT",
+      "repeatedSignatureError": "ASSERTION_REPLAY",
+      "unchangedSheets": [
+        "CRF_30d",
+        "CRF_90d",
+        "CRF_Followup",
+        "CRFSubmissionAudit",
+        "R1_Operations"
+      ],
+      "outboundCalls": 0
+    },
+    {
+      "visit": "24m",
+      "identicalReplays": 2,
+      "unchangedVersion": 1,
+      "alteredError": "SUBMISSION_ID_CONFLICT",
+      "repeatedSignatureError": "ASSERTION_REPLAY",
+      "unchangedSheets": [
+        "CRF_30d",
+        "CRF_90d",
+        "CRF_Followup",
+        "CRFSubmissionAudit",
+        "R1_Operations"
+      ],
+      "outboundCalls": 0
+    }
+  ]
+}
