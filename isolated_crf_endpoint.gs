@@ -5,8 +5,8 @@ let JUOG_PR15_GUARD_ = null;
 // A handle only, never cached cell values or authorization decisions. Lifetime is
 // one locked request; getSpreadsheet_ still checks the configured workbook ID.
 let JUOG_PR15_WORKBOOK_ = null;
-const PR15_SCRIPT_='1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR';
-const PR15_SHEET_='1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs';
+const PR15_SCRIPT_='1Gi_b9KUEwdMVDlVsWUIungXqGG1ZpGKXEMKgjtdfZLb3aZU2vI5ZIp0X';
+const PR15_SHEET_='1fiCtoIUZAeC-qQTFzpf-lVYVsBtctMZow4bjC2Ru3co';
 const PR15_STAGE_='PR15_ISOLATED_CRFS';
 function pr15Hash_(s){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,s,Utilities.Charset.UTF_8).map(b=>('0'+((b+256)%256).toString(16)).slice(-2)).join('');}
 // Script Properties are outside the sheet's edit boundary. This only replaces
