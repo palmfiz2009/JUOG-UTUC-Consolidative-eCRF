@@ -63,3 +63,19 @@ def render(st):
         st.json(_measure())
     except Exception:
         st.error("通知境界計測が安全条件を満たしません。結果は未確定です。")
+
+
+_startup_measured = False
+
+
+def log_once():
+    global _startup_measured
+    if _startup_measured:
+        return
+    _startup_measured = True
+    import json
+    try:
+        data = _measure()
+    except Exception:
+        data = {"environment": "TEST01", "status": "NOT_CONFIRMED"}
+    print("TEST01_MAIL_BOUNDARY " + json.dumps(data, sort_keys=True), flush=True)
