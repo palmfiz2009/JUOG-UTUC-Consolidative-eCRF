@@ -1,0 +1,137 @@
+{
+  "dateJst": "2026-12-14",
+  "environment": "TEST01",
+  "scope": "過去の隔離Edge二重クリック操作を現行Version 27で再利用できる範囲の確認",
+  "historicalReference": "b6fea6af37fe8591d178114584b939a93fe11e90",
+  "historicalReferenceEvidence": "integration_evidence/live_ui_expiry_20261205/evidence.json",
+  "historicalPinQualification": "同時期に観測された隔離配備参照。各操作時刻に配備SHAを直接取得した記録ではない。",
+  "currentReference": "8ecb6f1fef3dadd7dee7b24013c9483b99d71e37",
+  "currentReplayEvidence": "integration_evidence/test01_r_live_20261214.json",
+  "fileComparison": [
+    {
+      "file": "02_perioperative_30d_crf.py",
+      "historicalBlob": "4753c594edb7d81c005f0f6550d15dfdcd28ac0a",
+      "version27Blob": "4753c594edb7d81c005f0f6550d15dfdcd28ac0a",
+      "identical": true
+    },
+    {
+      "file": "03_day90_crf.py",
+      "historicalBlob": "10c193f232670ef83db15fccfc10511b54b2f47b",
+      "version27Blob": "10c193f232670ef83db15fccfc10511b54b2f47b",
+      "identical": true
+    },
+    {
+      "file": "04_followup_crf.py",
+      "historicalBlob": "452291ed97eeff17a260fd0369434345b8610783",
+      "version27Blob": "452291ed97eeff17a260fd0369434345b8610783",
+      "identical": true
+    },
+    {
+      "file": "juog_crf_save_ui.py",
+      "historicalBlob": "c6388ec69b615e32c627d7d8492cd0376cf96a82",
+      "version27Blob": "efb253404982ea9f32f610319b2c97e73c180937",
+      "identical": false
+    },
+    {
+      "file": "isolated_crf_adapter.py",
+      "historicalBlob": "1c90d0b3589aca6d0434f298a3b46edf38884349",
+      "version27Blob": "cd7de8782f2c0e1e242684dcc8cc0f7b5d900f8f",
+      "identical": false
+    },
+    {
+      "file": "isolated_crf_endpoint.gs",
+      "historicalBlob": "e8e9167d47c811bad70520ca47dc64d87e6f4d2d",
+      "version27Blob": "a7e5881b34ffc0c8f29a34e61fbb55768ef9f444",
+      "identical": false
+    }
+  ],
+  "identicalSharedSendGuardThroughNotificationDisabledUi": true,
+  "preservedBehavior": [
+    "送信中のボタン無効化",
+    "申請UUID・payloadの固定",
+    "本人・保存応答の照合",
+    "通知停止表示"
+  ],
+  "differencesRequiringScopeDecision": [
+    "Python通信とGAS段階保存・再照合",
+    "下書き整理と保存成功後の表示"
+  ],
+  "browserDoubleClickRecords": [
+    {
+      "file": "edge-30d-version7-to-8-formal-save.json",
+      "sha256": "a911638a60fa4c9af34b708464b965734dc67aa035bcb1c02e804de1fc79fbeb",
+      "visit": "30d",
+      "date": "2026-12-05T13:03:13.471Z",
+      "gesture": true,
+      "status": "Historical isolated browser measurement",
+      "gestureEvidenceField": "browser.initialSubmitGesture"
+    },
+    {
+      "file": "edge-90-day-version4-to-5-formal-save.json",
+      "sha256": "74d77bbd4010ada343956b288e3c48ff1f47fe94b59ebfd2cb4ee234d1c4e4ed",
+      "visit": "90d",
+      "date": "2026-12-05T13:48:35.704Z",
+      "gesture": true,
+      "status": "Historical isolated browser measurement"
+    },
+    {
+      "file": "edge-six-month-version6-to-7-formal-save.json",
+      "sha256": "1229c1bd9cc9270872607514ae2a4a84177f50e4c9993d299a21039592e5d1fa",
+      "visit": "6m",
+      "date": "2026-12-05T13:35:03.491Z",
+      "gesture": true,
+      "status": "Historical isolated browser measurement"
+    },
+    {
+      "file": "edge-nine-month-version6-to-7-formal-save.json",
+      "sha256": "4620205e8d34bcf90c2349ff0ead56e0e099bcad9f60eb1c1cad930fd9415215",
+      "visit": "9m",
+      "date": "2026-12-05T14:04:03.723Z",
+      "gesture": true,
+      "status": "Historical isolated browser measurement"
+    },
+    {
+      "file": "edge-twelve-month-version3-to-4-formal-save.json",
+      "sha256": "e2f863f1b3e7846d2844155f38f94dfebbc903abf544877fdbbd8e857db178d4",
+      "visit": "12m",
+      "date": "2026-12-05T14:20:25.067Z",
+      "gesture": true,
+      "status": "Historical isolated browser measurement"
+    },
+    {
+      "file": "edge-fifteen-month-version3-to-4-formal-save.json",
+      "sha256": "2aad54600b99c8b6cedab6432a003e97dc932a9183daedb707749b553281219d",
+      "visit": "15m",
+      "date": "2026-12-05T14:43:04.569Z",
+      "gesture": true,
+      "status": "Historical isolated browser measurement"
+    },
+    {
+      "file": "edge-eighteen-month-version4-to-5-formal-save.json",
+      "sha256": "ceef46624fb0f910e2631170cea1d5be9424082c6fbf7f102b8e4dcd68686ffa",
+      "visit": "18m",
+      "date": "2026-12-05T23:30:30.358Z",
+      "gesture": true,
+      "status": "Historical isolated browser measurement"
+    },
+    {
+      "file": "edge-twenty-one-month-version3-to-4-formal-save.json",
+      "sha256": "908a7be2bd2c6a7d352cd6ad03a7633c63b20fadca65bf93758184fad21ddfdf",
+      "visit": "21m",
+      "date": "2026-12-05T15:12:19.086Z",
+      "gesture": true,
+      "status": "Historical isolated browser measurement"
+    },
+    {
+      "file": "edge-twenty-four-month-version4-to-5-formal-save.json",
+      "sha256": "16cb4694f611e5845975cb61c3b966bb5206d0d19a79c925f9e37a4aa82999f2",
+      "visit": "24m",
+      "date": "2026-12-05T15:28:48.875Z",
+      "gesture": true,
+      "status": "Historical isolated browser measurement"
+    }
+  ],
+  "request": "過去の実ブラウザ操作を画面側の二重クリック証拠として9時点に再利用できるか。現行GAS側のUUID・Version・正式監査は別の実機証拠で判定。",
+  "outcome": "INDEPENDENT_QA_PENDING",
+  "passDelta": 0
+}
