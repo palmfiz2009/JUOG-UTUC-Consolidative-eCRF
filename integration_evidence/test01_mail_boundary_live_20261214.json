@@ -1,0 +1,40 @@
+{
+  "dateJst": "2026-12-14",
+  "environment": "TEST01",
+  "gasVersion": 27,
+  "previousNineVisitReplay": "integration_evidence/test01_r_live_20261214.json",
+  "browserDoubleClickEquivalence": "integration_evidence/test01_double_click_reuse_20261214.json",
+  "temporaryMeasurementAppCommit": "37026ff54bcc0d817ceb44d31a21cd9a0cd5748c",
+  "notificationRoute": {
+    "entry": "juog_common.send_email → juog_common._smtp_send",
+    "transport": "smtplib.SMTP_SSL → send_message",
+    "gate": "UAT_EMAIL_DISABLED before credentials, SMTP negotiation or send",
+    "alternateNotificationApi": "No mail provider call in scoped isolated CRF endpoint or adapter; GAS HTTP is CRF transport."
+  },
+  "actualIsolatedServer": {
+    "source": "authenticated TEST01 UI, displayed Streamlit result from deployed Python notification gate",
+    "notificationPauseBannerVisible": true,
+    "gate": "UAT_EMAIL_DISABLED",
+    "blockedPositiveControls": {
+      "smtplib.connect": 1,
+      "smtplib.send": 0,
+      "urllib.Request": 1,
+      "socket.getaddrinfo": 0,
+      "socket.connect": 1
+    },
+    "notificationOutboundCalls": {
+      "smtplib.connect": 0,
+      "smtplib.send": 0,
+      "urllib.Request": 0,
+      "socket.getaddrinfo": 0,
+      "socket.connect": 0
+    },
+    "clinicalWritesExecuted": false
+  },
+  "limitations": "過去の9時点の通信を再実行せず、同じ隔離アプリで共通通知ゲートを計測した。9時点バッチ当時の送信件数を遡及して集計する証拠ではない。MAIL-01および9項目への適用は独立QAで判定。",
+  "formal": {
+    "PASS": 45,
+    "BLOCKED": 29
+  },
+  "qa": "PENDING"
+}
