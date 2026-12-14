@@ -19,8 +19,8 @@ from types import SimpleNamespace
 from uat_b2_auth_bridge import signed_request
 from uat_identity_proposal import identity_proposal
 
-SCRIPT = '1_oVuL1i6Kmyu5egp-iDHIku-nN5JxoQ1ySPSluAsNc2gCFXGvBSJGDAR'
-SHEET = '1XaLdVGN39skmXVhiyPN-uOb9B8zjo3rmbNgYZCndJRs'
+SCRIPT = '16j_wg3HiAmI3JM0KYJ4W7qrHvMFqkp1D-uKpBQ0iYkKx-2cQoKzBmMmu'
+SHEET = '1CArW_zXtk83HwonQt1V77v1YZi-832dP_eoyWLDLtCY'
 STAGE = 'PR15_ISOLATED_CRFS'
 ROUTES = {'ui_context','session_revoke','backend_info','validate','get_crf_linkage',
           'save_crf','save_draft','get_draft','delete_draft','read_crf','request_status','recovery_status','recovery_retry','get_sections','save_section'}
