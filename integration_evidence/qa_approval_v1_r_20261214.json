@@ -1,0 +1,93 @@
+{
+  "id": "TEST01-INDEPENDENT-QA-20261214-V1-R",
+  "recordedJstDate": "2026-12-14",
+  "reviewer": "中本喬大",
+  "environment": "TEST01",
+  "gasVersion": 27,
+  "source": {
+    "type": "研究責任者が提出した受信メール返信の画面と、同責任者による依頼範囲の明示",
+    "replyExcerpt": "確認し、問題御座いませんでした。",
+    "displayedReplyTime": "17:37",
+    "replyDateVisible": false,
+    "attachmentSha256": "b5ba4437d4171fca9d553b791629405dc7378e1df7628b1a564e1bd2973f2a4b",
+    "scopeVerification": "吉田研究責任者が同返信の対象として示した4項目と配備候補を、GitHubの各依頼・実測記録・コミットと照合。元メールの件名・引用スレッド・ヘッダーは今回の添付外。メールの対応関係は研究責任者の申告を出所とする。"
+  },
+  "outcomeApprovals": [
+    {
+      "id": "30d-V1",
+      "requestUrl": "https://github.com/palmfiz2009/JUOG-UTUC-Consolidative-eCRF/pull/15#issuecomment-7674666974",
+      "syntheticCase": "JUOG-905",
+      "sheet": "CRF_30d",
+      "crfRow": 25,
+      "operations": [
+        148,
+        149
+      ],
+      "auditRow": 75,
+      "draftAuditRow": 895,
+      "outcome": "PASS",
+      "evidence": "Version 1、同一キー・UUIDの正式監査とINTENT/COMMIT、下書き整理応答と削除監査"
+    },
+    {
+      "id": "90d-V1",
+      "requestUrl": "https://github.com/palmfiz2009/JUOG-UTUC-Consolidative-eCRF/pull/15#issuecomment-7674051621",
+      "syntheticCase": "JUOG-904",
+      "sheet": "CRF_90d",
+      "crfRow": 8,
+      "operations": [
+        140,
+        141
+      ],
+      "auditRow": 71,
+      "draftAuditRow": 867,
+      "outcome": "PASS",
+      "evidence": "Version 1、同一キー・UUIDの正式監査とINTENT/COMMIT、下書き整理応答と削除監査"
+    },
+    {
+      "id": "6m-V1",
+      "requestUrl": "https://github.com/palmfiz2009/JUOG-UTUC-Consolidative-eCRF/pull/15#issuecomment-7674444394",
+      "syntheticCase": "JUOG-903",
+      "sheet": "CRF_Followup",
+      "crfRow": 44,
+      "operations": [
+        146,
+        147
+      ],
+      "auditRow": 74,
+      "draftAuditRow": 890,
+      "outcome": "PASS",
+      "evidence": "Version 1、同一キー・UUIDの正式監査とINTENT/COMMIT、下書き整理応答と削除監査"
+    },
+    {
+      "id": "9m-V1",
+      "requestUrl": "https://github.com/palmfiz2009/JUOG-UTUC-Consolidative-eCRF/pull/15#issuecomment-7674256242",
+      "syntheticCase": "JUOG-904",
+      "sheet": "CRF_Followup",
+      "crfRow": 43,
+      "operations": [
+        144,
+        145
+      ],
+      "auditRow": 73,
+      "draftAuditRow": 882,
+      "outcome": "PASS",
+      "evidence": "Version 1、同一キー・UUIDの正式監査とINTENT/COMMIT、下書き整理応答と削除監査"
+    }
+  ],
+  "preDeploymentApproval": {
+    "pullRequest": "https://github.com/palmfiz2009/JUOG-UTUC-Consolidative-eCRF/pull/24",
+    "commit": "edb521f597ad63331ced63ad2aefcc161b56a0d3",
+    "scope": "隔離TEST01向け再送試験候補の配備前確認",
+    "liveOutcomeAdjudication": "PENDING"
+  },
+  "formalTotals": {
+    "before": {
+      "PASS": 41,
+      "BLOCKED": 33
+    },
+    "after": {
+      "PASS": 45,
+      "BLOCKED": 29
+    }
+  }
+}
