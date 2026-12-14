@@ -1,0 +1,216 @@
+{
+  "environment": "TEST01",
+  "gasVersion": 27,
+  "dateJst": "2026-12-14",
+  "fictionalCase": "JUOG-901",
+  "approvedCandidate": "edb521f597ad63331ced63ad2aefcc161b56a0d3",
+  "isolatedRunAppCommit": "756d92cb708ebbd8a9de716bff93cf364a31b30f",
+  "isolatedEntryRemovalCommit": "8ecb6f1fef3dadd7dee7b24013c9483b99d71e37",
+  "actualResults": [
+    {
+      "visit": "30d",
+      "version": 8,
+      "samePayloadReplays": 2,
+      "changedPayload": "SUBMISSION_ID_CONFLICT",
+      "formalReadbackUnchanged": true,
+      "browserDoubleClickVerified": false,
+      "notificationBoundaryVerified": false
+    },
+    {
+      "visit": "90d",
+      "version": 5,
+      "samePayloadReplays": 2,
+      "changedPayload": "SUBMISSION_ID_CONFLICT",
+      "formalReadbackUnchanged": true,
+      "browserDoubleClickVerified": false,
+      "notificationBoundaryVerified": false
+    },
+    {
+      "visit": "6m",
+      "version": 7,
+      "samePayloadReplays": 2,
+      "changedPayload": "SUBMISSION_ID_CONFLICT",
+      "formalReadbackUnchanged": true,
+      "browserDoubleClickVerified": false,
+      "notificationBoundaryVerified": false
+    },
+    {
+      "visit": "9m",
+      "version": 7,
+      "samePayloadReplays": 2,
+      "changedPayload": "SUBMISSION_ID_CONFLICT",
+      "formalReadbackUnchanged": true,
+      "browserDoubleClickVerified": false,
+      "notificationBoundaryVerified": false
+    },
+    {
+      "visit": "12m",
+      "version": 4,
+      "samePayloadReplays": 2,
+      "changedPayload": "SUBMISSION_ID_CONFLICT",
+      "formalReadbackUnchanged": true,
+      "browserDoubleClickVerified": false,
+      "notificationBoundaryVerified": false
+    },
+    {
+      "visit": "15m",
+      "version": 4,
+      "samePayloadReplays": 2,
+      "changedPayload": "SUBMISSION_ID_CONFLICT",
+      "formalReadbackUnchanged": true,
+      "browserDoubleClickVerified": false,
+      "notificationBoundaryVerified": false
+    },
+    {
+      "visit": "18m",
+      "version": 6,
+      "samePayloadReplays": 2,
+      "changedPayload": "SUBMISSION_ID_CONFLICT",
+      "formalReadbackUnchanged": true,
+      "browserDoubleClickVerified": false,
+      "notificationBoundaryVerified": false
+    },
+    {
+      "visit": "21m",
+      "version": 5,
+      "samePayloadReplays": 2,
+      "changedPayload": "SUBMISSION_ID_CONFLICT",
+      "formalReadbackUnchanged": true,
+      "browserDoubleClickVerified": false,
+      "notificationBoundaryVerified": false
+    },
+    {
+      "visit": "24m",
+      "version": 5,
+      "samePayloadReplays": 2,
+      "changedPayload": "SUBMISSION_ID_CONFLICT",
+      "formalReadbackUnchanged": true,
+      "browserDoubleClickVerified": false,
+      "notificationBoundaryVerified": false
+    }
+  ],
+  "independentLiveLedgerComparison": [
+    {
+      "sheet": "CRF_30d",
+      "range": "A1:FN40",
+      "rowsBefore": 25,
+      "rowsAfter": 25,
+      "exactValuesUnchanged": true
+    },
+    {
+      "sheet": "CRF_90d",
+      "range": "A1:CO30",
+      "rowsBefore": 8,
+      "rowsAfter": 8,
+      "exactValuesUnchanged": true
+    },
+    {
+      "sheet": "CRF_Followup",
+      "range": "A1:DE65",
+      "rowsBefore": 44,
+      "rowsAfter": 44,
+      "exactValuesUnchanged": true
+    },
+    {
+      "sheet": "CRFSubmissionAudit",
+      "range": "A1:Z95",
+      "rowsBefore": 75,
+      "rowsAfter": 75,
+      "exactValuesUnchanged": true
+    },
+    {
+      "sheet": "R1_Operations",
+      "range": "A1:B175",
+      "rowsBefore": 149,
+      "rowsAfter": 149,
+      "exactValuesUnchanged": true
+    },
+    {
+      "sheet": "R1_DraftEvents",
+      "range": "A890:B950",
+      "rowsBefore": 26,
+      "rowsAfter": 26,
+      "exactValuesUnchanged": true
+    }
+  ],
+  "priorRealBrowserDoubleClickEvidence": [
+    {
+      "file": "edge-30d-version7-to-8-formal-save.json",
+      "sha256": "a911638a60fa4c9af34b708464b965734dc67aa035bcb1c02e804de1fc79fbeb",
+      "visit": "30d",
+      "date": "2026-12-05T13:03:13.471Z",
+      "gesture": true,
+      "status": "Historical isolated browser measurement",
+      "gestureEvidenceField": "browser.initialSubmitGesture"
+    },
+    {
+      "file": "edge-90-day-version4-to-5-formal-save.json",
+      "sha256": "74d77bbd4010ada343956b288e3c48ff1f47fe94b59ebfd2cb4ee234d1c4e4ed",
+      "visit": "90d",
+      "date": "2026-12-05T13:48:35.704Z",
+      "gesture": true,
+      "status": "Historical isolated browser measurement"
+    },
+    {
+      "file": "edge-six-month-version6-to-7-formal-save.json",
+      "sha256": "1229c1bd9cc9270872607514ae2a4a84177f50e4c9993d299a21039592e5d1fa",
+      "visit": "6m",
+      "date": "2026-12-05T13:35:03.491Z",
+      "gesture": true,
+      "status": "Historical isolated browser measurement"
+    },
+    {
+      "file": "edge-nine-month-version6-to-7-formal-save.json",
+      "sha256": "4620205e8d34bcf90c2349ff0ead56e0e099bcad9f60eb1c1cad930fd9415215",
+      "visit": "9m",
+      "date": "2026-12-05T14:04:03.723Z",
+      "gesture": true,
+      "status": "Historical isolated browser measurement"
+    },
+    {
+      "file": "edge-twelve-month-version3-to-4-formal-save.json",
+      "sha256": "e2f863f1b3e7846d2844155f38f94dfebbc903abf544877fdbbd8e857db178d4",
+      "visit": "12m",
+      "date": "2026-12-05T14:20:25.067Z",
+      "gesture": true,
+      "status": "Historical isolated browser measurement"
+    },
+    {
+      "file": "edge-fifteen-month-version3-to-4-formal-save.json",
+      "sha256": "2aad54600b99c8b6cedab6432a003e97dc932a9183daedb707749b553281219d",
+      "visit": "15m",
+      "date": "2026-12-05T14:43:04.569Z",
+      "gesture": true,
+      "status": "Historical isolated browser measurement"
+    },
+    {
+      "file": "edge-eighteen-month-version4-to-5-formal-save.json",
+      "sha256": "ceef46624fb0f910e2631170cea1d5be9424082c6fbf7f102b8e4dcd68686ffa",
+      "visit": "18m",
+      "date": "2026-12-05T23:30:30.358Z",
+      "gesture": true,
+      "status": "Historical isolated browser measurement"
+    },
+    {
+      "file": "edge-twenty-one-month-version3-to-4-formal-save.json",
+      "sha256": "908a7be2bd2c6a7d352cd6ad03a7633c63b20fadca65bf93758184fad21ddfdf",
+      "visit": "21m",
+      "date": "2026-12-05T15:12:19.086Z",
+      "gesture": true,
+      "status": "Historical isolated browser measurement"
+    },
+    {
+      "file": "edge-twenty-four-month-version4-to-5-formal-save.json",
+      "sha256": "16cb4694f611e5845975cb61c3b966bb5206d0d19a79c925f9e37a4aa82999f2",
+      "visit": "24m",
+      "date": "2026-12-05T15:28:48.875Z",
+      "gesture": true,
+      "status": "Historical isolated browser measurement"
+    }
+  ],
+  "doubleClickStatus": "全9時点の過去の隔離Edge証拠を特定。今回のバッチでは新規の二重クリックを実施していない。使用範囲の最終判断は独立QA。",
+  "notificationStatus": "TEST01の画面と処理は通知停止。運用者から承認済みの送信カウンターなしと回答。実機SMTP/API境界の送信件数は未観測。",
+  "formalOutcome": "BLOCKED_PENDING_NOTIFICATION_EVIDENCE_AND_INDEPENDENT_QA",
+  "formalPass": 45,
+  "formalBlocked": 29
+}
