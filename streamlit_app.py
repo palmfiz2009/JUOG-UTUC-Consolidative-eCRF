@@ -78,6 +78,9 @@ def run():
         restore_recovery(st.session_state)
     st.session_state.pop('_connection_unconfirmed',None)
     st.caption('TEST01・完全架空データのみ。通知停止。B2はGoogleの直近再認証を保証しません。')
+    if r.get('facilities') == ['TEST01'] and st.button('通知停止の送信境界を計測'):
+        from test01_mail_probe import render as render_mail_boundary
+        render_mail_boundary(st)
     if st.button('保存状態の照合・復旧を開く'):
         if not st.session_state.get('_show_recovery'):
             from isolated_connection_state import preserve_recovery
