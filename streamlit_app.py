@@ -26,6 +26,8 @@ def safe_logout():
 
 def run():
     st.set_page_config(page_title='JUOG 隔離CRF統合候補',layout='wide')
+    from test01_mail_probe import log_once as log_mail_boundary
+    log_mail_boundary()
     st.title('JUOG-UTUC01 隔離CRF')
     if not st.user.is_logged_in:
         st.session_state.pop('_connection_input_backup',None)
