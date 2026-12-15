@@ -1,0 +1,29 @@
+{
+  "receivedJst": "2026-12-16",
+  "source": "研究責任者の本チャットでの報告",
+  "reviewer": "中本喬大",
+  "reportedDecision": "提出済みの全事項を承認",
+  "submittedScopes": [
+    {
+      "refs": [
+        "PR15#7704081838",
+        "PR15#7704167861"
+      ],
+      "scope": "BASELINE・FAULTの配備前確認"
+    },
+    {
+      "refs": [
+        "PR15#7736912009"
+      ],
+      "scope": "同一副本人の順次利用とTEST02試験方法"
+    },
+    {
+      "refs": [
+        "PR15#7738607163"
+      ],
+      "scope": "AUTH-03、PRIV-01、CONC-03の提出済み証拠"
+    }
+  ],
+  "approvalOriginal": "別経路の原本と判定日時は未受領",
+  "acceptanceLimits": "未実測の試験やQA-01最終判定に遡及適用しない。実機結果と判定範囲を項目別に照合する。"
+}
