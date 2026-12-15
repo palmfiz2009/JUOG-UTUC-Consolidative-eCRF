@@ -1,0 +1,26 @@
+{
+  "recordedJst": "2026-12-15",
+  "reviewer": "中本喬大",
+  "method": "研究責任者提供の返信画像と依頼画像2点を照合。返信に個別ID・日時の記載なし。依頼のリンクを承認範囲の根拠とした。",
+  "reply": "ログ確認しておりますが、問題ないと考えます。承認します。",
+  "replySha256": "b3cc4478a9a8c6bdf159de57f202cf37ca4fddc6a75af187e7618ca93954d82d",
+  "requests": [
+    {
+      "sha256": "9e8d989dddae19730cc2fce7aad4e3bcdb3e7916da4d4b3d87a555857c993f09",
+      "refs": [
+        "PR24#7700629142",
+        "PR24#7700468035"
+      ],
+      "scope": "MAIL-01合格、全9時点Rへの共通通知停止ゲート実測適用と過去の二重クリック実測再利用。各再送時の直接計測ではない。",
+      "evidence": [
+        "test01_r_live_20261214.json",
+        "test01_mail_boundary_live_20261214.json"
+      ]
+    },
+    {
+      "sha256": "171a4abc9d765c4ad3fc3ba6a3edd366805e3f2943080d407c020b8154742a73",
+      "scope": "PR #25 a76c6b0a890a2ae27f18cb81bb1010d3484e2352 TEST01配備前のみ"
+    }
+  ],
+  "excluded": "BASELINE・FAULT、配備後の結果、最終QA"
+}
