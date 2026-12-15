@@ -396,6 +396,22 @@ def call(st,action,payload=None,timeout=20,*,draft_operation=None):
         } else 'AUTHENTICATION_REQUIRED'}
     except Exception:
         return {'ok':False,'error':'RESULT_UNCONFIRMED'}
+    delays = (2, 4, 0) if action == 'ui_context' and not payload else (0,)
+    for delay in delays:
+        result = _attempt_call(st, actor, action, payload, timeout, draft_operation)
+        if result is not _GAS_CONNECTION_BUSY:
+            return result
+        if delay:
+            # Release the actor lock before waiting. _call_locked rechecks the
+            # original principal and signs again on each subsequent attempt.
+            time.sleep(delay)
+    return {'ok': False, 'error': 'LOCK_TIMEOUT'}
+
+
+_GAS_CONNECTION_BUSY = object()
+
+
+def _attempt_call(st, actor, action, payload, timeout, draft_operation):
     lock = _actor_lock(actor)
     span = uuid.uuid4().hex
     waiting=time.monotonic()
@@ -509,6 +525,8 @@ def _call_locked(st,action,payload=None,timeout=20,required_actor=None,*,draft_o
                 pending[uuid]={'actor':actor,'digest':digest,'expected':expected}
         try:
             r=_request(action,c['url'],native,p,timeout)
+            if action == 'ui_context' and not payload and r.get('ok') is False and r.get('error') == 'LOCK_TIMEOUT':
+                return _GAS_CONNECTION_BUSY
         except PermissionError:
             raise
         except Exception:
