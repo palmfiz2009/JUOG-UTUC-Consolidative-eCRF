@@ -1,0 +1,120 @@
+{
+  "comparison": [
+    {
+      "sheet": "CRF_30d",
+      "range": "A1:K40",
+      "before": 25,
+      "after": 25,
+      "exactMatch": true
+    },
+    {
+      "sheet": "CRF_90d",
+      "range": "A1:K25",
+      "before": 8,
+      "after": 8,
+      "exactMatch": true
+    },
+    {
+      "sheet": "CRF_Followup",
+      "range": "A1:K65",
+      "before": 44,
+      "after": 44,
+      "exactMatch": true
+    },
+    {
+      "sheet": "CRFSubmissionAudit",
+      "range": "A1:H95",
+      "before": 75,
+      "after": 75,
+      "exactMatch": true
+    },
+    {
+      "sheet": "R1_Operations",
+      "range": "A1:B180",
+      "before": 149,
+      "after": 149,
+      "exactMatch": true
+    },
+    {
+      "sheet": "R1_DraftEvents",
+      "range": "A1:C1000",
+      "before": 919,
+      "after": 919,
+      "exactMatch": true
+    }
+  ],
+  "transport": [
+    {
+      "action": "ui_context",
+      "outcome": "OK"
+    },
+    {
+      "action": "ui_context",
+      "outcome": "OK"
+    },
+    {
+      "action": "get_sections",
+      "outcome": "REJECTED"
+    },
+    {
+      "action": "get_sections",
+      "outcome": "REJECTED"
+    },
+    {
+      "action": "get_sections",
+      "outcome": "REJECTED"
+    },
+    {
+      "action": "get_sections",
+      "outcome": "REJECTED"
+    },
+    {
+      "action": "get_sections",
+      "outcome": "REJECTED"
+    },
+    {
+      "action": "get_sections",
+      "outcome": "REJECTED"
+    },
+    {
+      "action": "get_sections",
+      "outcome": "REJECTED"
+    },
+    {
+      "action": "get_sections",
+      "outcome": "REJECTED"
+    },
+    {
+      "action": "get_sections",
+      "outcome": "REJECTED"
+    },
+    {
+      "action": "session_revoke",
+      "outcome": "OK"
+    }
+  ],
+  "visits": [
+    "30d",
+    "90d",
+    "6m",
+    "9m",
+    "12m",
+    "15m",
+    "18m",
+    "21m",
+    "24m"
+  ],
+  "result": "SUBJECT_FORBIDDEN",
+  "draftPayloadPresent": false,
+  "aclRestored": true,
+  "explicitLogout": true,
+  "signingSynchronization": {
+    "previousOutcome": "AUTH_INVALID",
+    "afterSyncInactiveOutcome": "ACL_DENIED",
+    "activeOutcome": "OK"
+  },
+  "temporaryExpiresUtc": "2026-12-16T14:15:43.230Z",
+  "facility": "TEST01",
+  "fixture": "JUOG-901",
+  "formalPassDelta": 0
+}
