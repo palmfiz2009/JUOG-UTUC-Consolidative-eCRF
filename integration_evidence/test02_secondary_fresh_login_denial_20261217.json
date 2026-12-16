@@ -1,0 +1,48 @@
+{
+  "environment": "TEST01 Version 27, loopback secondary-user entry",
+  "methodApproval": "PR15#7736912009, as recorded in integration_evidence/test01_off_platform_qa_20261216.json",
+  "sameFacilityEvidence": "integration_evidence/test01_secondary_draft_access_20261216.json",
+  "freshAuthentication": {
+    "newInPrivateAfterOldWindowClosed": true,
+    "manualGoogleLoginAfterSwitchConfirmedByOperator": true,
+    "secondaryPrincipalGatePassed": true
+  },
+  "facilitySwitch": {
+    "activatedAt": "2026-12-16T16:07:26.000Z",
+    "enabled": true,
+    "role": "facility",
+    "facilities": [
+      "TEST02"
+    ],
+    "validUntil": "2026-12-16T16:19:26.000Z",
+    "targetRowAndUnchangedOtherRowsVerifiedByReadback": true
+  },
+  "liveOutcome": {
+    "route": "ui_context",
+    "signedAt": "2026-12-16T16:08:34.561Z",
+    "returnedAt": "2026-12-16T16:08:39.888Z",
+    "elapsedMs": 5328,
+    "outcome": "ACL_DENIED",
+    "gas": {
+      "signatureMs": 4,
+      "lockHeldMs": 2180,
+      "aclChecks": 1,
+      "sessionAppends": 0,
+      "ownerChecks": 0
+    },
+    "requestAndResponseWithinAclValidity": true,
+    "assertionTtlSeconds": 15,
+    "perVisitDraftRequests": 0
+  },
+  "cleanup": {
+    "previousAclRestoredExactlyByReadback": true,
+    "backendSessionCreatedByDeniedRequest": false
+  },
+  "qa": {
+    "methodWithinReportedApproval": true,
+    "sharedUseForNineIndividualResults": "requires clarification of alternate-channel QA disposition for shared facility proof",
+    "formalPassDelta": 0,
+    "pass": 56,
+    "blocked": 18
+  }
+}
