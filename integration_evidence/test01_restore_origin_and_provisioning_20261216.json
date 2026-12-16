@@ -1,0 +1,21 @@
+{
+  "sourceGenesisMatch": true,
+  "prefixHeadMatchesCurrentArchive": true,
+  "trustedOriginalHeadMatches": true,
+  "archivedCopyRows": 3406,
+  "verifiedSuccessiveLinks": 3405,
+  "rotationRecordRows": 4432,
+  "protectedSheetsPerCopy": 2,
+  "generations": [
+    {
+      "environment": "baseline",
+      "generation": "TEST01-RESTORE-BASELINE-20261216-01"
+    },
+    {
+      "environment": "fault",
+      "generation": "TEST01-RESTORE-FAULT-20261216-01"
+    }
+  ],
+  "activated": false,
+  "formalPassDelta": 0
+}
